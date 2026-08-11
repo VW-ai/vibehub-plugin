@@ -10,11 +10,11 @@
         "path": "skills/vibehub-ticket-review/agents/openai.yaml"
       },
       {
-        "blob": "849d8727f03997ae8fd262f0c127637cf766afde",
+        "blob": "2a30c07b3d57ab60893025374c359b4268bd5f65",
         "path": "skills/vibehub-ticket-review/assets/app.css"
       },
       {
-        "blob": "23f2b4884a247314b0619f49fabf85ae64186c33",
+        "blob": "55d644d04ea08ab1eaee55fe936a91c9381336a2",
         "path": "skills/vibehub-ticket-review/assets/app.js"
       },
       {
@@ -26,8 +26,8 @@
         "path": "skills/vibehub-ticket-review/references/ticket-lifecycle.json"
       }
     ],
-    "checked_at": "2026-08-10T03:55:38.931Z",
-    "last_aligned_commit": "112c12c301f33341f46b849d49df3cb400f78f26"
+    "checked_at": "2026-08-11T18:46:25.441Z",
+    "last_aligned_commit": "3bc6dfdd740f83170eade66f33e15a820568d41d"
   },
   "anchors": [
     "skills/vibehub-ticket-review/"

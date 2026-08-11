@@ -2,7 +2,7 @@
   "alignment": {
     "anchor_hashes": [
       {
-        "blob": "b98ceaea7df73f77b35f85e3c2cc8b6d8ee429e2",
+        "blob": "59fa853a0f8c7f3e371faedf722c4efa33b7fe69",
         "path": "CHANGELOG.md"
       },
       {
@@ -10,7 +10,7 @@
         "path": "README.md"
       },
       {
-        "blob": "c724e1583a7ebc6909dad6f9ae2b9208637b761f",
+        "blob": "faffbcc7a21b3abb96bc640b55b8915d386b7d76",
         "path": "docs/CONCEPT.md"
       },
       {
@@ -46,8 +46,8 @@
         "path": "docs/demos/vibehub-workbench-webview.html"
       }
     ],
-    "checked_at": "2026-08-11T18:03:59.086Z",
-    "last_aligned_commit": "a333ff006437fa3f574b3d016ec1342f4d302c7c"
+    "checked_at": "2026-08-11T18:46:25.153Z",
+    "last_aligned_commit": "3bc6dfdd740f83170eade66f33e15a820568d41d"
   },
   "anchors": [
     "CHANGELOG.md",
