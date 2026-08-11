@@ -185,6 +185,11 @@ the headless dogfood flow.
 
 See the [release policy](docs/RELEASE.md), [changelog](CHANGELOG.md), and
 [published releases](https://github.com/VW-ai/vibehub-plugin/releases).
+For a repository-wide architecture and code-reading map, see the
+[Chinese codebase guide](docs/CODEBASE_GUIDE.zh-CN.md).
+For the Ticket-first architecture, current runtime drift, and recommended
+migration boundary, see the
+[Chinese Ticket-first runtime analysis](docs/TICKET_FIRST_RUNTIME_DRIFT.zh-CN.md).
 
 ## 中文
 
@@ -216,6 +221,11 @@ installer。安装完成后，在目标仓库的新会话中，Claude Code 使�
 `~/.vibehub/runtime/npm/vVERSION/`。npm 包通过 Trusted Publishing 的 OIDC
 自动发布，带有 registry signature 和 SLSA provenance，GitHub 中不保存长期
 npm token。
+
+需要从架构、代码调用链和 META 决策开始理解仓库时，请看
+[中文代码库导读](docs/CODEBASE_GUIDE.zh-CN.md)。
+需要理解 Ticket-first 与当前默认运行行为的漂移、形成原因和建议迁移顺序时，
+请看 [Ticket-first Runtime 架构与漂移分析](docs/TICKET_FIRST_RUNTIME_DRIFT.zh-CN.md)。
 
 ## License
 
