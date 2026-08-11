@@ -38,6 +38,7 @@
     }
   ],
   "kind": "ticket",
+  "maturity": "firm",
   "outcome": "The governed UI authority states the A · Quiet Workbench standard — top-to-bottom causal flow, the user-owned Workbench surface, IMPLEMENTING-as-presence-overlay rules, and Inbox attention semantics — superseding the left-to-right requirement in place.",
   "provenance_refs": [
     "commit:58d060cb93ad8e383df12421277b7b9335202b5b",

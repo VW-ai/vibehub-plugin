@@ -68,6 +68,7 @@
     }
   ],
   "kind": "ticket",
+  "maturity": "firm",
   "outcome": "A user developing in several VibeHub repositories can switch the open macOS Workbench app between them without quitting it, and the session they leave is torn down completely.",
   "provenance_refs": [
     "conversation:2026-08-10-dogfood-no-quick-repository-switch",

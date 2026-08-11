@@ -47,6 +47,7 @@
     }
   ],
   "kind": "ticket",
+  "maturity": "firm",
   "outcome": "A thin macOS WKWebView shell owns repository selection, recent repositories, the in-app read-only host, and session lifecycle, so the Workbench survives any Agent task.",
   "provenance_refs": [
     "commit:58d060cb93ad8e383df12421277b7b9335202b5b",

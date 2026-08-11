@@ -26,6 +26,7 @@
     },
     {
       "acceptance_id": "owner-approves-surface",
+      "authority": "human",
       "criterion": "After seeing the rendered desktop and narrow surfaces, the repository owner explicitly confirms the surface matches the A · Quiet Workbench baseline; automated checks cannot substitute for this judgment."
     }
   ],
@@ -73,6 +74,7 @@
     }
   ],
   "kind": "ticket",
+  "maturity": "firm",
   "outcome": "The shared Ticket-graph frontend presents the A · Quiet Workbench baseline: a top-to-bottom causal graph with an honest Implementing-now layer, compact navigation rail, progressive inspector, and an always-visible exact-source dock.",
   "provenance_refs": [
     "commit:58d060cb93ad8e383df12421277b7b9335202b5b",

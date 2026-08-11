@@ -39,6 +39,7 @@
     }
   ],
   "kind": "ticket",
+  "maturity": "firm",
   "outcome": "A user-owned Workbench session revalidates and reprojects automatically after governed Git YAML changes, keeping the last valid view during invalid writes.",
   "provenance_refs": [
     "commit:58d060cb93ad8e383df12421277b7b9335202b5b",

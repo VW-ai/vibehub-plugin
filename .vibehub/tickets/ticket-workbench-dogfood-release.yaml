@@ -38,6 +38,7 @@
     }
   ],
   "kind": "ticket",
+  "maturity": "firm",
   "outcome": "A signed macOS dogfood build of the Workbench opens recent repositories without Agent involvement and leaves nothing behind on exit.",
   "provenance_refs": [
     "commit:58d060cb93ad8e383df12421277b7b9335202b5b",

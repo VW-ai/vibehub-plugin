@@ -38,6 +38,7 @@
     }
   ],
   "kind": "ticket",
+  "maturity": "firm",
   "outcome": "Agents can focus the user-owned Workbench on an exact repository, Ticket, and inspector view through a navigation-only vibehub:// deep link.",
   "provenance_refs": [
     "commit:58d060cb93ad8e383df12421277b7b9335202b5b",

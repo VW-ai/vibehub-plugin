@@ -47,6 +47,7 @@
     }
   ],
   "kind": "ticket",
+  "maturity": "firm",
   "outcome": "A user can start and keep the read-only Ticket graph open from a foreground command whose lifetime the user owns, without creating or continuing any Agent task.",
   "provenance_refs": [
     "commit:58d060cb93ad8e383df12421277b7b9335202b5b",
