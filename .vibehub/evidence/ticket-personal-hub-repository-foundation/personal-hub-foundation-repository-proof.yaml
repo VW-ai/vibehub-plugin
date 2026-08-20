@@ -1,0 +1,22 @@
+{
+  "acceptance_ids": [
+    "sibling-repository-is-isolated",
+    "remote-state-is-honest"
+  ],
+  "evidence_id": "personal-hub-foundation-repository-proof",
+  "kind": "ticket_evidence",
+  "origin": "agent",
+  "recorded_at": "2026-08-20T08:29:07Z",
+  "refs": [
+    "/Users/victor/work/VibeHub/vibehub-personal/.git",
+    "/Users/victor/work/VibeHub/vibehub-personal/PRIVATE_DATA_POLICY.md",
+    "/Users/victor/work/VibeHub/vibehub-personal/DISTRIBUTION.md",
+    "/Users/victor/work/VibeHub/vibehub-personal/repository-state.json",
+    "commit:cd06329",
+    "commit:0c9f794",
+    "command:git remote -v"
+  ],
+  "schema_version": 1,
+  "summary": "A separate local Git repository exists at /Users/victor/work/VibeHub/vibehub-personal on main with commits cd06329 and 0c9f794. PRIVATE_DATA_POLICY.md, ignore rules, DISTRIBUTION.md, and repository-state.json keep personal data external, record licensing as undecided, public distribution as false, and network remote/CI execution as deferred. git remote -v is empty in the authoritative repo and no Plugin runtime file was changed for the foundation.",
+  "ticket_id": "ticket-personal-hub-repository-foundation"
+}
