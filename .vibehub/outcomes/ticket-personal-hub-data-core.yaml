@@ -1,0 +1,23 @@
+{
+  "accepted_acceptance_ids": [
+    "state-and-projections-are-exact",
+    "cross-record-writes-are-lossless",
+    "lock-repair-is-safe",
+    "core-is-regression-proven"
+  ],
+  "closed_at": "2026-08-20T16:48:18Z",
+  "evidence_ids": [
+    "data-core-cli-lifecycle-and-projections-proof",
+    "data-core-concurrency-atomicity-and-lock-repair-proof",
+    "data-core-diagnostics-and-clean-clone-regression-proof"
+  ],
+  "kind": "ticket_outcome",
+  "schema_version": 1,
+  "status": "partial",
+  "summary": "Independent closeout at implementation commit fd084de2c6afe411d1e733c92108a6b0ed6bbdf1 confirmed exact capture-only input semantics, lifecycle and projection behavior including last_archive retention, optimistic revision/hash conflicts, atomic record replacement, explicit process-identity lock repair, platform-independent lexical ordering, clean source and clean-clone 27/27 verification, no remote/public claim, and no private fixture data. Closeout remains partial because an unreadable canonical record directory produces internal-error with exit 2 instead of the documented permission/path exit 5, and a nested YAML record below tickets/ is silently ignored, allowing an otherwise duplicate Ticket ID to validate without Diagnostics. These concrete gaps leave the complete stable-exit-code criterion and honest manual-file Diagnostics criterion unresolved; no dependent Ticket is unlocked.",
+  "ticket_id": "ticket-personal-hub-data-core",
+  "unresolved_acceptance_ids": [
+    "project-and-ticket-cli-is-complete",
+    "manual-file-failures-are-honest"
+  ]
+}
