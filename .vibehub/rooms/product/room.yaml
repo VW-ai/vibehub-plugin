@@ -6,7 +6,7 @@
         "path": "CHANGELOG.md"
       },
       {
-        "blob": "617158f0d1777dfbfd0256b788f32ebc04fad7c3",
+        "blob": "3b9d6fd1fb651ecebf5a4e305c65ffa962d8f42a",
         "path": "README.md"
       },
       {
@@ -18,12 +18,20 @@
         "path": "docs/DEEPSEEK_HARNESS_FEASIBILITY.md"
       },
       {
+        "blob": "e813eebb932d23a0a7e23c9cb9296b8c2744d80f",
+        "path": "docs/GITHUB_ISSUES.md"
+      },
+      {
         "blob": "e968b861000d86fe1e0a615ab4473af24640742f",
         "path": "docs/HARNESS_CHAT_V1_REVIEW.md"
       },
       {
         "blob": "41f322914129ff1dc9adc59ac6ae4f66a1d5e9ce",
         "path": "docs/HARNESS_CODEX_BASE_REVIEW.md"
+      },
+      {
+        "blob": "aa7ef18f75d46029f6fcecd31693fac493be409d",
+        "path": "docs/HARNESS_INTERACTION_RESEARCH.md"
       },
       {
         "blob": "1e0117bb212c0b0ec5752a41b87c7a9437b30cd0",
@@ -42,11 +50,15 @@
         "path": "docs/HARNESS_VISUAL_DIRECTION_REVIEW.md"
       },
       {
-        "blob": "9778b289bdbd130fbb830c55e4013260d68f313e",
+        "blob": "dc5c7417c6eaed656ad38e5f4ddd579d34b1f54b",
         "path": "docs/INSTALL.md"
       },
       {
-        "blob": "8f19d098f116896f4294c5482db8fa016e8444d5",
+        "blob": "a2e46e8fe8e88bcf6ee50ed2e5f6859776cf9a39",
+        "path": "docs/LEGACY_PROOF_REVISION_POLICY.md"
+      },
+      {
+        "blob": "a1bd4b0842407d81092fcd62c613cc8c02773086",
         "path": "docs/LOCAL_GRAPH_DESIGN.md"
       },
       {
@@ -58,6 +70,18 @@
         "path": "docs/SPEED_FIRST_CLEANUP.md"
       },
       {
+        "blob": "579612a343167c8240b7e690e5ce2eb462cba429",
+        "path": "docs/assets/github-issues/issue-blocked-by-2x.png"
+      },
+      {
+        "blob": "edd5b9b287edb76dde1f05fa1cc5110a3f6bb03c",
+        "path": "docs/assets/github-issues/issues-list-2x.png"
+      },
+      {
+        "blob": "2961f14f4d201094a6fda525117a7b19980b529b",
+        "path": "docs/assets/local-graph/quiet-workbench-desktop-2x.png"
+      },
+      {
         "blob": "68f9a0219b05a05b158c8f27a29b0da9c57936d0",
         "path": "docs/assets/local-graph/quiet-workbench-desktop.jpg"
       },
@@ -66,16 +90,52 @@
         "path": "docs/assets/local-graph/quiet-workbench-narrow.jpg"
       },
       {
+        "blob": "f057f2e1f1fbb0f24f09e122a8d7c98d0be4f588",
+        "path": "docs/assets/local-graph/readme-capture-manifest.json"
+      },
+      {
+        "blob": "9848601c890923d0b17cc9436f8d7ad2d50caff7",
+        "path": "docs/assets/local-graph/workbench-rooms-narrow-2x.png"
+      },
+      {
         "blob": "b139f93c74c772316d49b29f29b52c1e61217b92",
         "path": "docs/assets/local-graph/workbench-rooms-narrow.jpg"
+      },
+      {
+        "blob": "6353976f590a96ae4b456921bea407fa279a650a",
+        "path": "docs/assets/local-graph/workbench-ticket-action-2x.png"
       },
       {
         "blob": "1e42da3d572229ed1207652c5b4727a5e8ac072e",
         "path": "docs/assets/local-graph/workbench-ticket-proof.jpg"
       },
       {
-        "blob": "b52c9fa9b6e2911a0da5e09f591f623dffee747c",
-        "path": "docs/designs/personal-ticket-hub.md"
+        "blob": "85fafdaebc2668fb4e4f456d23b715c3bf858633",
+        "path": "docs/proposals/card-corner-signal/README.md"
+      },
+      {
+        "blob": "bacec00f101b479b827207901345cea48f42c0f0",
+        "path": "docs/proposals/card-corner-signal/contract.json"
+      },
+      {
+        "blob": "591749d2a61a287aebacae74cdd5617fc6f5992a",
+        "path": "docs/proposals/card-corner-signal/fixtures.json"
+      },
+      {
+        "blob": "2a738eb744695cad46b8c59cee146892830f7494",
+        "path": "docs/proposals/card-corner-signal/index.html"
+      },
+      {
+        "blob": "578540d9054125c2d4f95d63afceb2db668d4f6e",
+        "path": "docs/proposals/card-corner-signal/phase-model.mjs"
+      },
+      {
+        "blob": "658ad3be5c26fd6a8000761c9518d6900b953f55",
+        "path": "docs/proposals/card-corner-signal/prototype.css"
+      },
+      {
+        "blob": "89edf0ccce4ffd2e6f8b47c7c4bae85d8954ca34",
+        "path": "docs/proposals/card-corner-signal/prototype.js"
       },
       {
         "blob": "58d55bf49c411a39951ac316f81dc310f68cd4d4",
@@ -102,104 +162,8 @@
         "path": "docs/proposals/codex-like-workbench/tokens.json"
       },
       {
-        "blob": "286f2ef7d08c46ab78d3b7978662704a7cc7408d",
-        "path": "docs/proposals/personal-ticket-hub/README.md"
-      },
-      {
-        "blob": "bb87a4d2ca8e3fedf0dc759c751f561cbee5a4e9",
-        "path": "docs/proposals/personal-ticket-hub/contracts/personal-hub-config.schema.json"
-      },
-      {
-        "blob": "a039c8caee3e2b86e0a7a289ae5c68ddfcbab43f",
-        "path": "docs/proposals/personal-ticket-hub/contracts/personal-project.schema.json"
-      },
-      {
-        "blob": "8a86803a523b14d17562f1b6fcc8a9cdb109ef78",
-        "path": "docs/proposals/personal-ticket-hub/contracts/personal-ticket-store.schema.json"
-      },
-      {
-        "blob": "7093a3e6f0cb2e5060589328d0ac61ccfaa20290",
-        "path": "docs/proposals/personal-ticket-hub/contracts/personal-ticket.schema.json"
-      },
-      {
-        "blob": "fb043226ebac906844f34ad2793a984e3897907c",
-        "path": "docs/proposals/personal-ticket-hub/contracts/semantic-contract.json"
-      },
-      {
-        "blob": "ff8c88fd8addd6a9f739a521bc4f390bdb6ef7be",
-        "path": "docs/proposals/personal-ticket-hub/fixtures/invalid/pt-ready-without-acceptance.yaml"
-      },
-      {
-        "blob": "975966c5375147f5208692f57aae824ca1d7a1b3",
-        "path": "docs/proposals/personal-ticket-hub/fixtures/invalid/pt-unknown-field.yaml"
-      },
-      {
-        "blob": "21c93e771f7187430e9a8af547702541aa411915",
-        "path": "docs/proposals/personal-ticket-hub/fixtures/invalid/wrong-name.yaml"
-      },
-      {
-        "blob": "ad0a716997b4644bfebb7c45e08efaf0f769a2ec",
-        "path": "docs/proposals/personal-ticket-hub/fixtures/manifest.json"
-      },
-      {
-        "blob": "d2c3101e71e0f00508f1ab2708e22032006c54f9",
-        "path": "docs/proposals/personal-ticket-hub/fixtures/sets/broken-project/pt-broken-project.yaml"
-      },
-      {
-        "blob": "67b1fa994ff8b59517059495481c0beb7bc2fa65",
-        "path": "docs/proposals/personal-ticket-hub/fixtures/sets/duplicate-alias/project-one.yaml"
-      },
-      {
-        "blob": "6d037cebb8ae9e6104af30fdedb897d3beb23f8b",
-        "path": "docs/proposals/personal-ticket-hub/fixtures/sets/duplicate-alias/project-two.yaml"
-      },
-      {
-        "blob": "86db8b107a30c4b6f7a2b821998dee6843db8218",
-        "path": "docs/proposals/personal-ticket-hub/fixtures/sets/duplicate-external-key/pt-key-one.yaml"
-      },
-      {
-        "blob": "bad27d789e4f6bf38fd161f6c79f4ae5d1e7a080",
-        "path": "docs/proposals/personal-ticket-hub/fixtures/sets/duplicate-external-key/pt-key-two.yaml"
-      },
-      {
-        "blob": "2c3f9d7f3bbe83ae3d42fc486029c9bd248cd1b5",
-        "path": "docs/proposals/personal-ticket-hub/fixtures/sets/duplicate-id/a/pt-duplicate.yaml"
-      },
-      {
-        "blob": "67f90cd7be1172e28a3b0c7b0c02fed457145a05",
-        "path": "docs/proposals/personal-ticket-hub/fixtures/sets/duplicate-id/b/pt-duplicate.yaml"
-      },
-      {
-        "blob": "f36d6ce25e9346ba42821b4a7c7550ee700f1203",
-        "path": "docs/proposals/personal-ticket-hub/fixtures/valid/pt-archived-old-idea.yaml"
-      },
-      {
-        "blob": "a5a9ae8584ed750f996edc1ef349ba1ae257bd47",
-        "path": "docs/proposals/personal-ticket-hub/fixtures/valid/pt-draft-export.yaml"
-      },
-      {
-        "blob": "009a0b26a32fa011a713108ef452087cbd4092da",
-        "path": "docs/proposals/personal-ticket-hub/fixtures/valid/pt-inbox-request.yaml"
-      },
-      {
-        "blob": "73acce5414c15733d896f8e2721de1ffb7de1fa1",
-        "path": "docs/proposals/personal-ticket-hub/fixtures/valid/pt-ready-contract.yaml"
-      },
-      {
-        "blob": "a886ce53f1aff6e93413910ea2303a6d67edbc96",
-        "path": "docs/proposals/personal-ticket-hub/fixtures/valid/sample-app.yaml"
-      },
-      {
-        "blob": "d8551e1d80209db37291dd19c856d5dd64000855",
-        "path": "docs/proposals/personal-ticket-hub/fixtures/valid/store.yaml"
-      },
-      {
-        "blob": "da4ef9fcf8b29a5cb6588284365320d8e3d52ea3",
-        "path": "docs/proposals/personal-ticket-hub/fixtures/valid/user-config.yaml"
-      },
-      {
-        "blob": "5d0b81948a790e8a611aacade853ac62c436ffbb",
-        "path": "docs/proposals/personal-ticket-hub/scripts/contract-validator.mjs"
+        "blob": "7f317eea2f5dd522f0f0de592cf96f3d58a975ea",
+        "path": "docs/proposals/npx-first-install-experience.md"
       },
       {
         "blob": "ec36655c97522bb511648c69abf3109ec79abe51",
@@ -222,8 +186,8 @@
         "path": "docs/proposals/rooms-workbench/rooms.js"
       }
     ],
-    "checked_at": "2026-08-20T08:38:21.076Z",
-    "last_aligned_commit": "45add8489310df5c5d6176cba79d133359b926d9"
+    "checked_at": "2026-08-23T21:29:34.508Z",
+    "last_aligned_commit": "a584cdf34d7643067d5b8d5bad6e50e9958e6e1d"
   },
   "anchors": [
     "CHANGELOG.md",

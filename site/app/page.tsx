@@ -39,7 +39,8 @@ type WorkbenchRoom = {
 };
 
 const GITHUB = "https://github.com/VW-ai/vibehub-plugin";
-const CODEX_INSTALL = "codex plugin marketplace add VW-ai/vibehub-plugin";
+const SKILLS_INSTALL = "npx skills add VW-ai/vibehub-plugin";
+const CODEX_INSTALL = "codex plugin marketplace add VW-ai/vibehub-plugin\ncodex plugin add vibehub@vibehub";
 const CLAUDE_INSTALL = "/plugin marketplace add VW-ai/vibehub-plugin\n/plugin install vibehub@vibehub\n/reload-plugins";
 const EXAMPLE_REQUEST = "Add dark mode to this task app.";
 const EXAMPLE_AGENT_MESSAGE = `${EXAMPLE_REQUEST} Start this with VibeHub.`;
@@ -331,16 +332,57 @@ const ROOM_SOURCE_FILES: SourceFile[] = [
 ];
 
 const WORKBENCH_EDGES = [
-  { id: "VH-201:VH-204", from: "VH-201", to: "VH-204", x: 27, y: 26, width: 18, angle: 55 },
-  { id: "VH-202:VH-204", from: "VH-202", to: "VH-204", x: 27, y: 69, width: 18, angle: -54 },
-  { id: "VH-204:VH-205", from: "VH-204", to: "VH-205", x: 61, y: 49, width: 18, angle: -48 },
+  { id: "VH-201:VH-204", from: "VH-201", to: "VH-204" },
+  { id: "VH-202:VH-204", from: "VH-202", to: "VH-204" },
+  { id: "VH-204:VH-205", from: "VH-204", to: "VH-205" },
 ];
+
+type WorkbenchEdgeRoute = {
+  id: string;
+  from: string;
+  to: string;
+  path: string;
+  arrow: string;
+  handle: [number, number];
+};
+
+function graphCoordinate(value: number) {
+  return Math.round(value * 10) / 10;
+}
+
+function buildWorkbenchEdgeRoute(
+  edge: (typeof WORKBENCH_EDGES)[number],
+  source: DOMRect,
+  target: DOMRect,
+  map: DOMRect,
+): WorkbenchEdgeRoute {
+  const startX = graphCoordinate(source.right - map.left);
+  const startY = graphCoordinate(source.top + source.height / 2 - map.top);
+  const endX = graphCoordinate(target.left - map.left);
+  const endY = graphCoordinate(target.top + target.height / 2 - map.top);
+  const directionX = endX >= startX ? 1 : -1;
+  const directionY = endY >= startY ? 1 : -1;
+  const midX = graphCoordinate((startX + endX) / 2);
+  const verticalDistance = Math.abs(endY - startY);
+  const horizontalDistance = Math.abs(endX - startX);
+  const radius = graphCoordinate(Math.min(18, verticalDistance / 2, horizontalDistance / 4));
+  const handle: [number, number] = [midX, graphCoordinate((startY + endY) / 2)];
+  const path = verticalDistance < 1
+    ? `M ${startX} ${startY} H ${endX}`
+    : `M ${startX} ${startY} H ${graphCoordinate(midX - directionX * radius)} Q ${midX} ${startY} ${midX} ${graphCoordinate(startY + directionY * radius)} V ${graphCoordinate(endY - directionY * radius)} Q ${midX} ${endY} ${graphCoordinate(midX + directionX * radius)} ${endY} H ${endX}`;
+  const arrow = `M ${graphCoordinate(endX - directionX * 9)} ${graphCoordinate(endY - 5)} L ${endX} ${endY} L ${graphCoordinate(endX - directionX * 9)} ${graphCoordinate(endY + 5)} Z`;
+
+  return { ...edge, path, arrow, handle };
+}
 
 const SITE_AGENT_BRIEF = `Help me install and use VibeHub in this repository.
 
 VibeHub is a lightweight, Skill-first plugin that turns one concrete development request into a Git-native Ticket cycle a coding Agent can plan, execute, prove, and independently close.
 
-Codex marketplace:
+Install for any skills-capable agent (Claude Code, Codex, Cursor, and more), choosing "Select all" in the picker:
+${SKILLS_INSTALL}
+
+Or through a host marketplace — Codex:
 ${CODEX_INSTALL}
 
 Claude Code:
@@ -348,7 +390,7 @@ ${CLAUDE_INSTALL}
 
 After installation, open the repository in a fresh Agent session. Describe one concrete deliverable, then say exactly: "Start this with VibeHub."
 
-Request and existing Context shape one Ticket. Work produces acceptance-linked Evidence. A separate Agent decides the Outcome. Durable learning returns to Context. Checked-in files remain the source of truth; Git owns history, review, rollback, and collaboration.
+Request and existing Context shape one Ticket. Work produces acceptance-linked Evidence. A separate Agent decides the Outcome. Durable learning returns to Context. Checked-in files remain the source of truth; Git owns history, review, rollback, and collaboration. If the project opts in during setup, Tickets also mirror one-way to GitHub Issues.
 
 Source: ${GITHUB}`;
 
@@ -376,6 +418,15 @@ async function writeClipboard(value: string) {
   if (!copied) throw new Error("Clipboard copy was rejected");
 }
 
+function TerminalGlyph() {
+  return (
+    <svg className="brand-symbol brand-symbol-terminal" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+      <rect x="2.5" y="4.5" width="19" height="15" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M7 9.5 10.5 12 7 14.5M12.5 15h4.5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 function CopyGlyph() {
   return <span className="copy-glyph" aria-hidden="true" />;
 }
@@ -398,6 +449,7 @@ function SiteHeader({ copied, onCopy, pastHero }: { copied: string | null; onCop
           <strong>VibeHub</strong>
         </a>
         <nav className="showcase-utilities" aria-label="Install and source actions">
+          <button type="button" className="utility-primary" aria-label="Copy the one-line install command" title="npx skills add VW-ai/vibehub-plugin" onClick={() => onCopy(SKILLS_INSTALL, "skills")}><TerminalGlyph /><span>{copied === "skills" ? "Copied" : "npx skills add"}</span></button>
           <button type="button" aria-label="Copy Codex installation command" title="Install for Codex" onClick={() => onCopy(CODEX_INSTALL, "codex")}><BrandIcon brand="codex" /><span>{copied === "codex" ? "Copied" : "Codex"}</span></button>
           <button type="button" aria-label="Copy Claude Code installation steps" title="Install for Claude Code" onClick={() => onCopy(CLAUDE_INSTALL, "claude")}><BrandIcon brand="claude" /><span>{copied === "claude" ? "Copied" : "Claude"}</span></button>
           <a href={GITHUB} target="_blank" rel="noreferrer" aria-label="Open VibeHub on GitHub" title="GitHub"><BrandIcon brand="github" /><span>GitHub</span></a>
@@ -411,8 +463,9 @@ function SiteHeader({ copied, onCopy, pastHero }: { copied: string | null; onCop
 function InstallActions({ copied, onCopy }: { copied: string | null; onCopy: (value: string, key: string) => void }) {
   return (
     <div className="showcase-actions" aria-label="Install and view VibeHub">
-      <button type="button" onClick={() => onCopy(CODEX_INSTALL, "codex")}><BrandIcon brand="codex" /><span><b>Install for Codex</b><small>{copied === "codex" ? "Command copied" : "Copy command"}</small></span><CopyGlyph /></button>
-      <button type="button" onClick={() => onCopy(CLAUDE_INSTALL, "claude")}><BrandIcon brand="claude" /><span><b>Claude Code</b><small>{copied === "claude" ? "Steps copied" : "Copy install steps"}</small></span><CopyGlyph /></button>
+      <button type="button" className="install-primary" aria-label="Copy the one-line install command" onClick={() => onCopy(SKILLS_INSTALL, "skills")}><TerminalGlyph /><span><b><code>{SKILLS_INSTALL}</code></b><small>{copied === "skills" ? "Command copied" : "One line for Claude Code, Codex, Cursor, and any skills-capable agent"}</small></span><CopyGlyph /></button>
+      <button type="button" onClick={() => onCopy(CODEX_INSTALL, "codex")}><BrandIcon brand="codex" /><span><b>Install for Codex</b><small>{copied === "codex" ? "Commands copied" : "Marketplace commands"}</small></span><CopyGlyph /></button>
+      <button type="button" onClick={() => onCopy(CLAUDE_INSTALL, "claude")}><BrandIcon brand="claude" /><span><b>Claude Code</b><small>{copied === "claude" ? "Steps copied" : "Marketplace steps"}</small></span><CopyGlyph /></button>
       <a href={GITHUB} target="_blank" rel="noreferrer"><BrandIcon brand="github" /><span><b>GitHub</b><small>Source and docs</small></span><ArrowGlyph /></a>
     </div>
   );
@@ -500,14 +553,35 @@ function workbenchAttention(ticket: WorkbenchTicket, moment: TicketMoment): Atte
   return moment === "done" ? "COMPLETE" : "UPCOMING";
 }
 
+function directionalCone(seed: string, direction: "upstream" | "downstream") {
+  const tickets = new Set<string>([seed]);
+  const relations = new Set<string>();
+  const queue = [seed];
+
+  while (queue.length) {
+    const ticketId = queue.shift();
+    for (const relation of WORKBENCH_EDGES) {
+      const matches = direction === "upstream" ? relation.to === ticketId : relation.from === ticketId;
+      if (!matches) continue;
+      relations.add(relation.id);
+      const next = direction === "upstream" ? relation.from : relation.to;
+      if (!tickets.has(next)) {
+        tickets.add(next);
+        queue.push(next);
+      }
+    }
+  }
+
+  return { tickets, relations };
+}
+
 function causalCone(ticketId: string) {
-  const selected = WORKBENCH_FIXTURE.tickets.find((ticket) => ticket.id === ticketId);
-  const related = new Set<string>([ticketId]);
-  selected?.requires.forEach((id) => related.add(id));
-  WORKBENCH_FIXTURE.tickets.forEach((ticket) => {
-    if (ticket.requires.includes(ticketId)) related.add(ticket.id);
-  });
-  return related;
+  const upstream = directionalCone(ticketId, "upstream");
+  const downstream = directionalCone(ticketId, "downstream");
+  return {
+    tickets: new Set([...upstream.tickets, ...downstream.tickets]),
+    relations: new Set([...upstream.relations, ...downstream.relations]),
+  };
 }
 
 function WorkbenchTicketNode({
@@ -526,7 +600,6 @@ function WorkbenchTicketNode({
   const state = workbenchState(ticket, moment);
   const attention = workbenchAttention(ticket, moment);
   const unlocks = WORKBENCH_FIXTURE.tickets.filter((candidate) => candidate.requires.includes(ticket.id)).length;
-  const evidenceCount = ticket.id === "VH-204" && moment !== "done" ? 0 : ticket.evidence.length;
   const style = { "--ticket-x": `${ticket.x}%`, "--ticket-y": `${ticket.y}%` } as CSSProperties;
 
   return (
@@ -534,17 +607,20 @@ function WorkbenchTicketNode({
       type="button"
       className={`workbench-ticket state-${state.toLowerCase()} ${attention ? `attention-${attention.toLowerCase()}` : ""} ${selected ? "is-selected" : related ? "is-related" : "is-dimmed"}`}
       style={style}
+      data-ticket-id={ticket.id}
       aria-pressed={selected}
       aria-label={`${ticket.id}. ${ticket.title}. ${state}. ${ticket.requires.length} prerequisites, ${unlocks} unlocks.`}
       onClick={onSelect}
     >
+      <i className="workbench-ticket-accent" aria-hidden="true" />
       <i className="workbench-ticket-aperture" aria-hidden="true" />
       <span className="workbench-ticket-head">
         <span>{ticket.id}</span>
         {attention ? <b>{attention === "PENDING" ? "NEEDS YOU" : attention}</b> : null}
       </span>
       <strong>{ticket.title}</strong>
-      <span className="workbench-ticket-foot"><b>{state}</b><small>{evidenceCount} Evidence</small></span>
+      <span className="workbench-ticket-foot"><small>{ticket.requires.length} in · {unlocks} out</small><b><i aria-hidden="true" />{state}</b></span>
+      <i className="workbench-ticket-proof" aria-hidden="true" />
     </button>
   );
 }
@@ -576,7 +652,7 @@ function WorkbenchInspector({
   return (
     <aside className="public-inspector" aria-label={`Ticket inspector for ${ticket.id}`}>
       <header>
-        <div><span>{ticket.id} · GUIDED FIXTURE</span><h2>{ticket.title}</h2></div>
+        <div><span>TICKET · {ticket.id}</span><h2>{ticket.title}</h2></div>
         <button type="button" aria-label="Close Ticket inspector" onClick={onClose}>×</button>
       </header>
       <nav role="tablist" aria-label="Ticket inspector lenses">
@@ -703,12 +779,48 @@ function TicketView({
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [panning, setPanning] = useState(false);
   const panRef = useRef<{ pointerId: number; startX: number; startY: number; originX: number; originY: number } | null>(null);
+  const mapRef = useRef<HTMLDivElement>(null);
+  const [edgeRoutes, setEdgeRoutes] = useState<WorkbenchEdgeRoute[]>([]);
   const selectedTicket = WORKBENCH_FIXTURE.tickets.find((ticket) => ticket.id === selectedTicketId) ?? WORKBENCH_FIXTURE.tickets[2];
   const related = causalCone(selectedTicket.id);
   const counts = WORKBENCH_FIXTURE.tickets.reduce((result, ticket) => {
     result[workbenchState(ticket, moment)] += 1;
     return result;
   }, { READY: 0, BLOCKED: 0, DONE: 0 });
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    let frame = 0;
+    const tickets = Array.from(map.querySelectorAll<HTMLElement>("[data-ticket-id]"));
+
+    function measureRoutes() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const mapBounds = map.getBoundingClientRect();
+        const ticketBounds = new Map(
+          tickets.map((ticket) => [ticket.dataset.ticketId, ticket.getBoundingClientRect()]),
+        );
+        setEdgeRoutes(WORKBENCH_EDGES.flatMap((edge) => {
+          const source = ticketBounds.get(edge.from);
+          const target = ticketBounds.get(edge.to);
+          return source && target ? [buildWorkbenchEdgeRoute(edge, source, target, mapBounds)] : [];
+        }));
+      });
+    }
+
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measureRoutes);
+    observer?.observe(map);
+    tickets.forEach((ticket) => observer?.observe(ticket));
+    window.addEventListener("resize", measureRoutes);
+    measureRoutes();
+
+    return () => {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+      window.removeEventListener("resize", measureRoutes);
+    };
+  }, []);
 
   function selectTicket(ticketId: string) {
     setSelectedTicketId(ticketId);
@@ -744,8 +856,8 @@ function TicketView({
   return (
     <div className={`public-workbench phase-${moment}`} data-moment={moment}>
       <header className="public-workbench-bar">
-        <div><i aria-hidden="true">VH</i><span><b>Vibe task app</b><small>demo/dark-mode</small></span></div>
-        <div><button type="button" className={roomsOpen ? "is-active" : ""} aria-expanded={roomsOpen} onClick={() => setRoomsOpen((open) => !open)}>Rooms <b>{WORKBENCH_FIXTURE.rooms.length}</b></button><span><i aria-hidden="true" />GUIDED FIXTURE</span></div>
+        <div className="public-workbench-identity"><Image src="/vibehub-mark.svg" alt="" width={25} height={25} /><span><b>Ticket Workbench</b><small>Dark mode feature</small></span></div>
+        <div><button type="button" className={roomsOpen ? "is-active" : ""} aria-expanded={roomsOpen} onClick={() => setRoomsOpen((open) => !open)}>Rooms <b>{WORKBENCH_FIXTURE.rooms.length}</b></button></div>
       </header>
       <div className={`public-workbench-shell ${inspectorOpen ? "has-inspector" : ""}`}>
         <section
@@ -757,15 +869,23 @@ function TicketView({
           onPointerCancel={endPan}
         >
           <div className="public-canvas-summary" aria-label="Ticket state summary"><span className="state-done">{counts.DONE} done</span><span className="state-ready">{counts.READY} ready</span>{counts.BLOCKED ? <span className="state-blocked">{counts.BLOCKED} blocked</span> : null}</div>
-          <div className="public-canvas-map" style={{ "--canvas-pan-x": `${pan.x}px`, "--canvas-pan-y": `${pan.y}px` } as CSSProperties}>
-            {WORKBENCH_EDGES.map((edge) => {
-              const edgeRelated = related.has(edge.from) && related.has(edge.to);
-              const edgeStyle = { "--edge-x": `${edge.x}%`, "--edge-y": `${edge.y}%`, "--edge-width": `${edge.width}%`, "--edge-angle": `${edge.angle}deg` } as CSSProperties;
-              return <span key={edge.id} className={`public-causal-edge ${edgeRelated ? "is-related" : "is-dimmed"}`} style={edgeStyle} aria-hidden="true" />;
-            })}
-            {WORKBENCH_FIXTURE.tickets.map((ticket) => <WorkbenchTicketNode key={ticket.id} ticket={ticket} moment={moment} selected={ticket.id === selectedTicket.id} related={related.has(ticket.id)} onSelect={() => selectTicket(ticket.id)} />)}
+          <div ref={mapRef} className="public-canvas-map" style={{ "--canvas-pan-x": `${pan.x}px`, "--canvas-pan-y": `${pan.y}px` } as CSSProperties}>
+            <svg className="public-causal-links" aria-hidden="true">
+              {edgeRoutes.map((edge) => {
+                const edgeRelated = related.relations.has(edge.id);
+                return (
+                  <g key={edge.id} data-edge-id={edge.id} data-edge-from={edge.from} data-edge-to={edge.to} className={`public-causal-link ${edgeRelated ? "is-related" : "is-dimmed"}`}>
+                    <path className="public-edge-visible" d={edge.path} />
+                    <path className="public-edge-arrow" d={edge.arrow} />
+                    <circle className="public-edge-control-halo" cx={edge.handle[0]} cy={edge.handle[1]} r="12" />
+                    <circle className="public-edge-control" cx={edge.handle[0]} cy={edge.handle[1]} r="4" />
+                  </g>
+                );
+              })}
+            </svg>
+            {WORKBENCH_FIXTURE.tickets.map((ticket) => <WorkbenchTicketNode key={ticket.id} ticket={ticket} moment={moment} selected={ticket.id === selectedTicket.id} related={related.tickets.has(ticket.id)} onSelect={() => selectTicket(ticket.id)} />)}
           </div>
-          <p className="public-canvas-hint">{pannable ? "Drag empty canvas to move the graph. Select a Ticket to inspect it." : "Select a Ticket to trace its direct causal cone and inspect its contract."}</p>
+          <p className="public-canvas-hint">{pannable ? "Drag empty canvas to move the graph. Select a Ticket to inspect it." : "Select a Ticket to trace its complete causal cone and inspect its contract."}</p>
           {roomsOpen ? <WorkbenchRooms selectedRoom={selectedRoom} onSelectRoom={setSelectedRoom} onSelectTicket={selectTicket} onClose={() => setRoomsOpen(false)} /> : null}
         </section>
         {inspectorOpen ? <WorkbenchInspector ticket={selectedTicket} moment={moment} lens={lens} onLens={setLens} onClose={() => setInspectorOpen(false)} onSelectTicket={selectTicket} /> : null}
@@ -865,7 +985,7 @@ export default function Home() {
       <footer className="showcase-footer"><Founders /><div><strong>Start one real development cycle.</strong><InstallActions copied={copied} onCopy={copy} /></div></footer>
 
       <span className="copy-status" role="status" aria-live="polite">
-        {copied === "agent" ? "VibeHub brief copied for your Agent." : copied === "codex" ? "Codex marketplace command copied." : copied === "claude" ? "Claude Code installation steps copied." : copied?.endsWith("-error") ? "Copy was blocked. Try again." : ""}
+        {copied === "agent" ? "VibeHub brief copied for your Agent." : copied === "skills" ? "Install command copied." : copied === "codex" ? "Codex marketplace commands copied." : copied === "claude" ? "Claude Code installation steps copied." : copied?.endsWith("-error") ? "Copy was blocked. Try again." : ""}
       </span>
     </main>
   );

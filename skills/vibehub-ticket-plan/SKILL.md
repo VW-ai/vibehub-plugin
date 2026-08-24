@@ -5,12 +5,16 @@ description: Turn a deliverable into the smallest executable Git-native VibeHub 
 
 # VibeHub Ticket Plan
 
+> If `../vibehub-core/scripts/vh.mjs` is missing, the install was partial. Run
+> `npx skills add VW-ai/vibehub-plugin -s vibehub-core` (or reinstall through
+> the host marketplace) before continuing; every VibeHub Skill needs that folder.
+
 Plan outcomes, not ceremony. One coherent deliverable is usually one Ticket.
 Split only at a real scheduling, dependency, retry, authority, or verification
 boundary.
 
 Read `../vibehub-ticket-review/references/ticket-lifecycle.json` before acting.
-Read `../contracts/acceptance-authority.md` before assigning acceptance
+Read `../vibehub-core/contracts/acceptance-authority.md` before assigning acceptance
 authority. Omit `authority` (or use `agent`) for independently checkable work;
 use `human` only for the exact criterion whose decision owner must be a person.
 When that decision gates independently schedulable downstream work, make the
@@ -19,6 +23,12 @@ implementation. Mark the dependent implementation `maturity: draft` when the
 decision determines its real acceptance; do not manufacture a firm downstream
 plan before the choice exists. Keep terminal human sign-off in the delivery
 Ticket when no downstream work needs a separate scheduling boundary.
+Read `../vibehub-core/contracts/dependency-hygiene.json` before choosing `depends_on` versus
+`context_refs`; it is the single classification and preservation contract for
+new dependency edges.
+Read `../vibehub-core/contracts/ticket-next-action.md`. This Skill owns plans reached through
+`REFINE` and `REPLAN`; it preserves any non-success Outcome while revising the
+current contract for a later execution cycle.
 This Skill owns `plan-applied`, `execution-discovers-work`, and
 `draft-needs-refinement`; it owns their planning semantics, not Agent/session
 routing or UI launch mechanics.
@@ -46,7 +56,7 @@ is implied.
 2. Check Room alignment before planning:
 
    ```text
-   node ../scripts/vh.mjs room drift --repo <root>
+   node ../vibehub-core/scripts/vh.mjs room drift --repo <root>
    ```
 
    `cold_start:true` routes through `$vibehub-distill` first — the one
@@ -60,19 +70,24 @@ is implied.
 3. Read the current graph and any named Ticket:
 
    ```text
-   node ../scripts/vh.mjs ticket graph --repo <root>
-   node ../scripts/vh.mjs ticket get --repo <root> --input <id.json>
+   node ../vibehub-core/scripts/vh.mjs ticket graph --repo <root>
+   node ../vibehub-core/scripts/vh.mjs ticket get --repo <root> --input <id.json>
    ```
 
 4. Query Context only for facts that govern the deliverable or fill a real
    planning gap. The Ticket itself carries enough `context`, `context_refs`,
    constraints, and acceptance for a fresh Agent.
-5. Draft complete Ticket documents using `../contracts/ticket.schema.json`.
+5. Draft complete Ticket documents using `../vibehub-core/contracts/ticket.schema.json`.
    Write `maturity: firm` when acceptance is executable and `maturity: draft`
    when direction is known but acceptance is not; omitted maturity remains
    legacy-compatible firm, but new or rewritten Tickets state it explicitly.
-   Dependents list only direct prerequisites. Do not manufacture migration,
-   review, or dogfood stages.
+   Dependents list only direct prerequisites. For every proposed dependency,
+   read the target Ticket and current Outcome. When the target is DONE, keep
+   the edge only when its successful Outcome is still the exact causal input
+   or unlock described by the shared dependency-hygiene contract, and require
+   an explicit non-empty causal rationale; otherwise move the exact Ticket,
+   Outcome, Evidence, Context, or source file into `context_refs`. Do not
+   manufacture migration, review, or dogfood stages.
 6. Ask a separate Agent to use `$vibehub-ticket-validate` on the raw candidate
    when an independent Agent is available. The validator is read-only. A
    protected product, permission, or material-risk choice remains blocked for
@@ -80,8 +95,12 @@ is implied.
 7. Apply the unchanged passing batch:
 
    ```text
-   node ../scripts/vh.mjs ticket apply --repo <root> --input <tickets.json>
+   node ../vibehub-core/scripts/vh.mjs ticket apply --repo <root> --input <tickets.json>
    ```
+
+   Read any structured `advice` in the success envelope. A completed-dependency
+   review is nonblocking: resolve it semantically before reporting the plan,
+   but never treat it as a schema failure or let the helper rewrite the batch.
 
 8. Read the graph back and report Ticket IDs, paths, READY/BLOCKED state, and
    the next executable outcome. Follow `plan-applied`: ask
@@ -93,7 +112,7 @@ is implied.
 
 - Never edit around failed schema or graph validation.
 - Never add a second lifecycle, source-token protocol, lease, or hidden state.
-- Preserve the authority semantics in `../contracts/acceptance-authority.md`;
+- Preserve the authority semantics in `../vibehub-core/contracts/acceptance-authority.md`;
   never turn comments, Agent suggestions, or suggestive prose into human
   authority or human-origin Evidence.
 - Planning output stays inside

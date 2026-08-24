@@ -12,11 +12,15 @@ test("static arrival is one statement plus the real Ticket Graph", async () => {
   const html = await source("dist/client/index.html");
 
   assert.match(html, /<title>VibeHub — The Git-native development cycle<\/title>/i);
+  assert.match(html, /vibehub-favicon\.svg/);
+  assert.doesNotMatch(html, /href="(?:https:\/\/vibehub\.team)?\/favicon\.svg"/);
   assert.match(html, /<h1 id="showcase-title">Stop managing chats\. Manage the work\.<\/h1>/);
   assert.match(html, /<p>Turn every coding request into a Ticket with your context\.<\/p>/);
   assert.match(html, /VIBEHUB FOR CODING AGENTS/);
   assert.match(html, /THE REAL VIBEHUB VIEW/);
   assert.match(html, /Interactive guided Ticket causal graph/);
+  assert.match(html, /npx skills add VW-ai\/vibehub-plugin/);
+  assert.match(html, /any skills-capable agent/);
   assert.match(html, /Install for Codex/);
   assert.match(html, /Claude Code/);
   assert.match(html, /Copy for Agent/);
@@ -27,8 +31,12 @@ test("static arrival is one statement plus the real Ticket Graph", async () => {
 test("installation, Agent handoff, founders, and local assets stay truthful", async () => {
   const page = await source("app/page.tsx");
 
-  assert.match(page, /const CODEX_INSTALL = "codex plugin marketplace add VW-ai\/vibehub-plugin"/);
+  assert.match(page, /const SKILLS_INSTALL = "npx skills add VW-ai\/vibehub-plugin"/);
+  assert.match(page, /const CODEX_INSTALL = "codex plugin marketplace add VW-ai\/vibehub-plugin\\ncodex plugin add vibehub@vibehub"/);
   assert.match(page, /\/plugin marketplace add VW-ai\/vibehub-plugin/);
+  assert.ok(page.indexOf("${SKILLS_INSTALL}") < page.indexOf("${CODEX_INSTALL}"), "Agent brief must list the skills.sh command before the marketplace commands");
+  assert.match(page, /mirror one-way to GitHub Issues/);
+  assert.match(page, /className="install-primary"/);
   assert.match(page, /function SiteHeader/);
   assert.match(page, /function InstallActions/);
   assert.match(page, /function BrandIcon/);
@@ -80,12 +88,21 @@ test("one authentic Agent message sits beside the generated real Ticket View", a
 
 test("the product view remains the faithful typed Ticket Workbench", async () => {
   const page = await source("app/page.tsx");
+  const css = await source("app/globals.css");
 
   assert.match(page, /type WorkbenchLens = "execution" \| "contract" \| "log"/);
   assert.match(page, /const WORKBENCH_FIXTURE/);
   assert.equal((page.match(/id: "VH-20[1-5]"/g) ?? []).length, 5);
   assert.equal((page.match(/const WORKBENCH_FIXTURE/g) ?? []).length, 1);
+  assert.match(page, /function directionalCone/);
   assert.match(page, /function causalCone/);
+  assert.match(page, /while \(queue\.length\)/);
+  assert.match(page, /direction === "upstream" \? relation\.to === ticketId : relation\.from === ticketId/);
+  assert.match(page, /tickets: new Set\(\[\.\.\.upstream\.tickets, \.\.\.downstream\.tickets\]\)/);
+  assert.match(page, /relations: new Set\(\[\.\.\.upstream\.relations, \.\.\.downstream\.relations\]\)/);
+  assert.match(page, /related\.relations\.has\(edge\.id\)/);
+  assert.match(page, /related\.tickets\.has\(ticket\.id\)/);
+  assert.doesNotMatch(page, /related\.has\(edge\.from\) && related\.has\(edge\.to\)/);
   assert.match(page, /function WorkbenchTicketNode/);
   assert.match(page, /function WorkbenchInspector/);
   assert.match(page, /function WorkbenchRooms/);
@@ -98,6 +115,25 @@ test("the product view remains the faithful typed Ticket Workbench", async () =>
   assert.match(page, /BOUND CONTEXT/);
   assert.match(page, /Independent Outcome pending/);
   assert.match(page, /RETURNED CONTEXT/);
+  assert.match(page, /src="\/vibehub-mark\.svg"/);
+  assert.match(page, /<svg className="public-causal-links"/);
+  assert.match(page, /className="public-edge-control"/);
+  assert.match(page, /data-edge-from=\{edge\.from\} data-edge-to=\{edge\.to\}/);
+  assert.match(page, /function buildWorkbenchEdgeRoute/);
+  assert.match(page, /data-ticket-id=\{ticket\.id\}/);
+  assert.match(page, /ref=\{mapRef\} className="public-canvas-map"/);
+  assert.match(page, /new ResizeObserver\(measureRoutes\)/);
+  assert.match(page, /getBoundingClientRect\(\)/);
+  assert.match(page, /source\.right - map\.left/);
+  assert.match(page, /target\.left - map\.left/);
+  assert.match(page, /workbench-ticket-accent/);
+  assert.match(page, /\{ticket\.requires\.length\} in · \{unlocks\} out/);
+  assert.match(page, /TICKET · \{ticket\.id\}/);
+  assert.doesNotMatch(page, /Vibe task app|demo\/dark-mode|GUIDED FIXTURE|public-causal-edge|viewBox="0 0 1000 650"|path: "M 340/);
+  assert.match(css, /aspect-ratio: 232 \/ 104/);
+  assert.match(css, /\.workbench-ticket-aperture \{[^}]*right: -6px;[^}]*border-radius: 50%/);
+  assert.match(css, /\.public-edge-visible \{[^}]*stroke-width: 1\.15;[^}]*vector-effect: non-scaling-stroke/);
+  assert.doesNotMatch(css, /\.public-causal-edge/);
   assert.equal((page.match(/JSON\.stringify/g) ?? []).length, 2);
   assert.doesNotMatch(page, /fetch\(|XMLHttpRequest|WebSocket|<iframe/i);
 });
@@ -173,30 +209,57 @@ test("the concise showcase remains responsive, accessible, and quiet", async () 
 });
 
 test("production artifact stays static and Cloudflare-ready", async () => {
-  const [packageJson, nextConfig, hosting, layout] = await Promise.all([
+  const [packageJson, nextConfig, viteConfig, layout, robotsSource, sitemapSource, favicon, mark] = await Promise.all([
     source("package.json"),
     source("next.config.ts"),
-    source(".openai/hosting.json"),
+    source("vite.config.ts"),
     source("app/layout.tsx"),
+    source("public/robots.txt"),
+    source("public/sitemap.xml"),
+    source("public/vibehub-favicon.svg"),
+    source("public/vibehub-mark.svg"),
   ]);
 
   assert.match(packageJson, /"name": "@vibehub\/site"/);
+  assert.match(packageJson, /"release:deploy": "node release\/scripts\/release\.mjs deploy"/);
   assert.doesNotMatch(packageJson, /three|framer-motion|drizzle|tailwind/i);
   assert.match(nextConfig, /output:\s*"export"/);
+  assert.doesNotMatch(viteConfig, /hosting\.json|sites-vite-plugin|\bsites\(\)/);
   assert.match(layout, /NEXT_PUBLIC_SITE_URL/);
+  assert.match(layout, /alternates:\s*{\s*canonical: "\/"/);
   assert.match(layout, /\/og\.png/);
-  assert.deepEqual(JSON.parse(hosting), { d1: null, r2: null });
+  assert.match(robotsSource, /User-agent: \*\s+Allow: \/\s+Sitemap: https:\/\/vibehub\.team\/sitemap\.xml/i);
+  assert.match(sitemapSource, /<loc>https:\/\/vibehub\.team\/<\/loc>/i);
+  assert.doesNotMatch(`${layout}\n${robotsSource}\n${sitemapSource}`, /(?:www\.vibehub\.(?:team|icu|systems)|vibehub\.(?:icu|systems))/);
+  assert.equal(favicon, mark);
+  assert.equal((layout.match(/\/vibehub-favicon\.svg/g) ?? []).length, 2);
+  assert.doesNotMatch(layout, /["']\/favicon\.svg["']/);
 
   await Promise.all([
     access(new URL("dist/client/index.html", root)),
+    access(new URL("dist/client/robots.txt", root)),
+    access(new URL("dist/client/sitemap.xml", root)),
     access(new URL("dist/client/index.rsc", root)),
-    access(new URL("dist/client/favicon.svg", root)),
+    access(new URL("dist/client/vibehub-favicon.svg", root)),
     access(new URL("dist/client/og.png", root)),
     access(new URL("dist/client/brands/codex.png", root)),
     access(new URL("dist/client/brands/claude-code.png", root)),
     access(new URL("dist/client/brands/github.svg", root)),
     access(new URL("dist/client/founders/wayne-wang.jpg", root)),
     access(new URL("dist/client/founders/victor-zhang.jpg", root)),
-    access(new URL("dist/.openai/hosting.json", root)),
   ]);
+});
+
+test("rendered discovery metadata names one canonical production identity", async () => {
+  const [html, robots, sitemap] = await Promise.all([
+    source("dist/client/index.html"),
+    source("dist/client/robots.txt"),
+    source("dist/client/sitemap.xml"),
+  ]);
+
+  assert.match(html, /<link rel="canonical" href="https:\/\/vibehub\.team\/"\s*\/>/i);
+  assert.match(robots, /User-agent: \*\s+Allow: \/\s+Sitemap: https:\/\/vibehub\.team\/sitemap\.xml/i);
+  assert.match(sitemap, /<loc>https:\/\/vibehub\.team\/<\/loc>/i);
+  assert.equal((sitemap.match(/<url>/g) ?? []).length, 1);
+  assert.doesNotMatch(`${html}\n${robots}\n${sitemap}`, /(?:www\.vibehub\.(?:team|icu|systems)|vibehub\.(?:icu|systems))/);
 });
