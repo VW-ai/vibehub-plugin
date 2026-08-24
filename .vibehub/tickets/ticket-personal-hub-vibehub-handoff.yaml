@@ -43,7 +43,7 @@
     },
     {
       "purpose": "Current repository-local executable Ticket schema target.",
-      "ref": "skills/contracts/ticket.schema.json"
+      "ref": "skills/vibehub-core/contracts/ticket.schema.json"
     }
   ],
   "deliveries": [],

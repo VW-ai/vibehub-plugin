@@ -27,11 +27,11 @@
   ],
   "constraints": [
     "Do not add SQLite, a daemon, cloud sync, accounts, provider API keys, transcript harvesting, implicit repository scans, or background Agent calls.",
-    "Do not implement Web routes, executable VibeHub handoff, or Minty-specific import in this Ticket.",
+    "Do not implement Web routes, executable VibeHub handoff, or Private pilot-specific import in this Ticket.",
     "Do not optimize to per-record locks before real write-throughput evidence justifies weakening the simpler data-root lock.",
     "Plain files are inspectable and offline-editable, but supported concurrent mutations go through the CLI."
   ],
-  "context": "MVP correctness lives in one local mutation and query contract shared by all future surfaces. The core reads strict one-record-per-file YAML, validates global invariants, serializes all mutations under one data-root interprocess lock, and emits stable JSON envelopes. It provides no Web server, Agent runtime, repository handoff, or Minty-specific importer.",
+  "context": "MVP correctness lives in one local mutation and query contract shared by all future surfaces. The core reads strict one-record-per-file YAML, validates global invariants, serializes all mutations under one data-root interprocess lock, and emits stable JSON envelopes. It provides no Web server, Agent runtime, repository handoff, or Private pilot-specific importer.",
   "context_refs": [
     {
       "purpose": "Approved CLI, state, concurrency, Diagnostics, and trust contract.",

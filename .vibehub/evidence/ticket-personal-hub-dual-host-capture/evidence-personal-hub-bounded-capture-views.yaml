@@ -8,8 +8,8 @@
   "origin": "agent",
   "recorded_at": "2026-08-20T17:10:40Z",
   "refs": [
-    "git:vibehub-personal@4ab57d8:skills/vibehub-personal-capture/SKILL.md",
-    "git:vibehub-personal@4ab57d8:skills/vibehub-personal-inbox/SKILL.md",
+    "private-repo-receipt:dual-host-capture:skills/vibehub-personal-capture/SKILL.md",
+    "private-repo-receipt:dual-host-capture:skills/vibehub-personal-inbox/SKILL.md",
     "test:capture-input-rejects-transcript-shaped-fields",
     "forward-test:fresh-agent-isolated-skill-local-capture-list-get",
     "smoke:live-config-read-only-valid-zero-diagnostics"

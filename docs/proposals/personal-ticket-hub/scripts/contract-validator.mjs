@@ -32,8 +32,34 @@ function resolveLocalRef(rootSchema, ref) {
 
 function isDateTime(value) {
   if (typeof value !== "string") return false;
-  const rfc3339 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
-  return rfc3339.test(value) && !Number.isNaN(Date.parse(value));
+  const match = value.match(
+    /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(?:Z|([+-])(\d{2}):(\d{2}))$/
+  );
+  if (!match) return false;
+
+  const [, yearText, monthText, dayText, hourText, minuteText, secondText, , offsetHourText, offsetMinuteText] = match;
+  const year = Number(yearText);
+  const month = Number(monthText);
+  const day = Number(dayText);
+  const hour = Number(hourText);
+  const minute = Number(minuteText);
+  const second = Number(secondText);
+  const offsetHour = offsetHourText === undefined ? 0 : Number(offsetHourText);
+  const offsetMinute = offsetMinuteText === undefined ? 0 : Number(offsetMinuteText);
+  const leapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const daysInMonth = [31, leapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+  return (
+    month >= 1 &&
+    month <= 12 &&
+    day >= 1 &&
+    day <= daysInMonth[month - 1] &&
+    hour <= 23 &&
+    minute <= 59 &&
+    second <= 59 &&
+    offsetHour <= 23 &&
+    offsetMinute <= 59
+  );
 }
 
 function typeMatches(value, expected) {
@@ -67,10 +93,11 @@ function validateNode(value, schema, rootSchema, valuePath, errors) {
   }
 
   if (typeof value === "string") {
-    if (schema.minLength !== undefined && value.length < schema.minLength) {
+    const codePointLength = [...value].length;
+    if (schema.minLength !== undefined && codePointLength < schema.minLength) {
       errors.push({ code: "min-length", path: valuePath, message: `Expected at least ${schema.minLength} characters.` });
     }
-    if (schema.maxLength !== undefined && value.length > schema.maxLength) {
+    if (schema.maxLength !== undefined && codePointLength > schema.maxLength) {
       errors.push({ code: "max-length", path: valuePath, message: `Expected at most ${schema.maxLength} characters.` });
     }
     if (schema.pattern && !(new RegExp(schema.pattern).test(value))) {

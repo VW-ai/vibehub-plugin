@@ -7,9 +7,9 @@
   "origin": "agent",
   "recorded_at": "2026-08-20T08:29:07Z",
   "refs": [
-    "/Users/victor/work/VibeHub/vibehub-personal/src/config.mjs",
-    "/Users/victor/work/VibeHub/vibehub-personal/bin/vh-personal.mjs",
-    "/Users/victor/work/VibeHub/vibehub-personal/test/config.test.mjs",
+    "private-repo-file:src/config.mjs",
+    "private-repo-file:bin/vh-personal.mjs",
+    "private-repo-file:test/config.test.mjs",
     "command:node bin/vh-personal.mjs setup --data-root /private/tmp/vh-personal-clean.FQ2RFC/personal-data --config /private/tmp/vh-personal-clean.FQ2RFC/config/config.yaml",
     "command:node bin/vh-personal.mjs diagnose --config /private/tmp/vh-personal-clean.FQ2RFC/config/config.yaml",
     "command:git status --short"

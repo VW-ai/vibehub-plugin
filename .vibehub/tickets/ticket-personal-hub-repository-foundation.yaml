@@ -2,7 +2,7 @@
   "acceptance": [
     {
       "acceptance_id": "sibling-repository-is-isolated",
-      "criterion": "A local Git repository named vibehub-personal exists as a sibling of the current Plugin checkout, contains an explicit private-data policy, ignores configured personal data roots, leaves licensing and public distribution explicitly undecided, and does not contain Minty records or modify vibehub-plugin tracked runtime files."
+      "criterion": "A local Git repository named vibehub-personal exists as a sibling of the current Plugin checkout, contains an explicit private-data policy, ignores configured personal data roots, leaves licensing and public distribution explicitly undecided, and does not contain Private pilot records or modify vibehub-plugin tracked runtime files."
     },
     {
       "acceptance_id": "node-foundation-is-reproducible",
@@ -25,7 +25,7 @@
     "Do not create or expose a public repository containing Personal Hub code or private Ticket data.",
     "Do not select or imply an open-source or proprietary license until the owner makes that separate distribution decision.",
     "Do not guess a GitHub owner, organization, billing account, or remote URL.",
-    "Do not implement the data core, Claude/Codex Skills, Web server, handoff, Minty importer, cloud service, database, or Agent runtime.",
+    "Do not implement the data core, Claude/Codex Skills, Web server, handoff, Private pilot importer, cloud service, database, or Agent runtime.",
     "Keep personal data outside application source even during tests; use temporary synthetic roots."
   ],
   "context": "The Personal Hub application has a different lifecycle from the repository-local Plugin and therefore starts in a sibling repository only after its Personal contracts are accepted. This Ticket creates a minimal implementation seat and adopts the accepted contracts; it does not implement Ticket mutations, Web UI, handoff, or migration. A remote is useful but must not block local progress when its exact GitHub owner or organization has not been named.",

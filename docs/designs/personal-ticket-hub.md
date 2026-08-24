@@ -8,13 +8,13 @@ Mode: Builder
 
 ## Problem Statement
 
-Victor needs a personal Ticket control plane that can capture an intention through Claude Code or Codex, turn it into a durable Ticket draft, and organize it by project without forcing every Ticket into a project hierarchy. Today the Minty registry preserves work across branches, worktrees, pull requests, Slack threads, and Agent tasks, but requires several manually synchronized Markdown projections. The new product should make one Ticket file authoritative, derive Inbox and Project views automatically, and hand selected work to the existing repository-local VibeHub cycle.
+The owner needs a personal Ticket control plane that can capture an intention through Claude Code or Codex, turn it into a durable Ticket draft, and organize it by project without forcing every Ticket into a project hierarchy. Today the Private pilot registry preserves work across branches, worktrees, pull requests, Slack threads, and Agent tasks, but requires several manually synchronized Markdown projections. The new product should make one Ticket file authoritative, derive Inbox and Project views automatically, and hand selected work to the existing repository-local VibeHub cycle.
 
 This is not a second project-management system and not a replacement for the VibeHub Plugin. It is the personal, cross-project intake and routing surface that the current repository-local Plugin does not yet provide.
 
 ## What Makes This Cool
 
-The user can tell either Claude or Codex, “给 Minty 建一个 Ticket” or “把这个想法先放进 VibeHub 项目,” and the same Ticket appears immediately in one personal Inbox. The Ticket can remain unassigned, be viewed under one or more Projects, or be explicitly handed to a target repository. Conversation is disposable; the captured Ticket is not.
+The user can tell either Claude or Codex, “给 Private pilot 建一个 Ticket” or “把这个想法先放进 VibeHub 项目,” and the same Ticket appears immediately in one personal Inbox. The Ticket can remain unassigned, be viewed under one or more Projects, or be explicitly handed to a target repository. Conversation is disposable; the captured Ticket is not.
 
 The product stays deliberately small: it organizes intentions and produces bounded Ticket drafts. It does not pretend that a generated draft is executing, finished, merged, or production-proven.
 
@@ -29,7 +29,7 @@ The product stays deliberately small: it organizes intentions and produces bound
 - Personal Hub owns intake state only. Target repositories remain authoritative for executable VibeHub Ticket, Evidence, Outcome, delivery, and closeout state.
 - No automatic or silent write into a target repository. Handoff is explicit, previewable, and attributable.
 - One Ticket file is canonical. Inbox, Project, Active, and Archive pages are derived projections rather than separately edited documents.
-- Preserve private Minty source material. The code repository must contain fixtures with synthetic or redacted content only.
+- Preserve private Private pilot source material. The code repository must contain fixtures with synthetic or redacted content only.
 
 ## Premises
 
@@ -37,7 +37,7 @@ The product stays deliberately small: it organizes intentions and produces bound
 2. Claude Code and Codex are replaceable producers of the same deterministic local write contract.
 3. A personal Ticket draft and an executable repository Ticket are different maturity stages of one idea; crossing that boundary requires an explicit handoff.
 4. Plain files remain the durable authority because they are inspectable, diffable, recoverable, and compatible with the existing VibeHub product model.
-5. The Minty registry is strong domain evidence but should be migrated into one-record-per-file data, not reproduced as another collection of manually synchronized indexes.
+5. The Private pilot registry is strong domain evidence but should be migrated into one-record-per-file data, not reproduced as another collection of manually synchronized indexes.
 
 ## Approaches Considered
 
@@ -53,7 +53,7 @@ This is the selected architecture.
 
 ### Approach C: Markdown registry plus two prompt-only Skills
 
-Create only a private Git directory and prompt instructions for Claude and Codex. This ships fastest, but without a deterministic CLI, atomic writes, schema validation, or derived projections it recreates the manual consistency problems visible in the Minty registry. The useful part of this approach becomes the first vertical slice of Approach B rather than a separate final architecture.
+Create only a private Git directory and prompt instructions for Claude and Codex. This ships fastest, but without a deterministic CLI, atomic writes, schema validation, or derived projections it recreates the manual consistency problems visible in the Private pilot registry. The useful part of this approach becomes the first vertical slice of Approach B rather than a separate final architecture.
 
 ## Recommended Approach
 
@@ -62,7 +62,7 @@ Create only a private Git directory and prompt instructions for Claude and Codex
 Use this initial layout:
 
 ```text
-/Users/victor/work/VibeHub/
+<workspace>/VibeHub/
 ├── vibehub-plugin/                 # Existing project-local protocol and lifecycle
 └── vibehub-personal/               # New application code
 
@@ -82,7 +82,7 @@ Delivery is staged deliberately:
 
 - **MVP:** schemas, deterministic CLI, project registry, Claude/Codex capture Skills, and derived JSON/text Inbox and Project views.
 - **Milestone 2:** read-only local Web list/detail view after MVP dogfood stabilizes file and query contracts.
-- **Milestone 3:** explicit repository handoff and the five-record Minty pilot.
+- **Milestone 3:** explicit repository handoff and the five-record Private pilot.
 
 The MVP is useful before either Web or handoff exists: it replaces manual multi-file capture with one validated record and lets both Agent hosts query the same personal Inbox.
 
@@ -122,14 +122,14 @@ No tokens, provider secrets, or copied repository Context belong in this file.
 | `source_excerpt` | Optional current-request excerpt captured only as described by the source policy below |
 | `acceptance` | Ordered criteria; empty is valid until `ready` |
 | `next_gate` | Optional bounded next action; used by imported operational records |
-| `external_keys` | Typed `(system, key)` pairs such as `(minty, CRM-001)`, unique per system |
+| `external_keys` | Typed `(system, key)` pairs such as `(private-pilot, DEMO-001)`, unique per system |
 | `external_delivery_refs` | Non-authoritative typed URLs/commits/status labels retained for imported work |
 | `generation_host` | `claude-code`, `codex`, `user`, or `import` |
 | `last_archive` | Optional typed `(reason, archived_at, from_state)` record; required while state is `archived` and retained after reopen |
 | `created_at`, `updated_at` | RFC 3339 UTC timestamps |
 | `revision` | Positive monotonic integer |
 
-Optional display or imported identifiers such as `CRM-001` are stored as external keys rather than used as global identity. This avoids collisions between projects while preserving the identifier users recognize.
+Optional display or imported identifiers such as `DEMO-001` are stored as external keys rather than used as global identity. This avoids collisions between projects while preserving the identifier users recognize.
 
 Personal state deliberately excludes `running`, `merged`, `production-proven`, Evidence, and Outcome. Those belong to a materialized VibeHub Ticket or an external system reference.
 
@@ -140,19 +140,19 @@ Example:
 ```yaml
 schema_version: 1
 kind: personal_ticket
-personal_ticket_id: pt-20260820-minty-upcoming-calls
+personal_ticket_id: pt-20260820-private-pilot-upcoming-calls
 title: Clarify Upcoming Calls scope
 desired_outcome: Define the exact account and time boundary before implementation.
 state: draft
-project_refs: [minty]
+project_refs: [private-pilot]
 source_refs:
   - kind: local_file
-    ref: /private/source/CRM-008.md
+    ref: <private-source>/DEMO-008.md
 acceptance: []
 next_gate: Audit one unfamiliar row with its account and calendar provenance.
 external_keys:
-  - system: minty
-    key: CRM-008
+  - system: private-pilot
+    key: DEMO-008
 external_delivery_refs: []
 generation_host: import
 created_at: 2026-08-20T00:00:00Z
@@ -266,7 +266,7 @@ Milestone 3 adds:
 
 ```text
 vh-personal handoff preview|record-materialized|record-failed|reconcile
-vh-personal import minty --dry-run|--apply
+vh-personal import private-pilot --dry-run|--apply
 ```
 
 Commands accept structured JSON input and emit one structured JSON envelope to stdout; diagnostics go to stderr. Stable exit codes are `0` success, `2` validation, `3` revision conflict, `4` not found, `5` permission/path boundary, `6` VibeHub compatibility, and `7` incomplete handoff requiring reconciliation.
@@ -313,9 +313,9 @@ MVP ships only the Personal Project and Personal Ticket contracts. Milestone 3 p
 
 The Personal Ticket schema is intentionally an intake envelope. Handoff compilation maps only fields with explicit semantics and fails on missing required acceptance or invalid target references. It does not guess dependencies, Evidence, or completion state.
 
-### Minty migration (Milestone 3 pilot)
+### Private pilot migration (Milestone 3 pilot)
 
-Use `/Users/victor/work/minty/my-tickets` as a pilot source, not as a live dual-write system indefinitely.
+Use `<private-pilot-source>/my-tickets` as a pilot source, not as a live dual-write system indefinitely.
 
 1. Select five representative records: `INTAKE`, `GATED`, `OPEN`, `DEVELOPED-LOCAL`, and `MERGED-VERIFY`.
 2. Import each as one Personal Ticket while preserving its recognized ID, source links, next gate, and current delivery evidence as external references.
@@ -343,7 +343,7 @@ personal-hub-contract-and-fixtures
 personal-hub-repository-foundation
         ↓
 personal-hub-data-core
-        ├──────────────────────────────→ personal-hub-minty-pilot
+        ├──────────────────────────────→ personal-hub-private-pilot
         ↓
 personal-hub-dual-host-capture          ← MVP usable gate
         ├──────────────────┐
@@ -357,7 +357,7 @@ personal-hub-local-web   personal-hub-vibehub-handoff
 - **Dual-host capture:** package equivalent Claude Code and Codex Skills that use the CLI; completing this Ticket makes MVP usable.
 - **Local Web:** after MVP dogfood, implement read-only Inbox, Projects, Ticket detail, rescan-on-refresh, and honest invalid/conflict states.
 - **VibeHub handoff:** pin VibeHub format/schema versions, lock the handoff schema, and implement the host-Skill-owned idempotent journal plus repository-local Ticket Plan/Validate handoff without automatic execution; it does not depend on Web.
-- **Minty pilot:** after data core, migrate and verify five representative records; it does not depend on Web or handoff, and full import requires another decision.
+- **Private pilot:** after data core, migrate and verify five representative records; it does not depend on Web or handoff, and full import requires another decision.
 
 ## Success Criteria
 
@@ -367,7 +367,7 @@ personal-hub-local-web   personal-hub-vibehub-handoff
 - Claude Code and Codex can each create a schema-valid Ticket through the same CLI; neither Skill hand-edits files.
 - Concurrent edits with the same prior revision cause one deterministic conflict and no lost update.
 - Inbox and Project views are derived from the same Ticket files and cannot drift through separate manual edits.
-- All application fixtures and repository history remain free of private Minty content.
+- All application fixtures and repository history remain free of private Private pilot content.
 - Core schema, state transition, query projection, write-lock/conflict, path-boundary, and both Skill contract tests run in CI.
 
 ### Milestone 2
@@ -380,7 +380,7 @@ personal-hub-local-web   personal-hub-vibehub-handoff
 - A user can preview and explicitly hand one ready Ticket to a registered VibeHub format-2 repository, where repository-local validation succeeds.
 - Retrying or reconciling the same handoff cannot create a second target Ticket or overwrite different content.
 - Handoff never marks execution, completion, merge, or production proof.
-- Five representative Minty records retain recognized IDs, sources, next gates, and delivery references after pilot import.
+- Five representative Private pilot records retain recognized IDs, sources, next gates, and delivery references after pilot import.
 
 ## Distribution Plan
 
@@ -400,16 +400,16 @@ personal-hub-local-web   personal-hub-vibehub-handoff
 
 1. Approve or revise this design record.
 2. Create the seven planning Tickets above in the current VibeHub graph and validate their dependency boundaries; treat dual-host capture as the MVP completion gate.
-3. Select five Minty fixture records covering `INTAKE`, `GATED`, `OPEN`, `DEVELOPED-LOCAL`, and `MERGED-VERIFY`; redact private content before copying fixtures.
+3. Select five Private pilot fixture records covering `INTAKE`, `GATED`, `OPEN`, `DEVELOPED-LOCAL`, and `MERGED-VERIFY`; redact private content before copying fixtures.
 4. Close the contract-and-fixtures Ticket before creating the new repository.
 5. Create `vibehub-personal` only through the repository-foundation Ticket, then implement data core and dual-host capture before Web or handoff.
 
 ## The Assignment
 
-Choose five Minty Ticket IDs—one each from `INTAKE`, `GATED`, `OPEN`, `DEVELOPED-LOCAL`, and `MERGED-VERIFY`—that should become the pilot fixtures. They will prove the new schema preserves real work without importing the entire registry prematurely.
+Choose five Private pilot Ticket IDs—one each from `INTAKE`, `GATED`, `OPEN`, `DEVELOPED-LOCAL`, and `MERGED-VERIFY`—that should become the pilot fixtures. They will prove the new schema preserves real work without importing the entire registry prematurely.
 
 ## What I noticed about how you think
 
 - You started from a concrete pain: “我个人的 ticket 系统,” then narrowed it to “只是单纯的去生产 ticket” instead of importing the whole VibeHub execution stack into the first version.
 - You asked whether it belongs “在这上面更新，还是另外搭建,” which exposed the crucial distinction between one product language and two application lifecycles.
-- Pointing to `minty/my-tickets/ALL-TICKETS.md` kept the design grounded in 84 real records, delivery ambiguity, and lost-work prevention rather than a hypothetical task-manager demo.
+- Pointing to `private-pilot/my-tickets/ALL-TICKETS.md` kept the design grounded in real pilot records, delivery ambiguity, and lost-work prevention rather than a hypothetical task-manager demo.

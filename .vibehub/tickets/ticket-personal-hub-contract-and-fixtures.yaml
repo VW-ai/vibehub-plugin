@@ -18,13 +18,13 @@
     },
     {
       "acceptance_id": "contracts-are-mechanically-verified",
-      "criterion": "A dependency-light test command validates every positive structural and semantic fixture, rejects every negative fixture for the intended structural or semantic reason, scans fixture and contract bytes for private Minty content, and passes in the current repository verification flow."
+      "criterion": "A dependency-light test command validates every positive structural and semantic fixture, rejects every negative fixture for the intended structural or semantic reason, scans fixture and contract bytes for private Private pilot content, and passes in the current repository verification flow."
     }
   ],
   "constraints": [
     "Do not create the vibehub-personal repository in this Ticket.",
     "Do not define Web, handoff journal, executable VibeHub Ticket, Evidence, Outcome, Agent runtime, provider API, or multi-user contracts.",
-    "Do not copy private Minty Ticket text, absolute private source paths, credentials, or proprietary attachments into public repository fixtures.",
+    "Do not copy private Private pilot Ticket text, absolute private source paths, credentials, or proprietary attachments into public repository fixtures.",
     "Treat docs/designs/personal-ticket-hub.md as the approved semantic authority; surface any contradiction instead of silently inventing a second model."
   ],
   "context": "The approved Personal Hub architecture depends on one stable intake contract before a new repository or runtime exists. This Ticket turns the approved design into normative JSON Schemas and fixtures inside the current VibeHub repository so the later repository foundation can adopt them unchanged. It owns only Personal Project, Personal Ticket, config-pointer, and store-marker contracts; executable VibeHub handoff and Web contracts remain later boundaries.",
@@ -39,7 +39,7 @@
     },
     {
       "purpose": "Existing strict-schema style and identifier grammar to reuse where semantics match.",
-      "ref": "skills/contracts/ticket.schema.json"
+      "ref": "skills/vibehub-core/contracts/ticket.schema.json"
     }
   ],
   "deliveries": [],
