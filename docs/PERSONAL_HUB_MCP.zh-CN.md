@@ -55,11 +55,17 @@ Codex ────────┼─► MCP server（stdio, local）─► vh-pe
 | `hub_goal_add` / `hub_goal_link` | 建 Goal（`personal_goal`）/ 挂 ticket_refs、sub_goal_of | 依赖 §4 的 schema 修订先落地 |
 | `hub_log` | 追加一条 activity（run started、evidence note…） | append-only；这是 inspector activity 区的真实来源 |
 
-### v3 · 桥接（依赖既有 firm Ticket 的合同）
+### 下一个版本 · VibeHub 集成（本版本明确不做）
 
-| 工具 | 作用 | 边界 |
+Owner 定调：**与 VibeHub 的集成整体归入下一个版本**。当前版本是一个完全独立的个人 Ticket 工具：捕获、拆解、推进、回看，全部只发生在个人 data root 里，不接触任何 VibeHub 仓库。
+
+下一个版本再引入（届时立独立 Ticket）：
+
+| 能力 | 说明 | 既有依据 |
 |---|---|---|
 | `hub_handoff_preview` / `hub_handoff` | 把 ready Ticket 物化进一个已注册的 VibeHub 仓库 | 完全执行 `ticket-personal-hub-vibehub-handoff` 已定稿的 acceptance：不可变 preview 快照、校验回执、可恢复 journal、幂等、不宣称执行 |
+| VibeHub Ticket 只读投影 | 目标仓库 `.vibehub/tickets/` 的状态与 `depends_on` 投影进 Goal 视图（solution 文档的实线依赖边） | `depends_on` 是 VibeHub canonical——所以依赖边的渲染也属于下一个版本；当前版本的图里只有分支与汇回 |
+| Run overlay | VibeHub 执行状态（RUNNING / Agent / heartbeat）叠加到对应 Ticket 节点 | solution 文档 §2 的权威表 |
 
 ## 3. Agent 使用剧本（设计校验用）
 
@@ -67,7 +73,7 @@ Codex ────────┼─► MCP server（stdio, local）─► vh-pe
 2. **开工**：Agent 起手先 `hub_working` 一眼拿到「现在在干什么、哪里等人」，而不是翻聊天记录；
 3. **拆解**：把一张 ready Ticket 拆成 Tasks（`hub_task_add`×N），逐个推进（`hub_task_state`），完成自动呈现汇回；
 4. **要人**：需要 Owner 判断时 `hub_transition` 到 needs 语义（或 `hub_log` 一条 waiting-on-you）→ Owner 在 UI 的 Inbox/⚡ 视图看到；
-5. **交接**：Ticket ready 且属于某个代码仓库 → `hub_handoff_preview` 给 Owner 看，确认后 `hub_handoff`。
+5. **交接**（下一个版本）：Ticket ready 且属于某个代码仓库 → `hub_handoff_preview` 给 Owner 看，确认后 `hub_handoff`。
 
 ## 4. 契约影响（一次显式 schema 修订，合并处理）
 
@@ -92,7 +98,7 @@ Codex ────────┼─► MCP server（stdio, local）─► vh-pe
 
 - **v1**：任一 MCP 宿主连上 server 后，`hub_capture` 创建的记录与双宿主 Skill 捕获的记录字节级同构；`hub_working` 与 goal-rail demo 的 working 推导在同一 fixtures 上输出一致；全程零依赖、零网络；
 - **v2**：并发写在两个 Agent 会话下必得一个 `revision-conflict`，且重试路径可完成；非法生命周期转移全部被结构化拒绝；每次写产生 activity；
-- **v3**：handoff 全部沿用既有 firm Ticket 的 acceptance，不新增语义。
+- **下一个版本（VibeHub 集成）**：handoff 全部沿用既有 firm Ticket 的 acceptance，不新增语义；投影与 Run overlay 届时另立验收。
 
 ## 7. 已定的默认选择（个人工具，从简）
 

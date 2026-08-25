@@ -52,9 +52,17 @@
     .rail { border: 1px solid #e4e8e6; border-radius: 14px; overflow: hidden; }
     .row { display: grid; grid-template-columns: 62px minmax(0,1fr) auto; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px 0 4px; border-bottom: 1px solid #edf0ee; cursor: pointer; }
     .row:last-child { border-bottom: 0; }
+    .row { transition: background 140ms var(--ease), box-shadow 140ms var(--ease); }
     .row:hover { background: #f7f9f8; }
+    .row.hi { background: #f0f6f2; box-shadow: inset 3px 0 0 #bcd4c8; }
+    .row.hi-dep { background: #f5f1fb; box-shadow: inset 3px 0 0 var(--dep); }
     .row.sel { background: #eef4f1; box-shadow: inset 3px 0 0 var(--accent); }
     .row.ctx { opacity: .55; }
+    .row-act { opacity: 0; transform: translateX(4px); transition: 140ms var(--ease); border: 0; border-radius: 7px; padding: 5px 10px; font: 700 8.5px "SFMono-Regular", monospace; color: #fff; background: var(--accent); cursor: pointer; }
+    .row-act[data-tone="needs"] { background: var(--needs); }
+    .row-act[data-tone="running"] { background: var(--running); }
+    .row-act[data-tone="draft"], .row-act[data-tone="done"] { background: #55605d; }
+    .row:hover .row-act, .row.sel .row-act { opacity: 1; transform: none; }
     .row .glyph { width: 62px; height: 44px; flex: none; }
     .row .t { min-width: 0; display: flex; align-items: baseline; gap: 8px; overflow: hidden; }
     .row .t strong { font-size: 11px; letter-spacing: -.015em; white-space: nowrap; }
@@ -89,8 +97,10 @@
     /* command density */
     .cmd { display: none; border-radius: 14px; background: #101413; color: #cdd6d2; padding: 12px 14px 8px; font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 10.5px; line-height: 2; overflow-x: auto; }
     .cmd .ctx { color: #7f8b86; font-size: 9px; letter-spacing: .05em; padding-bottom: 4px; }
-    .cline { white-space: pre; padding: 0 6px; border-radius: 4px; cursor: pointer; }
+    .cline { white-space: pre; padding: 0 6px; border-radius: 4px; cursor: pointer; transition: background 120ms var(--ease); }
     .cline:hover { background: #181f1d; }
+    .cline.hi { background: #17201d; }
+    .cline.hi-dep { background: #211b2e; }
     .cline.sel { background: #1c2422; outline: 1px solid #2c3733; }
     .cmd .g { color: #8fa39b; } .cmd .id { color: #e6ede9; font-weight: 700; }
     .cmd .c-done { color: #4fc08a; } .cmd .c-running { color: #e9a94a; } .cmd .c-needs { color: #ef7b6f; }
@@ -338,9 +348,14 @@
       if (item.state === 'done' && item.parent) chips.push('<span class="chip merge">MERGED ↩</span>')
       else chips.push(`<span class="chip state s-${item.state}">${STATE[item.state][0]}</span>`)
       if (row.kind === 'goal' && ui.view === 'all') chips.push(`<span class="chip enter">${row.entered ? '收起 ▴' : '展开 tickets ▾'}</span>`)
+      // hover-revealed quick action, toned by state
+      const ROW_ACT = { ready: 'Start ▸', running: 'Open ⚡', needs: 'Review', draft: 'Refine', done: 'View', active: row.entered ? 'Focus' : 'Open' }
+      chips.push(`<button type="button" class="row-act" data-tone="${item.state}">${ROW_ACT[item.state]}</button>`)
       // keep the dot→title gap constant: the title indents along with the node's depth
       const indent = (row.kind === 'goal' ? row.depth : row.relDepth) * 16
       div.innerHTML = `${glyphSvg(row)}<div class="t" style="margin-left:${indent}px"><strong>${item.id} · ${item.title}</strong><small>${meta}</small></div><div class="end">${chips.join('')}</div>`
+      div.dataset.id = item.id
+      attachHover(div, row)
       div.addEventListener('click', () => {
         // clicking a goal opens (or closes) its tickets; clicking work rows selects
         if (row.kind === 'goal' && ui.view === 'all') {
@@ -349,6 +364,32 @@
         select(item.id)
       })
       return div
+    }
+
+    // hovering a node lights up its relationship context: parent, children, and
+    // the other end of a depends_on (stronger, purple)
+    function relatedIds(row) {
+      const { item } = row
+      const soft = new Set()
+      if (item.parent) soft.add(item.parent)
+      if (row.kind === 'goal') {
+        childGoals(item.id).forEach(goal => soft.add(goal.id))
+        rootTickets(item.id).forEach(ticket => soft.add(ticket.id))
+      } else {
+        childTickets(item.id).forEach(kid => soft.add(kid.id))
+        if (row.kind === 'ticket') soft.add(item.goal)
+      }
+      return { soft: [...soft], dep: depOf(item.id) }
+    }
+    function attachHover(el, row) {
+      el.addEventListener('mouseenter', () => {
+        const { soft, dep } = relatedIds(row)
+        for (const id of soft) document.querySelectorAll(`[data-id="${id}"]`).forEach(node => node.classList.add('hi'))
+        if (dep) document.querySelectorAll(`[data-id="${dep}"]`).forEach(node => node.classList.add('hi-dep'))
+      })
+      el.addEventListener('mouseleave', () => {
+        document.querySelectorAll('.hi, .hi-dep').forEach(node => node.classList.remove('hi', 'hi-dep'))
+      })
     }
 
     // ---- command density ----
@@ -376,6 +417,8 @@
       if (dep) tokens.push(`<span class="c-dep">${MODEL.deps.some(d => d.from === item.id) ? 'dep:' + dep + '▸' : '◂dep:' + dep}</span>`)
       if (row.kids && row.foldedKids) tokens.push(`<span class="g">+${row.kids} folded</span>`)
       div.innerHTML = `<span class="g">${indent}${joint}</span>${dot} <span class="id">${item.id}</span> ${item.title.toLowerCase()}${pad}${tokens.join(' · ')}`
+      div.dataset.id = item.id
+      attachHover(div, row)
       div.addEventListener('click', () => { select(item.id) })
       return div
     }
