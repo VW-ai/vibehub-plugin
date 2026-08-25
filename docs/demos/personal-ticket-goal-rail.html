@@ -113,6 +113,28 @@
     .rels .v { font-size: 11px; line-height: 1.5; }
     .note { margin-top: 20px; padding: 13px 15px; border-left: 3px solid var(--accent); border-radius: 0 10px 10px 0; background: #f2f5f3; color: #46514d; font-size: 10.5px; line-height: 1.6; }
     .note b { color: var(--ink); }
+    .i-outcome { max-width: 66ch; margin: 0 0 4px; color: #46514d; font-size: 12px; line-height: 1.65; }
+    .i-action { display: inline-flex; align-items: center; gap: 8px; margin: 4px 0 2px; padding: 9px 14px; border: 0; border-radius: 9px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; }
+    .i-action[data-state="needs"] { background: var(--needs); }
+    .i-action[data-state="running"] { background: var(--running); }
+    .i-action[data-state="draft"] { background: #55605d; }
+    .i-sec { margin-top: 18px; }
+    .i-sec > h4 { margin: 0 0 8px; color: #7a8581; font: 700 8px "SFMono-Regular", monospace; text-transform: uppercase; letter-spacing: .07em; }
+    .i-progress { display: flex; align-items: center; gap: 10px; }
+    .i-progress .track { flex: 1; height: 7px; border-radius: 4px; background: #e6eae8; overflow: hidden; }
+    .i-progress .fill { height: 100%; border-radius: 4px; background: var(--done); }
+    .i-progress .num { color: #55605d; font: 700 9px "SFMono-Regular", monospace; }
+    .check { margin: 0; padding: 0; list-style: none; }
+    .check li { display: flex; gap: 9px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid #eef1ef; font-size: 11px; line-height: 1.5; }
+    .check li:last-child { border-bottom: 0; }
+    .check .box { flex: none; width: 13px; height: 13px; transform: translateY(2px); border: 1.5px solid #b6c0bb; border-radius: 4px; display: grid; place-items: center; color: #fff; font-size: 9px; }
+    .check li.ok .box { border-color: var(--done); background: var(--done); }
+    .check li.ok { color: #7a8581; }
+    .act { margin: 0; padding: 0; list-style: none; }
+    .act li { display: grid; grid-template-columns: 52px 1fr; gap: 10px; padding: 5px 0; font-size: 10.5px; color: #55605d; }
+    .act li b { color: #98a29e; font: 700 8.5px "SFMono-Regular", monospace; }
+    .i-src { color: #55605d; font-size: 10.5px; }
+    .i-src .mono { color: #7a8581; font-size: 9px; }
 
     @media (max-width: 940px) {
       .frame { grid-template-columns: 1fr; }
@@ -154,8 +176,7 @@
         <span class="i-kicker" id="i-kicker"></span>
         <h3 id="i-title"></h3>
         <div class="chips" id="i-chips"></div>
-        <ul class="rels" id="i-rels"></ul>
-        <div class="note" id="i-note"></div>
+        <div id="i-body"></div>
       </aside>
     </div>
   </main>
@@ -164,22 +185,42 @@
     // ---- the single read model both densities render ----
     const MODEL = {
       goals: [
-        { id: 'G-02', title: 'Run my work through one personal hub', state: 'active', parent: null },
-        { id: 'G-03', title: 'Codify the manual registry', state: 'done', parent: 'G-02' },
-        { id: 'G-04', title: 'Launch a personal ticket hub', state: 'active', parent: 'G-02' },
-        { id: 'G-07', title: 'Keep the client project unblocked', state: 'active', parent: null },
+        { id: 'G-02', title: 'Run my work through one personal hub', state: 'active', parent: null,
+          outcome: '所有个人工作经过一个 hub 流转：捕获、拆解、执行、回看，都不再散落在聊天窗口里。', created: 'human · 2026-08-17' },
+        { id: 'G-03', title: 'Codify the manual registry', state: 'done', parent: 'G-02',
+          outcome: '手工登记簿的隐性流程被写成显式约定，成为 hub 数据模型的依据。', created: 'human · 2026-08-18' },
+        { id: 'G-04', title: 'Launch a personal ticket hub', state: 'active', parent: 'G-02',
+          outcome: 'CLI + 双宿主捕获的 MVP 每天真实使用，投影稳定后再长出 Web。', created: 'human · 2026-08-19' },
+        { id: 'G-07', title: 'Keep the client project unblocked', state: 'active', parent: null,
+          outcome: '客户交付线上的每个等待项都有明确的下一步和责任人。', created: 'human · 2026-08-22' },
       ],
       tickets: [
-        { id: 'P-001', goal: 'G-03', title: 'Write the workflow handbook', state: 'done', owner: 'YOU', parent: null },
-        { id: 'P-002', goal: 'G-03', title: 'Record the branch conventions', state: 'done', owner: 'YOU', parent: null },
-        { id: 'P-101', goal: 'G-04', title: 'Ship the dual-host capture MVP', state: 'done', owner: 'YOU', parent: null },
-        { id: 'P-102', goal: 'G-04', title: 'Import five pilot registry records', state: 'ready', owner: 'YOU', parent: null },
-        { id: 'P-102a', goal: 'G-04', title: 'Select five representative records', state: 'done', owner: 'YOU', parent: 'P-102' },
-        { id: 'P-102b', goal: 'G-04', title: 'Dry-run import and diff receipts', state: 'running', owner: 'CODEX', parent: 'P-102' },
-        { id: 'P-102b1', goal: 'G-04', title: 'Synthetic fixture for gated state', state: 'draft', owner: 'YOU', parent: 'P-102b' },
-        { id: 'P-102c', goal: 'G-04', title: 'Privacy boundary review', state: 'needs', owner: 'YOU', parent: 'P-102' },
-        { id: 'P-103', goal: 'G-04', title: 'Read-only local web UI', state: 'draft', owner: 'YOU', parent: null },
-        { id: 'P-201', goal: 'G-07', title: 'Reply to the delivery blocker thread', state: 'needs', owner: 'YOU', parent: null },
+        { id: 'P-001', goal: 'G-03', title: 'Write the workflow handbook', state: 'done', owner: 'YOU', parent: null,
+          outcome: '登记簿的日常操作有一页可交接的手册。', accept: [['手册覆盖捕获、推进、归档三条路径', true]], source: 'registry · WORKFLOW 篇', activity: [['08-20', 'accepted · handbook merged']] },
+        { id: 'P-002', goal: 'G-03', title: 'Record the branch conventions', state: 'done', owner: 'YOU', parent: null,
+          outcome: '分支命名与恢复约定成文。', accept: [['恢复路径可从文档独立复现', true]], source: 'registry · BRANCHES 篇', activity: [['08-20', 'accepted']] },
+        { id: 'P-101', goal: 'G-04', title: 'Ship the dual-host capture MVP', state: 'done', owner: 'YOU', parent: null,
+          outcome: '在两个 Agent 宿主里都能一句话捕获一张 Personal Ticket。', accept: [['Claude Code 捕获路径可复现', true], ['Codex 捕获路径可复现', true]], source: 'chat · 2026-08-19', activity: [['08-20', 'evidence accepted · 12 checks'], ['08-19', 'run completed']] },
+        { id: 'P-102', goal: 'G-04', title: 'Import five pilot registry records', state: 'ready', owner: 'YOU', parent: null,
+          outcome: '五条代表性登记记录无损、幂等地进入新数据模型，证明模型可用后再谈全量迁移。',
+          accept: [['五种状态各选一条代表记录', true], ['dry-run 先行且可重复执行', false], ['隐私边界：源内容不进应用仓库', false], ['派生视图与登记簿预期一致', false]],
+          next: 'Start：派发 dry-run 导入（P-102b 已在跑，等 diff receipts）', source: 'registry · 5 条试点记录', project: 'personal data root',
+          activity: [['2h前', 'P-102b run started · codex'], ['昨天', 'P-102a merged back ↩'], ['08-24', 'ticket ready · acceptance 定稿']] },
+        { id: 'P-102a', goal: 'G-04', title: 'Select five representative records', state: 'done', owner: 'YOU', parent: 'P-102',
+          outcome: '每个生命周期状态一条代表记录，选择理由成文。', accept: [['五条记录覆盖五种状态', true]], source: 'task_of P-102', activity: [['昨天', 'merged back ↩ into P-102']] },
+        { id: 'P-102b', goal: 'G-04', title: 'Dry-run import and diff receipts', state: 'running', owner: 'CODEX', parent: 'P-102',
+          outcome: '导入前先产出可读 diff receipts，人工确认后才真正落库。', accept: [['dry-run 不写任何真实记录', false], ['receipts 列出每条差异', false]],
+          next: '等待 Codex 产出 receipts；预计还需一次往返', source: 'task_of P-102', activity: [['2h前', 'run started · codex'], ['2h前', 'context attached: 5 records']] },
+        { id: 'P-102b1', goal: 'G-04', title: 'Synthetic fixture for gated state', state: 'draft', owner: 'YOU', parent: 'P-102b',
+          outcome: 'gated 状态用合成 fixture 验证，不动真实记录。', accept: [['fixture 不含真实源内容', false]], source: 'task_of P-102b', activity: [['08-24', 'drafted']] },
+        { id: 'P-102c', goal: 'G-04', title: 'Privacy boundary review', state: 'needs', owner: 'YOU', parent: 'P-102',
+          outcome: '确认 redaction receipt：任何源内容都没有越过隐私边界。', accept: [['你签署 redaction receipt', false]],
+          next: 'Review：打开 receipt，通过或退回', source: 'task_of P-102 · Inbox', activity: [['4h前', 'waiting on you · receipt ready'], ['昨天', 'redaction pass generated']] },
+        { id: 'P-103', goal: 'G-04', title: 'Read-only local web UI', state: 'draft', owner: 'YOU', parent: null,
+          outcome: 'CLI 投影稳定后，长出只读的本地 Web 界面。', accept: [['acceptance 待 MVP dogfood 后重写', false]],
+          next: 'Blocked：等 P-102 成功关闭', source: 'design · goal-rail 融合稿', activity: [['08-25', 'design direction chosen: A+D']] },
+        { id: 'P-201', goal: 'G-07', title: 'Reply to the delivery blocker thread', state: 'needs', owner: 'YOU', parent: null,
+          outcome: '阻塞交付的问题线程得到明确答复。', accept: [['回复给出可执行的下一步', false]], next: 'Review：today', source: 'email thread', activity: [['1h前', 'thread updated · waiting on you']] },
       ],
       deps: [ { from: 'P-103', to: 'P-102' } ], // VibeHub canonical depends_on
     }
@@ -341,8 +382,6 @@
     const kicker = document.getElementById('i-kicker')
     const heading = document.getElementById('i-title')
     const chipsEl = document.getElementById('i-chips')
-    const relsEl = document.getElementById('i-rels')
-    const noteEl = document.getElementById('i-note')
 
     function render() {
       const rows = currentRows()
@@ -379,22 +418,66 @@
       return rows
     }
 
+    const ACTION = {
+      ready: ['Start ▸', 'ready'], running: ['Open run ⚡', 'running'], needs: ['Review now', 'needs'],
+      draft: ['Refine acceptance ▸', 'draft'], done: ['View evidence', 'done'], active: ['Focus this goal', 'active'],
+    }
     function inspect(row) {
       const { item } = row
-      kicker.textContent = `${item.id} · ${row.kind} · depth ${row.depth}`
+      kicker.textContent = row.kind === 'goal'
+        ? `${item.id} · goal · ${item.created ?? ''}`
+        : `${item.id} · ${row.kind} · in ${item.goal}${item.parent ? ` · task_of ${item.parent}` : ''}`
       heading.textContent = item.title
       const [label, color] = STATE[item.state]
       chipsEl.innerHTML = `<span class="chip state" style="background:${color}">${label}</span>` +
-        (row.kind === 'ticket' ? `<span class="chip">${item.owner === 'YOU' ? 'OWNER · YOU' : 'EXECUTOR · ' + item.owner}</span>` : '')
+        (row.kind !== 'goal' ? `<span class="chip">${item.owner === 'YOU' ? 'OWNER · YOU' : 'EXECUTOR · ' + item.owner}</span>` : '') +
+        (row.kind === 'goal' ? `<span class="chip">${rollup(item.id).total} TICKETS</span>` : '')
+
+      const parts = []
+      if (item.outcome) parts.push(`<p class="i-outcome">${item.outcome}</p>`)
+
+      // recommended next action, like the workbench: one primary verb + why
+      if (item.state !== 'done') {
+        const [verb, tone] = ACTION[item.state]
+        parts.push(`<button type="button" class="i-action" data-state="${tone}">${verb}</button>`)
+        if (item.next) parts.push(`<div class="i-sec" style="margin-top:8px"><span class="i-src">${item.next}</span></div>`)
+      }
+
+      // progress: goals roll up tickets; tickets roll up merged tasks
+      if (row.kind === 'goal') {
+        const r = rollup(item.id)
+        const pct = r.total ? Math.round(r.done / r.total * 100) : 0
+        parts.push(`<div class="i-sec"><h4>progress · tickets merged</h4><div class="i-progress"><div class="track"><div class="fill" style="width:${pct}%"></div></div><span class="num">${r.done}/${r.total}</span></div></div>`)
+      } else if (row.kids) {
+        const kids = childTickets(item.id)
+        const doneKids = kids.filter(kid => kid.state === 'done').length
+        const pct = kids.length ? Math.round(doneKids / kids.length * 100) : 0
+        parts.push(`<div class="i-sec"><h4>progress · tasks merged back</h4><div class="i-progress"><div class="track"><div class="fill" style="width:${pct}%"></div></div><span class="num">${doneKids}/${kids.length}</span></div></div>`)
+      }
+
+      if (item.accept?.length) {
+        parts.push(`<div class="i-sec"><h4>acceptance</h4><ul class="check">${item.accept.map(([text, ok]) =>
+          `<li${ok ? ' class="ok"' : ''}><span class="box">${ok ? '✓' : ''}</span><span>${text}</span></li>`).join('')}</ul></div>`)
+      }
+
       const rels = []
       if (item.parent) rels.push([row.kind === 'goal' ? 'sub_goal_of' : 'task_of', item.parent])
-      if (row.kind === 'goal') { const r = rollup(item.id); rels.push(['contains', `${r.total} tickets（在 Goal 体内展开，⏎ 换层）· ${r.running} running · ${r.needs} needs-you`]) }
+      if (row.kind === 'goal') { const r = rollup(item.id); rels.push(['contains', `${r.total} tickets · ${r.running} running · ${r.needs} needs-you（点行展开）`]) }
       if (row.kids) rels.push(['branches into', `${row.kids} ${row.kind === 'goal' ? 'sub-goals' : row.kind === 'ticket' ? 'tasks' : 'sub-tasks'}${row.foldedKids ? '（已折叠，⏎ 展开）' : ''}`])
-      if (item.state === 'done' && item.parent) rels.push(['merge-back', 'state=done ⇒ 渲染为汇回父线'])
+      if (item.state === 'done' && item.parent) rels.push(['merge-back', 'state=done ⇒ 汇回父线'])
       const dep = depOf(item.id)
       if (dep) rels.push(['depends_on', `${MODEL.deps.some(d => d.from === item.id) ? `${item.id} depends_on ${dep}` : `${dep} depends_on ${item.id}`}（VibeHub canonical · d 跳转）`])
-      relsEl.innerHTML = rels.map(([key, value]) => `<li><span class="k">${key}</span><span class="v">${value}</span></li>`).join('')
-      noteEl.innerHTML = '<b>同一份 read model。</b>密度切换（t）只换渲染器：行序、选中、折叠、换层状态都不变。'
+      if (rels.length) parts.push(`<div class="i-sec"><h4>relations</h4><ul class="rels">${rels.map(([key, value]) => `<li><span class="k">${key}</span><span class="v">${value}</span></li>`).join('')}</ul></div>`)
+
+      if (item.source || item.project) {
+        parts.push(`<div class="i-sec"><h4>source</h4><div class="i-src">${[item.source, item.project].filter(Boolean).join(' · ')}<div class="mono">canonical truth stays in checked-in files; this panel is a projection</div></div></div>`)
+      }
+
+      if (item.activity?.length) {
+        parts.push(`<div class="i-sec"><h4>recent activity</h4><ul class="act">${item.activity.map(([time, text]) => `<li><b>${time}</b><span>${text}</span></li>`).join('')}</ul></div>`)
+      }
+
+      document.getElementById('i-body').innerHTML = parts.join('')
     }
 
     function select(id) { ui.selected = id; render() }
