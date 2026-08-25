@@ -1,0 +1,30 @@
+{
+  "acceptance_ids": [
+    "sibling-repo-rebootstrapped",
+    "store-and-config-boundary",
+    "capture-and-lifecycle-core",
+    "mcp-v1-tools-work",
+    "markdown-body-and-template"
+  ],
+  "evidence_id": "mcp-v1-rebuilt-and-tested",
+  "kind": "ticket_evidence",
+  "origin": "agent",
+  "recorded_at": "2026-08-25T22:30:00Z",
+  "refs": [
+    "sibling-repo:/Users/victor/victor/vibehub-personal@15f4709",
+    "sibling-file:contracts/REVISION-v2.md",
+    "sibling-file:src/config.mjs",
+    "sibling-file:src/store.mjs",
+    "sibling-file:src/hub.mjs",
+    "sibling-file:src/mcp.mjs",
+    "sibling-file:bin/vh-personal.mjs",
+    "test:npm-test-9-of-9",
+    "test:mcp-stdio-roundtrip-initialize-list-capture-get-working",
+    "test:v1-fixtures-verbatim-green",
+    "test:revision-conflict-exit-3",
+    "command:git remote -v (empty · no network remote)"
+  ],
+  "schema_version": 1,
+  "summary": "Fresh vibehub-personal sibling repository committed at 15f4709 with no network remote: accepted v1 contracts and fixtures copied verbatim and passing, explicit v2 emergent-goals revision with migration note, zero-dependency Node CLI (setup/diagnose/capture/list/get/working/goals/update/transition/promote/task-add) over an external data root with one OS config pointer, structured errors (invalid_path, config_conflict, revision_conflict exit 3, path_unavailable exit 5), atomic revision-guarded writes, idempotent capture drafting markdown bodies from the user template, and a hand-rolled stdio MCP server exposing the seven v1 tools. 9/9 tests pass from the clean checkout including a full MCP stdio round-trip (initialize, tools/list, hub_capture → hub_get → hub_working → hub_template, structured not_found error). The owner-accepts criterion remains open until a real agent session uses it.",
+  "ticket_id": "ticket-personal-hub-mcp-surface"
+}
