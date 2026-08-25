@@ -271,7 +271,7 @@
       <button type="button" data-density="rail" aria-pressed="true">Rail · 默认</button>
       <button type="button" data-density="command" aria-pressed="false">Command · 紧凑</button>
     </div>
-    <span class="top-hint"><kbd>w</kbd> working view · <kbd>t</kbd> 密度 · 点 Goal 行展开它的 Tickets</span>
+    <span class="top-hint"><kbd>w</kbd> working · <kbd>t</kbd> 密度 · 双击行 / hover 动作按钮 / <kbd>o</kbd> 打开详情页</span>
   </header>
 
   <main class="main">
@@ -552,6 +552,10 @@
       div.innerHTML = `${glyphSvg(row)}<div class="t" style="margin-left:${indent}px"><strong><em class="lid ${lvl}">${item.id}</em> · ${item.title}</strong><small>${meta}</small></div><div class="end">${chips.join('')}</div>`
       div.dataset.id = item.id
       attachHover(div, row)
+      div.querySelector('.row-act')?.addEventListener('click', event => {
+        event.stopPropagation()
+        ui.selected = item.id; ui.docSel = 'ticket'; openDetail(item.id)
+      })
       div.addEventListener('click', () => {
         // clicking a goal opens (or closes) its tickets; clicking work rows selects
         if (row.kind === 'goal' && ui.view === 'all') {
@@ -706,6 +710,8 @@
         chipsEl.innerHTML =
           (row.kind === 'project' ? `<span class="chip">${MODEL.categories.filter(c => c.project === item.id).length} CATEGORIES</span>` : '') +
           `<span class="chip">${nGoals} GOAL TICKETS</span><span class="chip">${r.total} TASK TICKETS</span>`
+      { const openBtn = document.createElement('button'); openBtn.type = 'button'; openBtn.className = 'chip enter'; openBtn.textContent = '打开详情页 ↗'; openBtn.addEventListener('click', () => { ui.docSel = 'ticket'; openDetail(item.id) }); chipsEl.appendChild(openBtn) }
+
         document.getElementById('i-body').innerHTML =
           (item.desc ? `<p class="i-outcome">${item.desc}</p>` : '') +
           `<div class="i-sec"><h4>progress · task tickets merged</h4><div class="i-progress"><div class="track"><div class="fill" style="width:${r.total ? Math.round(r.done / r.total * 100) : 0}%"></div></div><span class="num">${r.done}/${r.total}</span></div></div>` +
@@ -722,6 +728,8 @@
         (item.priority ? `<span class="chip prio">${item.priority}</span>` : '') +
         (item.deliveryState ? `<span class="chip deliv">${item.deliveryState}</span>` : '') +
         (row.kind === 'goal' ? `<span class="chip">${rollup(item.id).total} TASK TICKETS</span>` : '')
+
+      { const openBtn = document.createElement('button'); openBtn.type = 'button'; openBtn.className = 'chip enter'; openBtn.textContent = '打开详情页 ↗'; openBtn.addEventListener('click', () => { ui.docSel = 'ticket'; openDetail(item.id) }); chipsEl.appendChild(openBtn) }
 
       // tabbed detail: everything associated with the record, one tab per concern
       const hasContract = !!(item.scopeIn || item.debugFirst || item.accept?.length)
