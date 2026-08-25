@@ -189,11 +189,11 @@
   <header class="top">
     <div class="brand"><div class="mark">PTH</div><div><strong>5 Goal directions · v2</strong><span>relationship grammar · two altitudes</span></div></div>
     <nav class="tabs" role="tablist">
-      <button class="tab" type="button" data-v="a" aria-pressed="true">A · Linear Rail</button>
-      <button class="tab" type="button" data-v="b" aria-pressed="false">B · Jira Hierarchy</button>
-      <button class="tab" type="button" data-v="c" aria-pressed="false">C · Focus Goal</button>
-      <button class="tab" type="button" data-v="d" aria-pressed="false">D · Command Queue</button>
-      <button class="tab" type="button" data-v="e" aria-pressed="false">E · Roadmap Strips</button>
+      <button class="tab" type="button" data-variant="a" aria-pressed="true">A · Linear Rail</button>
+      <button class="tab" type="button" data-variant="b" aria-pressed="false">B · Jira Hierarchy</button>
+      <button class="tab" type="button" data-variant="c" aria-pressed="false">C · Focus Goal</button>
+      <button class="tab" type="button" data-variant="d" aria-pressed="false">D · Command Queue</button>
+      <button class="tab" type="button" data-variant="e" aria-pressed="false">E · Roadmap Strips</button>
     </nav>
     <p class="top-note">语义已锁定，五个方案只比布局。每个方案右侧标明它如何画：分支 / 汇回 / depends_on / 换层。</p>
   </header>
@@ -206,7 +206,7 @@
     </section>
 
     <!-- ============================ A ============================ -->
-    <section class="variant active" data-v="a">
+    <section class="variant active" data-panel="a">
       <header class="v-meta"><span class="v-letter">A</span><div><h2>Linear Branch Rail</h2><p>Goal 森林和展开的 Ticket 图共用一条紧凑纵向 rail；分支曲线就画在行首字形列里。</p></div><span class="fit">BEST FIT · DAILY USE</span></header>
       <div class="frame">
         <section class="surface">
@@ -259,7 +259,7 @@
             <div class="rail-divider">独立树干 · no parent goal</div>
             <div class="row goal">
               <svg class="glyph" viewBox="0 0 34 40"><path d="M12 20 V40"/><circle class="g-active" cx="12" cy="20" r="6"/></svg>
-              <div class="t"><strong>G-07 · Keep Minty delivery unblocked</strong><small>3 tickets · 1 needs-you</small></div>
+              <div class="t"><strong>G-07 · Keep the client project unblocked</strong><small>3 tickets · 1 needs-you</small></div>
               <div class="end"><span class="chip enter">进入 →</span></div>
             </div>
           </div>
@@ -280,7 +280,7 @@
     </section>
 
     <!-- ============================ B ============================ -->
-    <section class="variant" data-v="b">
+    <section class="variant" data-panel="b">
       <header class="v-meta"><span class="v-letter">B</span><div><h2>Jira Goal Hierarchy</h2><p>关系图渲染成可展开层级表：行内缩进 = 分支边，进度列 = 汇回计数。</p></div><span class="fit">BEST SCALE · STRUCTURE</span></header>
       <div class="frame">
         <section class="surface">
@@ -294,7 +294,7 @@
             <div class="j-row" data-depth="3"><div class="j-name"><span class="caret">▸</span><span class="key">P-102b</span><span class="title">Dry-run import and diff receipts</span></div><span class="chip state s-running">RUNNING</span><div class="bar"><i style="width:20%"></i></div><span class="chip agent">CODEX</span><span class="j-next">streaming · 1 folded sub-ticket</span></div>
             <div class="j-row" data-depth="3"><div class="j-name"><span class="caret"></span><span class="key">P-102c</span><span class="title">Privacy boundary review</span></div><span class="chip state s-needs">NEEDS YOU</span><div class="bar"><i style="width:0"></i></div><span class="chip you">YOU</span><span class="j-next">review the redaction receipt</span></div>
             <div class="j-row" data-depth="2"><div class="j-name"><span class="caret"></span><span class="key">P-103</span><span class="title">Read-only local web UI</span></div><span class="chip state s-draft">DRAFT</span><div class="bar"><i style="width:0"></i></div><span class="chip you">YOU</span><span class="j-next j-rel">depends_on P-102 ▸ blocked</span></div>
-            <div class="j-row goal" data-depth="0"><div class="j-name"><span class="caret">▸</span><span class="key">G-07</span><span class="title">Keep Minty delivery unblocked</span></div><span class="chip state" style="background:var(--accent)">ACTIVE</span><div class="bar"><i style="width:66%"></i></div><span class="chip you">YOU</span><span class="j-next">1 needs-you inside</span></div>
+            <div class="j-row goal" data-depth="0"><div class="j-name"><span class="caret">▸</span><span class="key">G-07</span><span class="title">Keep the client project unblocked</span></div><span class="chip state" style="background:var(--accent)">ACTIVE</span><div class="bar"><i style="width:66%"></i></div><span class="chip you">YOU</span><span class="j-next">1 needs-you inside</span></div>
           </div>
         </section>
         <aside class="context">
@@ -313,7 +313,7 @@
     </section>
 
     <!-- ============================ C ============================ -->
-    <section class="variant" data-v="c">
+    <section class="variant" data-panel="c">
       <header class="v-meta"><span class="v-letter">C</span><div><h2>Focus Goal</h2><p>Goal 森林缩成顶部面包屑带；一次只把一个 Goal 的 Ticket 图摊满主画布。</p></div><span class="fit">BEST QUIET · DEEP WORK</span></header>
       <div class="frame">
         <section class="surface">
@@ -391,7 +391,7 @@
     </section>
 
     <!-- ============================ D ============================ -->
-    <section class="variant" data-v="d">
+    <section class="variant" data-panel="d">
       <header class="v-meta"><span class="v-letter">D</span><div><h2>Command Branch Queue</h2><p>关系图直接用 git-log 字符画进深色队列；键盘在两个高度之间穿梭。</p></div><span class="fit">POWER USER · MULTI-AGENT</span></header>
       <div class="frame">
         <section class="surface">
@@ -406,7 +406,7 @@
             <div class="line"><span class="g">     │   ├─</span><span class="run">◉</span> <span class="id">102b</span> dry-run import               <span class="run">running</span> <span class="agent">codex</span>  <span class="g">+1 folded</span></div>
             <div class="line"><span class="g">     │   ╰─</span><span class="needs">◎</span> <span class="id">102c</span> privacy boundary review      <span class="needs">needs-you</span>  <span class="g">r review</span></div>
             <div class="line"><span class="g">     │ ○</span> <span class="id">P-103</span> read-only local web ui             <span class="draft">draft</span> <span class="dep">dep:P-102▸</span></div>
-            <div class="line"><span class="g">●───</span> <span class="id">G-07</span>  keep minty delivery unblocked         <span class="you">you</span>  <span class="needs">1 needs-you</span></div>
+            <div class="line"><span class="g">●───</span> <span class="id">G-07</span>  keep the client project unblocked         <span class="you">you</span>  <span class="needs">1 needs-you</span></div>
             <div class="kbd-bar"><span><kbd>j/k</kbd> move</span><span><kbd>⏎</kbd> enter goal / 换层</span><span><kbd>u</kbd> up to forest</span><span><kbd>x</kbd> fold branch</span><span><kbd>r</kbd> review next needs-you</span><span><kbd>d</kbd> jump depends_on</span></div>
           </div>
         </section>
@@ -426,7 +426,7 @@
     </section>
 
     <!-- ============================ E ============================ -->
-    <section class="variant" data-v="e">
+    <section class="variant" data-panel="e">
       <header class="v-meta"><span class="v-letter">E</span><div><h2>Roadmap Branch Strips</h2><p>每个 Goal 是一条横向时间带；Ticket 分支沿时间轴离开又汇回树干。</p></div><span class="fit">TIME CONTEXT · PORTFOLIO</span></header>
       <div class="frame">
         <section class="surface">
@@ -465,7 +465,7 @@
               <div class="weeks"><span>W1</span><span>W2</span><span>W3</span><span>W4</span><span>W5</span><span>W6</span></div>
             </div>
             <div class="strip">
-              <div class="s-head"><strong>G-07 · Keep Minty delivery unblocked</strong><small>independent trunk</small><span class="chip state s-needs">1 NEEDS YOU</span></div>
+              <div class="s-head"><strong>G-07 · Keep the client project unblocked</strong><small>independent trunk</small><span class="chip state s-needs">1 NEEDS YOU</span></div>
               <svg viewBox="0 0 600 40"><path class="sv-edge trunk" d="M20 20 H580"/><circle class="sv-node" cx="120" cy="20" r="5" stroke="#1f8a5d" fill="#1f8a5d"/><circle class="sv-node" cx="260" cy="20" r="5" stroke="#c8453a"/><circle class="sv-node" cx="420" cy="20" r="5" stroke="#8a948f" stroke-dasharray="2.5 2.5"/></svg>
             </div>
           </div>
@@ -488,13 +488,34 @@
 
   <script>
     const tabs = [...document.querySelectorAll('.tab')]
-    function show(v) {
-      for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.v === v))
-      for (const section of document.querySelectorAll('.variant')) section.classList.toggle('active', section.dataset.v === v)
+    const KEYS = ['a', 'b', 'c', 'd', 'e']
+    let current = 'a'
+    function showVariant(key) {
+      if (!KEYS.includes(key)) return
+      current = key
+      for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.variant === key))
+      for (const section of document.querySelectorAll('.variant')) section.classList.toggle('active', section.dataset.panel === key)
+      try { localStorage.setItem('personal-ticket-goal-direction', key) } catch { /* private mode */ }
+      if (location.hash !== `#${key}`) history.replaceState(null, '', `#${key}`)
       window.scrollTo({ top: 0 })
     }
-    for (const tab of tabs) tab.addEventListener('click', () => show(tab.dataset.v))
-    for (const next of document.querySelectorAll('[data-next]')) next.addEventListener('click', () => show(next.dataset.next))
+    for (const tab of tabs) tab.addEventListener('click', () => showVariant(tab.dataset.variant))
+    for (const next of document.querySelectorAll('[data-next]')) next.addEventListener('click', () => showVariant(next.dataset.next))
+    document.addEventListener('keydown', event => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return
+      const target = event.target
+      if (target instanceof HTMLElement && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return
+      const index = KEYS.indexOf(current)
+      if (event.key === 'ArrowRight') showVariant(KEYS[(index + 1) % KEYS.length])
+      else if (event.key === 'ArrowLeft') showVariant(KEYS[(index + KEYS.length - 1) % KEYS.length])
+      else if (KEYS.includes(event.key)) showVariant(event.key)
+    })
+    window.addEventListener('hashchange', () => showVariant(location.hash.slice(1)))
+    let initial = location.hash.slice(1)
+    if (!KEYS.includes(initial)) {
+      try { initial = localStorage.getItem('personal-ticket-goal-direction') ?? 'a' } catch { initial = 'a' }
+    }
+    showVariant(KEYS.includes(initial) ? initial : 'a')
   </script>
 </body>
 </html>
