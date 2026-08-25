@@ -11,6 +11,7 @@
       --ink: #17201e; --muted: #6d7774; --line: #dce2df; --bg: #eef1ef;
       --accent: #184d40; --done: #1f8a5d; --running: #d98a1f; --needs: #c8453a;
       --ready: #2f66c4; --draft: #8a948f; --dep: #8858c9;
+      --lv-project: #184d40; --lv-category: #0e7490; --lv-goal: #b83280; --lv-task: #55605d;
       --ease: cubic-bezier(.2,.8,.2,1);
     }
     * { box-sizing: border-box; }
@@ -42,6 +43,20 @@
     .chip.state { color: #fff; border-color: transparent; }
     .chip.prio { border-color: #e7c9c4; background: #fdf1ef; color: #a03d33; }
     .chip.deliv { border-color: #cfd8d4; background: #f4f6f5; color: #46514d; }
+    .lvltag { color: #fff !important; border-color: transparent !important; }
+    .lvltag.lv-project { background: var(--lv-project); } .lvltag.lv-category { background: var(--lv-category); }
+    .lvltag.lv-goal { background: var(--lv-goal); } .lvltag.lv-task { background: var(--lv-task); }
+    .crumb .c-project { color: var(--lv-project); } .crumb .c-category { color: var(--lv-category); }
+    .crumb .c-goal { color: var(--lv-goal); } .crumb .c-task { color: var(--lv-task); }
+    .lvl button[aria-pressed="true"][data-lvl="project"] { color: var(--lv-project); }
+    .lvl button[aria-pressed="true"][data-lvl="category"] { color: var(--lv-category); }
+    .lvl button[aria-pressed="true"][data-lvl="goal"] { color: var(--lv-goal); }
+    .lvl button[aria-pressed="true"][data-lvl="task"] { color: var(--lv-task); }
+    .head { border-top: 3px solid transparent; padding-top: 14px; }
+    .page[data-lvl="project"] .head { border-top-color: var(--lv-project); }
+    .page[data-lvl="category"] .head { border-top-color: var(--lv-category); }
+    .page[data-lvl="goal"] .head { border-top-color: var(--lv-goal); }
+    .page[data-lvl="task"] .head { border-top-color: var(--lv-task); }
     .outcome { max-width: 76ch; margin: 12px 0 0; color: #46514d; font-size: 12.5px; line-height: 1.65; }
     .head-act { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
     .act-btn { border: 0; border-radius: 9px; padding: 9px 15px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; }
@@ -161,9 +176,9 @@
     <!-- ============ PROJECT ============ -->
     <section class="page" data-lvl="project">
       <div class="head">
-        <span class="crumb">PRJ-CLIENT · project</span>
+        <span class="crumb"><b class="c-project">PRJ-CLIENT</b> · project</span>
         <h1>Client delivery</h1>
-        <div class="chips"><span class="chip">3 CATEGORIES</span><span class="chip">14 GOAL TICKETS</span><span class="chip">61 TASK TICKETS</span><span class="chip mono">baseline main@a1b2c3d · clean</span></div>
+        <div class="chips"><span class="chip lvltag lv-project">PROJECT</span><span class="chip">3 CATEGORIES</span><span class="chip">14 GOAL TICKETS</span><span class="chip">61 TASK TICKETS</span><span class="chip mono">baseline main@a1b2c3d · clean</span></div>
         <p class="outcome">客户项目交付线：登记簿是控制面，分支、PR、worktree、Agent 任务都不允许抹掉交付记录。</p>
       </div>
       <div class="sec" style="margin-top:18px"><h3>attention · 现在需要什么</h3>
@@ -201,9 +216,9 @@
     <!-- ============ CATEGORY ============ -->
     <section class="page" data-lvl="category">
       <div class="head">
-        <span class="crumb"><b>PRJ-CLIENT</b> ▸ CAT-LEADS · category</span>
+        <span class="crumb"><b class="c-project">PRJ-CLIENT</b> ▸ <b class="c-category">CAT-LEADS</b> · category</span>
         <h1>Leads &amp; identity</h1>
-        <div class="chips"><span class="chip">5 GOAL TICKETS</span><span class="chip">18 TASK TICKETS</span><span class="chip prio">2 NEEDS YOU</span><span class="chip deliv">3 MERGED-VERIFY</span></div>
+        <div class="chips"><span class="chip lvltag lv-category">CATEGORY</span><span class="chip">5 GOAL TICKETS</span><span class="chip">18 TASK TICKETS</span><span class="chip prio">2 NEEDS YOU</span><span class="chip deliv">3 MERGED-VERIFY</span></div>
         <p class="outcome">身份完整性一族：lead 与 cast 的身份、角色、去重、促升，一条不许静默失败。</p>
       </div>
       <div class="sec" style="margin-top:18px"><h3>master table · 每票一行一个 next gate</h3>
@@ -233,9 +248,9 @@
     <!-- ============ GOAL TICKET ============ -->
     <section class="page" data-lvl="goal">
       <div class="head">
-        <span class="crumb"><b>PRJ-CLIENT</b> ▸ <b>CAT-LEADS</b> ▸ G-09 · goal ticket</span>
+        <span class="crumb"><b class="c-project">PRJ-CLIENT</b> ▸ <b class="c-category">CAT-LEADS</b> ▸ <b class="c-goal">G-09</b> · goal ticket</span>
         <h1>Lead identity is trustworthy</h1>
-        <div class="chips"><span class="chip state" style="background:var(--accent)">ACTIVE</span><span class="chip prio">P1</span><span class="chip">4 TASK TICKETS</span><span class="chip deliv">1 VERIFY</span></div>
+        <div class="chips"><span class="chip lvltag lv-goal">GOAL TICKET</span><span class="chip state" style="background:var(--accent)">ACTIVE</span><span class="chip prio">P1</span><span class="chip">4 TASK TICKETS</span><span class="chip deliv">1 VERIFY</span></div>
         <p class="outcome">同一个人在系统里只有一个身份；促升、去重、角色变更不再产生第二个人或错误角色。任何一条身份写路径失败都必须可见。</p>
       </div>
       <div class="sec" style="margin-top:18px"><h3>结论 · 当前判断</h3>
@@ -275,10 +290,10 @@
     <!-- ============ TASK TICKET ============ -->
     <section class="page active" data-lvl="task">
       <div class="head">
-        <span class="crumb"><b>PRJ-CLIENT</b> ▸ <b>CAT-LEADS</b> ▸ <b>G-09</b> ▸ T-140 · task ticket</span>
+        <span class="crumb"><b class="c-project">PRJ-CLIENT</b> ▸ <b class="c-category">CAT-LEADS</b> ▸ <b class="c-goal">G-09</b> ▸ <b class="c-task">T-140</b> · task ticket</span>
         <h1>Resolve duplicate identity conflicts during promotion</h1>
         <div class="chips">
-          <span class="chip state" style="background:var(--ready)">OPEN / INVESTIGATED</span>
+          <span class="chip lvltag lv-task">TASK TICKET</span><span class="chip state" style="background:var(--ready)">OPEN / INVESTIGATED</span>
           <span class="chip prio">P1</span><span class="chip deliv">NO BRANCH YET</span><span class="chip">OWNER · YOU</span>
           <span class="chip mono">source · production screenshot + agent investigation</span>
           <span class="chip mono">created 08-19 · updated 08-25</span>
