@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Three visual directions for the detail pages, across all four levels">
+  <title>Personal Ticket Hub · Detail 三方向</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17201e; --muted: #6d7774; --line: #dce2df; --bg: #eef1ef;
+      --accent: #184d40; --done: #1f8a5d; --running: #d98a1f; --needs: #c8453a;
+      --ready: #2f66c4; --draft: #8a948f;
+      --lv-project: #184d40; --lv-category: #0e7490; --lv-goal: #b83280; --lv-task: #55605d;
+      --ease: cubic-bezier(.2,.8,.2,1);
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); }
+    body { margin: 0; min-width: 320px; color: var(--ink); background: var(--bg); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    :focus-visible { outline: 2px solid #4774c9; outline-offset: 3px; }
+    .mono { font-family: "SFMono-Regular", Menlo, Consolas, monospace; }
+
+    .top { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; min-height: 60px; padding: 10px 20px; border-bottom: 1px solid var(--line); background: rgb(255 255 255 / .95); backdrop-filter: blur(18px); }
+    .mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: var(--accent); color: #fff; font: 700 10px "SFMono-Regular", monospace; }
+    .top strong { display: block; font-size: 13px; letter-spacing: -.02em; }
+    .top .sub { display: block; margin-top: 2px; color: var(--muted); font: 8px "SFMono-Regular", monospace; letter-spacing: .05em; text-transform: uppercase; }
+    .seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 11px; background: #edf1ef; }
+    .seg.vseg { margin-left: auto; }
+    .seg button { min-height: 34px; padding: 0 13px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 10px; font-weight: 700; transition: 180ms var(--ease); }
+    .seg button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 2px 8px rgb(21 48 40 / .08); }
+
+    .stage-root { display: none; }
+    .stage-root.active { display: block; animation: enter 240ms var(--ease) both; }
+    @keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+
+    /* ---------- shared bits ---------- */
+    .lvc-project { color: var(--lv-project); } .lvc-category { color: var(--lv-category); }
+    .lvc-goal { color: var(--lv-goal); } .lvc-task { color: var(--lv-task); }
+    .st { display: inline-block; padding: 2px 7px; border-radius: 5px; color: #fff; font: 700 8px "SFMono-Regular", monospace; white-space: nowrap; }
+    .st.ready { background: var(--ready); } .st.needs { background: var(--needs); } .st.done { background: var(--done); }
+    .st.verify { background: #5e8ca8; } .st.open { background: var(--ready); } .st.active { background: var(--accent); }
+
+    /* ================= V1 · 纸面 editorial ================= */
+    .v1 .sheet { max-width: 780px; margin: 30px auto 90px; padding: 54px 64px 60px; background: #fffefb; border-radius: 4px; box-shadow: 0 1px 2px rgb(24 45 39 / .06), 0 18px 60px rgb(24 45 39 / .10); border-top: 3px solid var(--lvcol); }
+    .v1 .crumb { color: #9aa4a0; font: 8.5px "SFMono-Regular", monospace; letter-spacing: .08em; text-transform: uppercase; }
+    .v1 h1 { margin: 14px 0 10px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(26px, 3.4vw, 38px); font-weight: 700; letter-spacing: -.01em; line-height: 1.08; }
+    .v1 .metaline { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 10px 0 14px; border-bottom: 1px solid #ebe9e2; color: #6d7774; font: 8.5px "SFMono-Regular", monospace; letter-spacing: .05em; text-transform: uppercase; }
+    .v1 .metaline b { color: var(--ink); }
+    .v1 .lede { margin: 18px 0 6px; color: #37413d; font-size: 14.5px; line-height: 1.75; }
+    .v1 .md { margin-top: 8px; color: #2a332f; font-size: 13.5px; line-height: 1.85; }
+    .v1 .md h2 { margin: 34px 0 10px; font-family: Georgia, serif; font-size: 19px; font-weight: 700; letter-spacing: 0; border: 0; padding: 0; }
+    .v1 .md h2::after { content: ""; display: block; width: 34px; height: 2px; margin-top: 7px; background: var(--lvcol); }
+    .v1 .md h3 { margin: 20px 0 6px; font-size: 13.5px; font-weight: 700; }
+    .v1 .md blockquote { margin: 0 0 14px; padding: 2px 0 2px 18px; border-left: 2px solid #d5d2c6; background: none; color: #55605d; font-family: Georgia, serif; font-size: 13.5px; font-style: italic; }
+    .v1 .md table { font-size: 12px; } .v1 .md th { font-size: 8px; }
+    .v1 .foot { margin-top: 40px; padding-top: 16px; border-top: 1px solid #ebe9e2; display: flex; gap: 14px; align-items: baseline; }
+    .v1 .foot .fk { flex: none; color: var(--lvcol); font: 700 8.5px "SFMono-Regular", monospace; letter-spacing: .08em; }
+    .v1 .foot .fv { font-size: 13px; line-height: 1.6; }
+    .v1 .numrow { display: flex; gap: 26px; margin: 20px 0 4px; }
+    .v1 .numrow div { }
+    .v1 .numrow strong { display: block; font: 700 26px Georgia, serif; }
+    .v1 .numrow span { display: block; margin-top: 2px; color: #7a8581; font: 700 8px "SFMono-Regular", monospace; text-transform: uppercase; letter-spacing: .06em; }
+    .v1 .rowlist { margin-top: 8px; }
+    .v1 .rowline { display: grid; grid-template-columns: 84px 1fr auto auto; gap: 14px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid #ebe9e2; font-size: 13px; }
+    .v1 .rowline:last-child { border-bottom: 0; }
+    .v1 .rowline .rid { font: 700 10px "SFMono-Regular", monospace; }
+    .v1 .rowline small { color: #7a8581; font-size: 11px; }
+    .v1 .rowline .gate { color: #55605d; font-size: 11px; max-width: 260px; text-align: right; }
+    .v1 .kvline { display: grid; grid-template-columns: 120px 1fr; gap: 12px; padding: 9px 0; border-bottom: 1px solid #f0eee7; font-size: 12.5px; }
+    .v1 .kvline:last-child { border-bottom: 0; }
+    .v1 .kvline .k { color: #9aa4a0; font: 700 8px "SFMono-Regular", monospace; text-transform: uppercase; letter-spacing: .06em; }
+
+    /* ================= V2 · 工作台 workspace ================= */
+    .v2 .wrap { max-width: 1180px; margin: 22px auto 60px; display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: 18px; padding: 0 18px; }
+    .v2 .panel { position: sticky; top: 76px; align-self: start; border: 1px solid #dfe4e1; border-radius: 14px; background: #fff; overflow: hidden; }
+    .v2 .panel-top { padding: 14px 16px 12px; border-top: 3px solid var(--lvcol); border-bottom: 1px solid #eef1ef; }
+    .v2 .panel-top .pid { font: 700 10px "SFMono-Regular", monospace; color: var(--lvcol); }
+    .v2 .panel-top .plevel { margin-top: 2px; color: #98a29e; font: 700 7.5px "SFMono-Regular", monospace; letter-spacing: .07em; text-transform: uppercase; }
+    .v2 .pgroup { padding: 11px 16px; border-bottom: 1px solid #f1f4f2; }
+    .v2 .pgroup:last-child { border-bottom: 0; }
+    .v2 .pgroup h6 { margin: 0 0 7px; color: #98a29e; font: 700 7.5px "SFMono-Regular", monospace; letter-spacing: .07em; text-transform: uppercase; }
+    .v2 .pkv { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; font-size: 11px; }
+    .v2 .pkv .k { color: #7a8581; }
+    .v2 .pkv .v { text-align: right; font-weight: 600; }
+    .v2 .pact { display: block; width: 100%; margin-top: 4px; padding: 8px 0; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; }
+    .v2 .content { min-width: 0; border: 1px solid #dfe4e1; border-radius: 14px; background: #fff; padding: 26px 34px 40px; }
+    .v2 .crumb { color: #98a29e; font: 8.5px "SFMono-Regular", monospace; letter-spacing: .06em; text-transform: uppercase; }
+    .v2 h1 { margin: 8px 0 14px; font-size: clamp(20px, 2.6vw, 28px); letter-spacing: -.04em; line-height: 1.1; }
+    .v2 .md { color: #2a332f; font-size: 12.5px; line-height: 1.75; max-width: 76ch; }
+    .v2 .md h2 { display: flex; align-items: center; gap: 10px; margin: 26px 0 10px; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: #55605d; border: 0; padding: 0; }
+    .v2 .md h2::after { content: ""; flex: 1; height: 1px; background: #e6eae8; }
+    .v2 .md h3 { margin: 16px 0 6px; font-size: 12.5px; }
+    .v2 .md blockquote { margin: 0 0 12px; padding: 10px 14px; border-left: 3px solid var(--lvcol); border-radius: 0 8px 8px 0; background: #f7f9f8; color: #55605d; font-size: 11.5px; }
+    .v2 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 6px 0 4px; }
+    .v2 .tile { padding: 12px 14px; border: 1px solid #e8ecea; border-radius: 10px; background: #fbfcfb; }
+    .v2 .tile strong { display: block; font: 700 19px "SFMono-Regular", monospace; }
+    .v2 .tile span { display: block; margin-top: 3px; color: #7a8581; font: 700 7.5px "SFMono-Regular", monospace; text-transform: uppercase; letter-spacing: .05em; }
+    .v2 table.mt { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .v2 table.mt th { padding: 6px 8px; border-bottom: 1.5px solid #e2e7e4; text-align: left; color: #7a8581; font: 700 7.5px "SFMono-Regular", monospace; text-transform: uppercase; }
+    .v2 table.mt td { padding: 8px; border-bottom: 1px solid #f0f3f1; vertical-align: top; line-height: 1.5; }
+    .v2 table.mt td:first-child { font: 700 9px "SFMono-Regular", monospace; white-space: nowrap; }
+
+    /* ================= V3 · 终端 terminal ================= */
+    .v3 { background: #0e1211; }
+    .v3 .term { max-width: 900px; margin: 0 auto; padding: 34px 26px 90px; color: #cdd6d2; font-size: 12.5px; }
+    .v3 .crumb { color: #66736d; font: 9px "SFMono-Regular", monospace; letter-spacing: .06em; }
+    .v3 .crumb .lvc-project { color: #7fd0a8; } .v3 .crumb .lvc-category { color: #6cc3d5; }
+    .v3 .crumb .lvc-goal { color: #e18ab8; } .v3 .crumb .lvc-task { color: #e6ede9; }
+    .v3 h1 { margin: 10px 0 6px; color: #f2f6f4; font-size: clamp(20px, 2.8vw, 30px); letter-spacing: -.03em; line-height: 1.1; }
+    .v3 .tokens { display: flex; flex-wrap: wrap; gap: 5px 14px; margin: 8px 0 4px; font: 700 9.5px "SFMono-Regular", monospace; }
+    .v3 .tk-ready { color: #8fb0e8; } .v3 .tk-needs { color: #ef7b6f; } .v3 .tk-run { color: #e9a94a; }
+    .v3 .tk-done { color: #4fc08a; } .v3 .tk-dim { color: #66736d; font-weight: 400; } .v3 .tk-p { color: #ef9f8f; }
+    .v3 .rule { margin: 18px 0; height: 1px; background: linear-gradient(90deg, #26302c, transparent); }
+    .v3 .md { color: #b9c4bf; font-size: 12.5px; line-height: 1.85; max-width: 78ch; }
+    .v3 .md h2 { margin: 30px 0 10px; color: #e6ede9; font: 700 11px "SFMono-Regular", monospace; letter-spacing: .09em; text-transform: uppercase; border: 0; padding: 0; }
+    .v3 .md h2::before { content: "── "; color: var(--tcol, #4fc08a); }
+    .v3 .md h3 { margin: 16px 0 6px; color: #dbe3df; font-size: 12px; }
+    .v3 .md strong { color: #eef2f0; }
+    .v3 .md blockquote { margin: 0 0 12px; padding: 8px 14px; border-left: 2px solid #3a4741; background: #141a18; color: #93a09a; font-size: 11.5px; border-radius: 0 6px 6px 0; }
+    .v3 .md code { background: #1a211f; color: #a9d7c2; padding: 1px 5px; border-radius: 4px; font-size: 10.5px; }
+    .v3 .md table { font-size: 11px; }
+    .v3 .md th { color: #66736d; border-bottom: 1px solid #26302c; text-align: left; padding: 5px 8px; font: 700 8px "SFMono-Regular", monospace; text-transform: uppercase; }
+    .v3 .md td { border-bottom: 1px solid #1a211f; padding: 7px 8px; }
+    .v3 .md li.task .box { border-color: #3a4741; background: transparent; }
+    .v3 .md li.task.ok .box { border-color: #4fc08a; background: #4fc08a; }
+    .v3 .md li.task.ok { color: #66736d; }
+    .v3 .trow { display: grid; grid-template-columns: 74px 1fr auto; gap: 12px; align-items: baseline; padding: 9px 4px; border-bottom: 1px solid #1a211f; font-size: 12px; }
+    .v3 .trow:hover { background: #12181633; }
+    .v3 .trow .rid { font: 700 9.5px "SFMono-Regular", monospace; }
+    .v3 .trow small { display: block; color: #66736d; font: 9px "SFMono-Regular", monospace; margin-top: 2px; }
+    .v3 .gatebar3 { position: sticky; bottom: 0; margin-top: 40px; display: flex; gap: 12px; align-items: center; padding: 12px 16px; border: 1px solid #26302c; border-radius: 10px; background: #12181688; backdrop-filter: blur(10px); font: 700 10px "SFMono-Regular", monospace; }
+    .v3 .gatebar3 .gl { color: #4fc08a; letter-spacing: .08em; }
+    .v3 .gatebar3 .gt { color: #dbe3df; font-weight: 400; font-size: 11.5px; }
+
+    /* shared markdown base (variant css overrides) */
+    .md p { margin: 0 0 12px; }
+    .md ul, .md ol { margin: 0 0 14px; padding-left: 22px; }
+    .md li { margin: 4px 0; }
+    .md li.task { list-style: none; margin-left: -22px; display: flex; gap: 9px; align-items: baseline; }
+    .md li.task .box { flex: none; width: 14px; height: 14px; transform: translateY(2px); border: 1.5px solid #b6c0bb; border-radius: 4px; display: grid; place-items: center; color: #fff; font-size: 9px; }
+    .md li.task.ok .box { border-color: var(--done); background: var(--done); }
+    .md table { width: 100%; margin: 0 0 16px; border-collapse: collapse; }
+    .md th { padding: 6px 10px; border-bottom: 1.5px solid #dfe4e2; text-align: left; color: #7a8581; font: 700 8.5px "SFMono-Regular", monospace; text-transform: uppercase; }
+    .md td { padding: 8px 10px; border-bottom: 1px solid #eef1ef; }
+    .md code { padding: 1px 5px; border-radius: 5px; background: #eef1ef; font-family: "SFMono-Regular", Menlo, monospace; font-size: 11px; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="mark">PTH</div>
+    <div><strong>Detail 三方向</strong><span class="sub">V1 纸面 · V2 工作台 · V3 终端 — 每个方向 × 四个层级</span></div>
+    <nav class="seg lseg" role="tablist">
+      <button type="button" data-lvl="project" aria-pressed="false">Project</button>
+      <button type="button" data-lvl="category" aria-pressed="false">Category</button>
+      <button type="button" data-lvl="goal" aria-pressed="false">Goal</button>
+      <button type="button" data-lvl="task" aria-pressed="true">Task</button>
+    </nav>
+    <nav class="seg vseg" role="tablist">
+      <button type="button" data-var="v1" aria-pressed="true">V1 · 纸面</button>
+      <button type="button" data-var="v2" aria-pressed="false">V2 · 工作台</button>
+      <button type="button" data-var="v3" aria-pressed="false">V3 · 终端</button>
+    </nav>
+  </header>
+
+  <div id="stage"></div>
+
+  <script>
+    // ---------------- shared content ----------------
+    const LV = { project: 'var(--lv-project)', category: 'var(--lv-category)', goal: 'var(--lv-goal)', task: 'var(--lv-task)' }
+    const CRUMB = {
+      project: '<b class="lvc-project">PRJ-CLIENT</b> · PROJECT',
+      category: '<b class="lvc-project">PRJ-CLIENT</b> ▸ <b class="lvc-category">CAT-LEADS</b> · CATEGORY',
+      goal: '<b class="lvc-project">PRJ-CLIENT</b> ▸ <b class="lvc-category">CAT-LEADS</b> ▸ <b class="lvc-goal">G-09</b> · GOAL TICKET',
+      task: '<b class="lvc-project">PRJ-CLIENT</b> ▸ <b class="lvc-category">CAT-LEADS</b> ▸ <b class="lvc-goal">G-09</b> ▸ <b class="lvc-task">T-140</b> · TASK TICKET',
+    }
+    const TASK_MD = `## 为什么存在
+
+> 「促升这个 lead 的时候页面直接转圈然后回到原样，什么提示都没有。」
+> — 一线报告 08-19 · 原始截图含客户身份信息，不入库，仅转录最小证据
+
+促升入口可见、无错误提示、列表未变——每天都在发生的真实路径。
+
+**来源**：生产截图 + Agent 只读调查 · session \`01a0…42\`　**关系**：task_of **G-09** · 与 **T-141** 相邻不吸收
+
+## 现状与证据
+
+- **样本 A · 冲突邮箱**：促升请求发出，服务端因另一 open lead 持有相同邮箱失败；错误被归类为一般异常，前端静默回滚。
+- **样本 B · 冲突电话**：同路径失败；两个 open lead 共用诊所前台号码。
+
+### 根因
+
+1. **副作用先于唯一约束**——冲突发生时关联对象已创建。
+2. **错误边界误分类**——约束冲突被当成未知异常。
+
+## Debug first ✅
+
+- [x] 复现两类冲突并留只读查询证据
+- [x] 确认失败写入位置与错误分类路径
+
+## 方案
+
+1. **专用冲突查询**：促升入口先查相同 normalized email/phone 持有者。
+2. **preflight 前置**：冲突检查移到一切副作用之前。
+3. **错误边界纠正**：UI 呈现「已存在 → 打开 / 合并」。
+
+## 验收
+
+- [ ] 冲突促升在任何副作用前被拦截，返回结构化结果
+- [ ] UI 呈现冲突对象并提供动作，永不静默
+- [ ] 回归覆盖：拦截、可操作结果、无冲突不受影响
+
+## 交付
+
+| 项 | 值 |
+| --- | --- |
+| branch | \`work/2026-08-26_promotion_conflict_preflight\` |
+| parent | \`main\` @ 实现开始 |
+| pr / tests | none yet · 测试先行 |`
+    const NEXT_GATE = '分配干净实现 checkout，先把两条冲突回归测试写红，再动促升行为。'
+    const GOAL_TASKS = [
+      ['T-140', 'Duplicate identity conflicts during promotion', 'open', '加冲突 preflight 回归测试'],
+      ['T-141', 'Cast identity-safe and role-consistent', 'open', 'label-only 角色变更失败测试'],
+      ['T-142', 'Cannot add listing broker', 'needs', '抓 click→request trace'],
+      ['T-135', 'Reactions notify deal lead', 'verify', '一条真实 reaction 恰好一次推送'],
+    ]
+    const CAT_ROWS = [
+      ['G-09', 'Lead identity is trustworthy（goal）', 'active', 'T-140 加冲突回归测试后开实现'],
+      ...GOAL_TASKS,
+      ['T-137', 'Search leads by person and party type', 'done', '—'],
+    ]
+
+    // ---------------- tiny markdown renderer ----------------
+    function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }
+    function inline(t) {
+      return esc(t).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>').replace(/`([^`]+)`/g, '<code>$1</code>')
+    }
+    function md(src) {
+      const out = []; let list = null, quote = [], table = null
+      const fl = () => { if (list) { out.push(`<${list.tag}>${list.items.join('')}</${list.tag}>`); list = null } }
+      const fq = () => { if (quote.length) { out.push(`<blockquote>${quote.map(q => `<p>${inline(q)}</p>`).join('')}</blockquote>`); quote = [] } }
+      const ft = () => { if (table) { out.push(`<table><tr>${table.head.map(c => `<th>${inline(c)}</th>`).join('')}</tr>${table.rows.map(r => `<tr>${r.map(c => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</table>`); table = null } }
+      for (const line of src.split('\n')) {
+        if (/^## /.test(line)) { fl(); fq(); ft(); out.push(`<h2>${inline(line.slice(3))}</h2>`); continue }
+        if (/^### /.test(line)) { fl(); fq(); ft(); out.push(`<h3>${inline(line.slice(4))}</h3>`); continue }
+        if (/^> ?/.test(line)) { fl(); ft(); quote.push(line.replace(/^> ?/, '')); continue }
+        if (/^\| ?[-: |]+\|?$/.test(line)) continue
+        if (/^\|/.test(line)) { fl(); fq(); const cells = line.replace(/^\||\|$/g, '').split('|').map(c => c.trim()); if (!table) table = { head: cells, rows: [] }; else table.rows.push(cells); continue }
+        if (/^- \[( |x)\] /.test(line)) { fq(); ft(); if (!list || list.tag !== 'ul') { fl(); list = { tag: 'ul', items: [] } } const ok = /^- \[x\]/.test(line); list.items.push(`<li class="task${ok ? ' ok' : ''}"><span class="box">${ok ? '✓' : ''}</span><span>${inline(line.slice(6))}</span></li>`); continue }
+        if (/^[-*] /.test(line)) { fq(); ft(); if (!list || list.tag !== 'ul') { fl(); list = { tag: 'ul', items: [] } } list.items.push(`<li>${inline(line.slice(2))}</li>`); continue }
+        if (/^\d+\. /.test(line)) { fq(); ft(); if (!list || list.tag !== 'ol') { fl(); list = { tag: 'ol', items: [] } } list.items.push(`<li>${inline(line.replace(/^\d+\. /, ''))}</li>`); continue }
+        if (line.trim() === '') { fl(); fq(); ft(); continue }
+        fl(); fq(); ft(); out.push(`<p>${inline(line)}</p>`)
+      }
+      fl(); fq(); ft()
+      return out.join('')
+    }
+    const stChip = s => `<span class="st ${s}">${{ open: 'OPEN', needs: 'NEEDS YOU', verify: 'VERIFY', done: 'PROVEN', active: 'ACTIVE' }[s]}</span>`
+    const tkTok = s => `<span class="${{ open: 'tk-ready', needs: 'tk-needs', verify: 'tk-run', done: 'tk-done', active: 'tk-done' }[s]}">${{ open: 'open', needs: 'needs-you', verify: 'verify', done: 'proven', active: 'active' }[s]}</span>`
+
+    // ---------------- V1 · 纸面 ----------------
+    const V1 = {
+      task: () => `<div class="sheet" style="--lvcol:${LV.task}">
+        <span class="crumb">${CRUMB.task}</span>
+        <h1>Resolve duplicate identity conflicts during promotion</h1>
+        <div class="metaline"><b>OPEN / INVESTIGATED</b><span>P1</span><span>owner · you</span><span>no branch yet</span><span>08-19 → 08-25</span><span>stage · 实施</span></div>
+        <p class="lede">促升一个 open lead 时，如果邮箱/电话与另一个 open lead 冲突，系统要在产生副作用之前发现冲突，并给出可操作结果，而不是静默失败。</p>
+        <div class="md" style="--lvcol:${LV.task}">${md(TASK_MD)}</div>
+        <div class="foot"><span class="fk">NEXT GATE</span><span class="fv">${NEXT_GATE}</span></div>
+      </div>`,
+      goal: () => `<div class="sheet" style="--lvcol:${LV.goal}">
+        <span class="crumb">${CRUMB.goal}</span>
+        <h1>Lead identity is trustworthy</h1>
+        <div class="metaline"><b>ACTIVE</b><span>P1</span><span>4 task tickets</span><span>1 merged-verify</span></div>
+        <p class="lede">同一个人在系统里只有一个身份；促升、去重、角色变更不再产生第二个人或错误角色。身份写路径失败必须可见。</p>
+        <div class="numrow"><div><strong>1</strong><span>proven</span></div><div><strong>1</strong><span>verify</span></div><div><strong>2</strong><span>in-flight</span></div><div><strong style="color:var(--needs)">1</strong><span>needs you</span></div></div>
+        <div class="md" style="--lvcol:${LV.goal}"><h2>结论</h2><p>身份问题的根子是「handle 被当成人」：邮箱/电话是 handle，人是 seat。先落身份模型，再收拢所有写路径；促升冲突（T-140）先行。</p><h2>Task tickets</h2></div>
+        <div class="rowlist">${GOAL_TASKS.map(([id, t, s, g]) => `<div class="rowline"><span class="rid lvc-task">${id}</span><span>${t}</span>${stChip(s)}<span class="gate">${g}</span></div>`).join('')}</div>
+        <div class="foot"><span class="fk">NEXT GATE</span><span class="fv">T-140 先行：加冲突回归测试后开实现；随后 T-141 身份模型。</span></div>
+      </div>`,
+      category: () => `<div class="sheet" style="--lvcol:${LV.category}">
+        <span class="crumb">${CRUMB.category}</span>
+        <h1>Leads &amp; identity</h1>
+        <div class="metaline"><b>5 goal tickets</b><span>18 task tickets</span><span style="color:var(--needs)">2 needs-you</span><span>3 merged-verify</span></div>
+        <p class="lede">身份完整性一族：lead 与 cast 的身份、角色、去重、促升，一条不许静默失败。</p>
+        <div class="rowlist">${CAT_ROWS.map(([id, t, s, g]) => `<div class="rowline"><span class="rid ${id.startsWith('G') ? 'lvc-goal' : 'lvc-task'}">${id}</span><span>${t}</span>${stChip(s)}<span class="gate">${g}</span></div>`).join('')}</div>
+        <div class="foot"><span class="fk">SOURCES</span><span class="fv">团队 IM 快照 · 生产截图（只转录）· 只读审计 · PR 元数据为合并权威。</span></div>
+      </div>`,
+      project: () => `<div class="sheet" style="--lvcol:${LV.project}">
+        <span class="crumb">${CRUMB.project}</span>
+        <h1>Client delivery</h1>
+        <div class="metaline"><b>3 categories</b><span>14 goal tickets</span><span>61 task tickets</span><span>baseline main@a1b2c3d · clean</span></div>
+        <p class="lede">登记簿是控制面：分支、PR、worktree、Agent 任务都不允许抹掉交付记录。</p>
+        <div class="numrow"><div><strong style="color:var(--needs)">4</strong><span>needs you</span></div><div><strong style="color:var(--running)">2</strong><span>running</span></div><div><strong style="color:#5e8ca8">9</strong><span>verify</span></div><div><strong style="color:var(--done)">13</strong><span>proven</span></div></div>
+        <div class="md" style="--lvcol:${LV.project}"><h2>Categories</h2></div>
+        <div class="rowlist">
+          <div class="rowline"><span class="rid lvc-category">CAT-LEADS</span><span>Leads &amp; identity</span><span class="mono" style="font-size:10px;color:#7a8581">5 goals · 18 tasks</span><span class="gate" style="color:var(--needs)">2 needs-you</span></div>
+          <div class="rowline"><span class="rid lvc-category">CAT-SCRAPE</span><span>Scraping</span><span class="mono" style="font-size:10px;color:#7a8581">6 goals · 31 tasks</span><span class="gate">1 running</span></div>
+          <div class="rowline"><span class="rid lvc-category">CAT-SEO</span><span>SEO</span><span class="mono" style="font-size:10px;color:#7a8581">3 goals · 12 tasks</span><span class="gate">quiet</span></div>
+        </div>
+        <div class="md" style="--lvcol:${LV.project}"><h2>Control state</h2></div>
+        <div class="kvline"><span class="k">remote baseline</span><span>主 clone 干净在 <code class="mono">main@a1b2c3d</code>；最近合并 PR #63</span></div>
+        <div class="kvline"><span class="k">open pr</span><span>唯一在途 Draft PR #61 · CI green · 等 preview 批准</span></div>
+        <div class="kvline"><span class="k">local-only</span><span>2 条实现分支 review-blocked，均有 recovery ref</span></div>
+        <div class="foot"><span class="fk">WARNINGS</span><span class="fv">recovery ref ≠ 可交付分支；隐私截图只转录；MERGED-VERIFY ≠ 完成。</span></div>
+      </div>`,
+    }
+
+    // ---------------- V2 · 工作台 ----------------
+    function v2panel(level, groups, action) {
+      return `<aside class="panel" style="--lvcol:${LV[level]}">
+        <div class="panel-top"><div class="pid">${{ project: 'PRJ-CLIENT', category: 'CAT-LEADS', goal: 'G-09', task: 'T-140' }[level]}</div><div class="plevel">${level === 'goal' ? 'goal ticket' : level === 'task' ? 'task ticket' : level}</div></div>
+        ${groups.map(([h, rows]) => `<div class="pgroup"><h6>${h}</h6>${rows.map(([k, v]) => `<div class="pkv"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('')}</div>`).join('')}
+        <div class="pgroup"><button type="button" class="pact">${action}</button></div>
+      </aside>`
+    }
+    const V2 = {
+      task: () => `<div class="wrap">${v2panel('task', [
+          ['state', [['state', 'OPEN / INVESTIGATED'], ['priority', 'P1'], ['stage', '实施'], ['owner', 'YOU']]],
+          ['delivery', [['branch', '—'], ['pr', '—'], ['tests', '先行'], ['lock', '—']]],
+          ['relations', [['task_of', 'G-09'], ['adjacent', 'T-141'], ['depends_on', '—']]],
+          ['gate', [['next', '写红两条回归']]],
+        ], 'Start ▸')}
+        <article class="content"><span class="crumb">${CRUMB.task}</span><h1>Resolve duplicate identity conflicts during promotion</h1>
+        <div class="md" style="--lvcol:${LV.task}">${md(TASK_MD)}</div></article></div>`,
+      goal: () => `<div class="wrap">${v2panel('goal', [
+          ['state', [['state', 'ACTIVE'], ['priority', 'P1'], ['tasks', '4'], ['verify', '1']]],
+          ['progress', [['proven', '1'], ['verify', '1'], ['in-flight', '2'], ['needs-you', '1']]],
+          ['relations', [['category', 'CAT-LEADS'], ['see also', 'G-10']]],
+        ], 'Focus G-09')}
+        <article class="content"><span class="crumb">${CRUMB.goal}</span><h1>Lead identity is trustworthy</h1>
+        <div class="md" style="--lvcol:${LV.goal}"><p>同一个人在系统里只有一个身份；促升、去重、角色变更不再产生第二个人或错误角色。</p><h2>结论</h2><p>根子是「handle 被当成人」；先落身份模型，再收拢写路径；T-140 先行。</p><h2>Task tickets</h2></div>
+        <table class="mt"><tr><th>id</th><th>title</th><th>state</th><th>next gate</th></tr>${GOAL_TASKS.map(([id, t, s, g]) => `<tr><td class="lvc-task">${id}</td><td>${t}</td><td>${stChip(s)}</td><td>${g}</td></tr>`).join('')}</table></article></div>`,
+      category: () => `<div class="wrap">${v2panel('category', [
+          ['contains', [['goal tickets', '5'], ['task tickets', '18']]],
+          ['attention', [['needs-you', '2'], ['verify', '3'], ['running', '0']]],
+          ['sources', [['im 快照', '86 行'], ['审计', '只读']]],
+        ], 'Review next')}
+        <article class="content"><span class="crumb">${CRUMB.category}</span><h1>Leads &amp; identity</h1>
+        <div class="md" style="--lvcol:${LV.category}"><p>身份完整性一族：身份、角色、去重、促升，一条不许静默失败。</p><h2>Master table</h2></div>
+        <table class="mt"><tr><th>id</th><th>title</th><th>state</th><th>next gate</th></tr>${CAT_ROWS.map(([id, t, s, g]) => `<tr><td class="${id.startsWith('G') ? 'lvc-goal' : 'lvc-task'}">${id}</td><td>${t}</td><td>${stChip(s)}</td><td>${g}</td></tr>`).join('')}</table></article></div>`,
+      project: () => `<div class="wrap">${v2panel('project', [
+          ['contains', [['categories', '3'], ['goal tickets', '14'], ['task tickets', '61']]],
+          ['baseline', [['main', 'a1b2c3d · clean'], ['open pr', '#61 draft']]],
+          ['warnings', [['recovery ref', '≠ 可交付'], ['verify', '≠ 完成']]],
+        ], 'Open queue')}
+        <article class="content"><span class="crumb">${CRUMB.project}</span><h1>Client delivery</h1>
+        <div class="md" style="--lvcol:${LV.project}"><p>登记簿是控制面：分支、PR、worktree、Agent 任务都不允许抹掉交付记录。</p><h2>Attention</h2></div>
+        <div class="grid2"><div class="tile"><strong style="color:var(--needs)">4</strong><span>needs you</span></div><div class="tile"><strong style="color:var(--running)">2</strong><span>running</span></div><div class="tile"><strong style="color:#5e8ca8">9</strong><span>verify</span></div><div class="tile"><strong style="color:var(--done)">13</strong><span>proven</span></div></div>
+        <div class="md" style="--lvcol:${LV.project}"><h2>Categories</h2></div>
+        <table class="mt"><tr><th>id</th><th>title</th><th>size</th><th>attention</th></tr>
+          <tr><td class="lvc-category">CAT-LEADS</td><td>Leads &amp; identity</td><td>5 · 18</td><td style="color:var(--needs)">2 needs-you</td></tr>
+          <tr><td class="lvc-category">CAT-SCRAPE</td><td>Scraping</td><td>6 · 31</td><td>1 running</td></tr>
+          <tr><td class="lvc-category">CAT-SEO</td><td>SEO</td><td>3 · 12</td><td>quiet</td></tr></table></article></div>`,
+    }
+
+    // ---------------- V3 · 终端 ----------------
+    const V3 = {
+      task: () => `<div class="term"><span class="crumb">${CRUMB.task}</span>
+        <h1>Resolve duplicate identity conflicts during promotion</h1>
+        <div class="tokens"><span class="tk-ready">open/investigated</span><span class="tk-p">p1</span><span class="tk-dim">owner you</span><span class="tk-dim">no branch</span><span class="tk-run">stage 实施</span></div>
+        <div class="rule"></div>
+        <div class="md" style="--tcol:#cdd6d2">${md(TASK_MD)}</div>
+        <div class="gatebar3"><span class="gl">NEXT GATE ▸</span><span class="gt">${NEXT_GATE}</span></div></div>`,
+      goal: () => `<div class="term"><span class="crumb">${CRUMB.goal}</span>
+        <h1>Lead identity is trustworthy</h1>
+        <div class="tokens"><span class="tk-done">active</span><span class="tk-p">p1</span><span class="tk-dim">4 tasks</span><span class="tk-done">1 proven</span><span class="tk-run">1 verify</span><span class="tk-needs">1 needs-you</span></div>
+        <div class="rule"></div>
+        <div class="md" style="--tcol:#e18ab8"><h2>结论</h2><p>根子是「handle 被当成人」；先落身份模型，再收拢写路径；T-140 先行。</p><h2>task tickets</h2></div>
+        ${GOAL_TASKS.map(([id, t, s, g]) => `<div class="trow"><span class="rid" style="color:#cdd6d2">${id}</span><span>${t.toLowerCase()}<small>▸ ${g}</small></span>${tkTok(s)}</div>`).join('')}
+        <div class="gatebar3"><span class="gl">NEXT GATE ▸</span><span class="gt">T-140 先行：加冲突回归测试后开实现。</span></div></div>`,
+      category: () => `<div class="term"><span class="crumb">${CRUMB.category}</span>
+        <h1>Leads &amp; identity</h1>
+        <div class="tokens"><span class="tk-dim">5 goals · 18 tasks</span><span class="tk-needs">2 needs-you</span><span class="tk-run">3 verify</span></div>
+        <div class="rule"></div>
+        ${CAT_ROWS.map(([id, t, s, g]) => `<div class="trow"><span class="rid" style="color:${id.startsWith('G') ? '#e18ab8' : '#cdd6d2'}">${id}</span><span>${t.toLowerCase()}<small>▸ ${g}</small></span>${tkTok(s)}</div>`).join('')}
+        <div class="gatebar3"><span class="gl">SOURCES ▸</span><span class="gt">im 快照 · 生产截图（只转录）· 只读审计 · pr 元数据为权威</span></div></div>`,
+      project: () => `<div class="term"><span class="crumb">${CRUMB.project}</span>
+        <h1>Client delivery</h1>
+        <div class="tokens"><span class="tk-dim">3 categories · 14 goals · 61 tasks</span><span class="tk-needs">4 needs-you</span><span class="tk-run">2 running</span><span class="tk-dim">9 verify</span><span class="tk-done">13 proven</span></div>
+        <div class="rule"></div>
+        <div class="md" style="--tcol:#7fd0a8"><h2>control state</h2><p>baseline <code>main@a1b2c3d</code> clean · 唯一在途 draft pr #61（ci green）· 2 条 local-only 实现分支 review-blocked（有 recovery ref）· worktrees 3 live / 5 stale。</p><h2>categories</h2></div>
+        <div class="trow"><span class="rid" style="color:#6cc3d5">CAT-LEADS</span><span>leads &amp; identity<small>5 goals · 18 tasks</small></span><span class="tk-needs">2 needs-you</span></div>
+        <div class="trow"><span class="rid" style="color:#6cc3d5">CAT-SCRAPE</span><span>scraping<small>6 goals · 31 tasks</small></span><span class="tk-run">1 running</span></div>
+        <div class="trow"><span class="rid" style="color:#6cc3d5">CAT-SEO</span><span>seo<small>3 goals · 12 tasks</small></span><span class="tk-dim">quiet</span></div>
+        <div class="gatebar3"><span class="gl">WARNINGS ▸</span><span class="gt">recovery ref ≠ 可交付分支 · 隐私截图只转录 · merged-verify ≠ 完成</span></div></div>`,
+    }
+
+    // ---------------- stage control ----------------
+    const BUILDERS = { v1: V1, v2: V2, v3: V3 }
+    let curVar = 'v1', curLvl = 'task'
+    const stage = document.getElementById('stage')
+    function paint() {
+      stage.innerHTML = `<div class="stage-root active ${curVar}">${BUILDERS[curVar][curLvl]()}</div>`
+      document.body.style.background = curVar === 'v3' ? '#0e1211' : 'var(--bg)'
+      for (const b of document.querySelectorAll('[data-var]')) b.setAttribute('aria-pressed', String(b.dataset.var === curVar))
+      for (const b of document.querySelectorAll('[data-lvl]')) b.setAttribute('aria-pressed', String(b.dataset.lvl === curLvl))
+      window.scrollTo({ top: 0 })
+    }
+    for (const b of document.querySelectorAll('[data-var]')) b.addEventListener('click', () => { curVar = b.dataset.var; paint() })
+    for (const b of document.querySelectorAll('[data-lvl]')) b.addEventListener('click', () => { curLvl = b.dataset.lvl; paint() })
+    paint()
+  </script>
+</body>
+</html>
