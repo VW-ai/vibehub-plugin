@@ -32,7 +32,9 @@
     .mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: var(--accent); color: #fff; font: 700 10px "SFMono-Regular", monospace; }
     .top strong { display: block; font-size: 13px; letter-spacing: -.02em; }
     .top .sub { display: block; margin-top: 2px; color: var(--muted); font: 8px "SFMono-Regular", monospace; letter-spacing: .05em; text-transform: uppercase; }
-    .density { margin-left: auto; display: inline-flex; gap: 4px; padding: 4px; border-radius: 11px; background: #edf1ef; }
+    .density { display: inline-flex; gap: 4px; padding: 4px; border-radius: 11px; background: #edf1ef; }
+    .view-toggle { margin-left: auto; }
+    .view-toggle button[aria-pressed="true"][data-view="working"] { color: var(--running); }
     .density button { min-height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 10px; font-weight: 700; transition: 180ms var(--ease); }
     .density button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 2px 8px rgb(21 48 40 / .08); }
     .top-hint { color: var(--muted); font: 9px "SFMono-Regular", monospace; }
@@ -48,11 +50,12 @@
 
     /* rail density */
     .rail { border: 1px solid #e4e8e6; border-radius: 14px; overflow: hidden; }
-    .row { display: grid; grid-template-columns: 44px minmax(0,1fr) auto; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px 0 4px; border-bottom: 1px solid #edf0ee; cursor: pointer; }
+    .row { display: grid; grid-template-columns: 62px minmax(0,1fr) auto; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px 0 4px; border-bottom: 1px solid #edf0ee; cursor: pointer; }
     .row:last-child { border-bottom: 0; }
     .row:hover { background: #f7f9f8; }
     .row.sel { background: #eef4f1; box-shadow: inset 3px 0 0 var(--accent); }
-    .row .glyph { width: 44px; height: 40px; flex: none; }
+    .row.ctx { opacity: .55; }
+    .row .glyph { width: 62px; height: 44px; flex: none; }
     .row .t { min-width: 0; display: flex; align-items: baseline; gap: 8px; overflow: hidden; }
     .row .t strong { font-size: 11px; letter-spacing: -.015em; white-space: nowrap; }
     .row .t small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #7a8581; font: 8px "SFMono-Regular", monospace; }
@@ -60,9 +63,10 @@
     .row.goal { background: #fbfcfb; }
     .row.goal.sel { background: #eef4f1; }
     .row.dim .t strong, .row.dim .t small { color: #9aa4a0; }
-    .glyph path { fill: none; stroke: #b9c3be; stroke-width: 2; stroke-linecap: round; }
+    .glyph path { fill: none; stroke: #9fada7; stroke-width: 3; stroke-linecap: round; }
     .glyph path.m { stroke: var(--done); }
-    .glyph circle { stroke-width: 2.5; fill: #fff; }
+    .glyph circle { stroke-width: 3; fill: #fff; }
+    .cline.ctx { opacity: .55; }
     .g-done { stroke: var(--done); fill: var(--done) !important; }
     .g-active { stroke: var(--accent); }
     .g-ready { stroke: var(--ready); }
@@ -76,6 +80,7 @@
     .s-done { background: var(--done); } .s-running { background: var(--running); } .s-needs { background: var(--needs); } .s-ready { background: var(--ready); } .s-draft { background: var(--draft); } .s-active { background: var(--accent); }
     .chip.merge { border-color: #bfe0d0; color: var(--done); }
     .chip.dep { border-color: #d8c8f0; color: var(--dep); }
+    .chip.enter { border-color: transparent; background: #17201e; color: #fff; }
     .goal-body { margin: 6px 12px 12px 48px; border: 1.5px dashed #c3cbc7; border-radius: 12px; background: #fcfdfc; overflow: hidden; }
     .goal-body-label { padding: 7px 12px 3px; color: #98a29e; font: 700 7.5px "SFMono-Regular", monospace; letter-spacing: .07em; text-transform: uppercase; }
     .goal-body .row { background: transparent; border-bottom-color: #f0f3f1; }
@@ -120,11 +125,15 @@
   <header class="top">
     <div class="mark">PTH</div>
     <div><strong>Goal Rail × Command Queue</strong><span class="sub">chosen direction · A + D · one read model</span></div>
-    <div class="density" role="tablist">
+    <div class="density view-toggle" role="tablist" aria-label="view">
+      <button type="button" data-view="all" aria-pressed="true">All</button>
+      <button type="button" data-view="working" aria-pressed="false">⚡ Working</button>
+    </div>
+    <div class="density" role="tablist" aria-label="density">
       <button type="button" data-density="rail" aria-pressed="true">Rail · 默认</button>
       <button type="button" data-density="command" aria-pressed="false">Command · 紧凑</button>
     </div>
-    <span class="top-hint"><kbd>t</kbd> 切换密度 · 两种密度共享同一份 read model 与选中状态</span>
+    <span class="top-hint"><kbd>w</kbd> working view · <kbd>t</kbd> 密度 · 点 Goal 行展开它的 Tickets</span>
   </header>
 
   <main class="main">
@@ -181,7 +190,8 @@
     const CMD_DOT = { done: '●', running: '◉', needs: '◎', draft: '○', ready: '●', active: '●' }
 
     // ---- shared interaction state ----
-    const ui = { entered: new Set(['G-04']), folded: new Set(), selected: 'G-04' }
+    const ui = { entered: new Set(['G-04']), folded: new Set(), selected: 'G-04', view: 'all' }
+    const isActive = record => record.state === 'running' || record.state === 'needs'
 
     const childGoals = id => MODEL.goals.filter(goal => goal.parent === id)
     const childTickets = id => MODEL.tickets.filter(ticket => ticket.parent === id)
@@ -222,24 +232,61 @@
       return rows
     }
 
+    // quick view: only the branches that are currently working (running / needs-you),
+    // with non-active ancestor tickets kept as dimmed context
+    function workingRows() {
+      const rows = []
+      const preorder = []
+      const walk = goal => { preorder.push(goal); childGoals(goal.id).forEach(walk) }
+      MODEL.goals.filter(goal => goal.parent === null).forEach(walk)
+      const branchActive = record => isActive(record) || childTickets(record.id).some(branchActive)
+      for (const goal of preorder) {
+        if (!MODEL.tickets.some(ticket => ticket.goal === goal.id && branchActive(ticket))) continue
+        rows.push({ kind: 'goal', item: goal, depth: 0, isLast: false, kids: 0, entered: true })
+        const pushW = (record, relDepth, isLast) => {
+          if (!branchActive(record)) return
+          const kids = childTickets(record.id).filter(branchActive)
+          rows.push({
+            kind: record.parent ? 'task' : 'ticket', item: record, relDepth, isLast,
+            container: goal.id, goalDepth: 0, kids: kids.length, foldedKids: false, ctx: !isActive(record),
+          })
+          kids.forEach((kid, i) => pushW(kid, relDepth + 1, i === kids.length - 1))
+        }
+        const roots = rootTickets(goal.id).filter(branchActive)
+        roots.forEach((ticket, i) => pushW(ticket, 0, i === roots.length - 1))
+      }
+      return rows
+    }
+    const currentRows = () => ui.view === 'working' ? workingRows() : visibleRows()
+
     // ---- rail density ----
     const railEl = document.getElementById('rail')
     function glyphSvg(row) {
       const depth = row.kind === 'goal' ? row.depth : row.relDepth
-      const x = 8 + depth * 10
+      const x = 14 + depth * 16
+      const parentX = x - 16
       const cls = { done: 'g-done', active: 'g-active', ready: 'g-ready', running: 'g-running', needs: 'g-needs', draft: 'g-draft' }[row.item.state]
-      const trunkLines = Array.from({ length: depth }, (_, i) => `<path d="M${8 + i * 10} 0 V40"/>`).join('')
-      const fork = depth > 0 ? `<path d="M${x - 10} 0 V8 C${x - 10} 15 ${x - 6} 20 ${x} 20"/>` : `<path d="M${x} ${row.kind === 'goal' && row.item.parent === null ? 20 : 0} V40"/>`
-      const cont = depth > 0 && !row.isLast ? `<path d="M${x - 10} 0 V40"/>` : ''
-      const merge = row.item.state === 'done' && depth > 0 ? `<path class="m" d="M${x + 4} 24 C${x - 2} 28 ${x - 8} 30 ${x - 10} 34"/>` : ''
-      return `<svg class="glyph" viewBox="0 0 44 40">${trunkLines}${cont}${fork}${merge}<circle class="${cls}" cx="${x}" cy="20" r="${row.kind === 'goal' ? 6 : 4.5}"/></svg>`
+      // ancestor tracks run straight through the row
+      const trunkLines = Array.from({ length: depth }, (_, i) => `<path d="M${14 + i * 16} 0 V44"/>`).join('')
+      // fork: a clear curve leaving the parent track and landing on this node
+      const fork = depth > 0
+        ? `<path d="M${parentX} 0 V6 C${parentX} 16 ${x - 7} 22 ${x} 22"/>`
+        : `<path d="M${x} ${row.kind === 'goal' && row.item.parent === null ? 22 : 0} V44"/>`
+      // this node's own track continues down while it still has visible children
+      const ownTrack = depth > 0 && row.kids && !row.foldedKids ? `<path d="M${x} 22 V44"/>` : ''
+      // merge-back: a green return curve from the node into the parent track below
+      const merge = row.item.state === 'done' && depth > 0
+        ? `<path class="m" d="M${x} 22 C${x - 4} 32 ${parentX + 4} 36 ${parentX} 42"/>`
+        : ''
+      const radius = row.kind === 'goal' ? 7 : row.kind === 'ticket' ? 6 : 5
+      return `<svg class="glyph" viewBox="0 0 62 44">${trunkLines}${fork}${ownTrack}${merge}<circle class="${cls}" cx="${x}" cy="22" r="${radius}"/></svg>`
     }
     function railRow(row) {
       const { item } = row
       const div = document.createElement('div')
-      div.className = `row ${row.kind}${item.state === 'done' ? ' dim' : ''}${ui.selected === item.id ? ' sel' : ''}`
+      div.className = `row ${row.kind}${item.state === 'done' ? ' dim' : ''}${row.ctx ? ' ctx' : ''}${ui.selected === item.id ? ' sel' : ''}`
       const meta = row.kind === 'goal'
-        ? (row.entered ? `${rollup(item.id).total} tickets inside · 已展开 ▾` : `${rollup(item.id).total} tickets · ${rollup(item.id).running} running · ${rollup(item.id).needs} needs-you`)
+        ? `${rollup(item.id).total} tickets · ${rollup(item.id).running} running · ${rollup(item.id).needs} needs-you`
         : row.kind === 'ticket'
           ? ['ticket', row.kids ? `${row.kids} tasks${row.foldedKids ? ' · folded ▸' : ''}` : 'no tasks'].join(' · ')
           : [`task of ${item.parent}`, row.kids ? `${row.kids} sub-tasks${row.foldedKids ? ' · folded ▸' : ''}` : '', item.state === 'done' ? 'merged back ↩' : ''].filter(Boolean).join(' · ')
@@ -249,8 +296,15 @@
       if (dep) chips.push(`<span class="chip dep">${MODEL.deps.some(d => d.from === item.id) ? `DEPENDS_ON ${dep} ▸` : `◂ DEP BY ${dep}`}</span>`)
       if (item.state === 'done' && item.parent) chips.push('<span class="chip merge">MERGED ↩</span>')
       else chips.push(`<span class="chip state s-${item.state}">${STATE[item.state][0]}</span>`)
+      if (row.kind === 'goal' && ui.view === 'all') chips.push(`<span class="chip enter">${row.entered ? '收起 ▴' : '展开 tickets ▾'}</span>`)
       div.innerHTML = `${glyphSvg(row)}<div class="t"><strong>${item.id} · ${item.title}</strong><small>${meta}</small></div><div class="end">${chips.join('')}</div>`
-      div.addEventListener('click', () => { select(item.id) })
+      div.addEventListener('click', () => {
+        // clicking a goal opens (or closes) its tickets; clicking work rows selects
+        if (row.kind === 'goal' && ui.view === 'all') {
+          ui.entered.has(item.id) ? ui.entered.delete(item.id) : ui.entered.add(item.id)
+        }
+        select(item.id)
+      })
       return div
     }
 
@@ -259,7 +313,7 @@
     function cmdRow(row) {
       const { item } = row
       const div = document.createElement('div')
-      div.className = `cline${ui.selected === item.id ? ' sel' : ''}`
+      div.className = `cline${row.ctx ? ' ctx' : ''}${ui.selected === item.id ? ' sel' : ''}`
       const contained = row.kind !== 'goal'
       const depth = contained ? row.relDepth : row.depth
       const indent = contained
@@ -291,9 +345,9 @@
     const noteEl = document.getElementById('i-note')
 
     function render() {
-      const rows = visibleRows()
+      const rows = currentRows()
       railEl.innerHTML = ''
-      cmdEl.innerHTML = '<div class="ctx">goal-forest ▸ 2 trunks · shared read model · filter: none</div>'
+      cmdEl.innerHTML = `<div class="ctx">goal-forest ▸ shared read model · view: ${ui.view === 'working' ? '⚡ working (running + needs-you)' : 'all'}</div>`
       const bodies = new Map() // goal id -> its contained .goal-body element
       let cmdLabelled = new Set()
       for (const row of rows) {
@@ -350,15 +404,18 @@
       if (event.metaKey || event.ctrlKey || event.altKey) return
       const target = event.target
       if (target instanceof HTMLElement && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return
-      const rows = visibleRows()
+      const rows = currentRows()
       const index = Math.max(0, rows.findIndex(row => row.item.id === ui.selected))
       const row = rows[index]
       if (event.key === 'j' || event.key === 'ArrowDown') { event.preventDefault(); select(rows[Math.min(rows.length - 1, index + 1)].item.id) }
       else if (event.key === 'k' || event.key === 'ArrowUp') { event.preventDefault(); select(rows[Math.max(0, index - 1)].item.id) }
       else if (event.key === 'Enter') {
         event.preventDefault()
-        if (row.kind === 'goal') { ui.entered.has(row.item.id) ? ui.entered.delete(row.item.id) : ui.entered.add(row.item.id); render() }
-        else if (row.kids) { ui.folded.has(row.item.id) ? ui.folded.delete(row.item.id) : ui.folded.add(row.item.id); render() }
+        if (row.kind === 'goal') {
+          if (ui.view === 'working') { setView('all'); ui.entered.add(row.item.id); render() }
+          else { ui.entered.has(row.item.id) ? ui.entered.delete(row.item.id) : ui.entered.add(row.item.id); render() }
+        }
+        else if (row.kids && ui.view === 'all') { ui.folded.has(row.item.id) ? ui.folded.delete(row.item.id) : ui.folded.add(row.item.id); render() }
       }
       else if (event.key === 'u') { const goal = row.kind === 'ticket' ? row.item.goal : (row.item.parent ?? row.item.id); ui.entered.delete(goal); ui.selected = goal; render() }
       else if (event.key === 'd') { const dep = depOf(row.item.id); if (dep) select(dep) }
@@ -367,7 +424,16 @@
         if (needy.length) { const next = needy.find(r => rows.indexOf(r) > index) ?? needy[0]; select(next.item.id) }
       }
       else if (event.key === 't') { setDensity(document.body.dataset.density === 'rail' ? 'command' : 'rail') }
+      else if (event.key === 'w') { setView(ui.view === 'working' ? 'all' : 'working') }
     })
+
+    const viewButtons = [...document.querySelectorAll('.view-toggle button')]
+    function setView(name) {
+      ui.view = name
+      for (const btn of viewButtons) btn.setAttribute('aria-pressed', String(btn.dataset.view === name))
+      render()
+    }
+    for (const btn of viewButtons) btn.addEventListener('click', () => setView(btn.dataset.view))
 
     const densityButtons = [...document.querySelectorAll('.density button')]
     function setDensity(name) {
