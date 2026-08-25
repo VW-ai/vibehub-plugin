@@ -116,11 +116,11 @@
     .v3 .bcard { margin-top: 14px; border: 1px solid #dfe4e1; border-radius: 14px; background: #fff; overflow: hidden; }
     .v3 .bhead { display: flex; gap: 10px; align-items: baseline; padding: 11px 18px; border-bottom: 1px solid #eef1ef; color: #7a8581; font: 700 8.5px "SFMono-Regular", monospace; letter-spacing: .07em; text-transform: uppercase; }
     .v3 .bhead small { margin-left: auto; color: #a8b1ad; font-size: 8px; text-transform: none; letter-spacing: 0; }
-    .v3 .brow { display: grid; grid-template-columns: 58px minmax(0,1fr) auto; gap: 12px; align-items: center; min-height: 48px; padding: 0 16px 0 4px; border-bottom: 1px solid #f0f3f1; cursor: pointer; transition: background 140ms var(--ease), box-shadow 140ms var(--ease); }
+    .v3 .brow { display: grid; grid-template-columns: 78px minmax(0,1fr) auto; gap: 12px; align-items: center; min-height: 48px; padding: 0 16px 0 4px; border-bottom: 1px solid #f0f3f1; cursor: pointer; transition: background 140ms var(--ease), box-shadow 140ms var(--ease); }
     .v3 .brow:last-of-type { border-bottom: 0; }
     .v3 .brow:hover { background: #f7f9f8; }
     .v3 .brow.sel { background: #eef4f1; box-shadow: inset 3px 0 0 var(--lvcol); }
-    .v3 .bglyph { width: 58px; height: 48px; }
+    .v3 .bglyph { width: 78px; height: 48px; }
     .v3 .bglyph path { fill: none; stroke: #9fada7; stroke-width: 2.5; stroke-linecap: round; }
     .v3 .bglyph path.m { stroke: var(--done); }
     .v3 .bglyph circle, .v3 .bglyph rect { stroke-width: 2.5; fill: #fff; }
@@ -368,16 +368,25 @@
     // branch glyph for detail pages: head node on the trunk, or a child forking off
     function bg(kind, state, opts = {}) {
       const mid = 24
+      const depth = opts.child ? (opts.depth ?? 1) : 0
+      const x = 16 + depth * 18
       const shape = kind === 'proj'
-        ? `<rect x="8" y="${mid - 8}" width="16" height="16" rx="5" class="g-proj"/>`
+        ? `<rect x="${x - 8}" y="${mid - 8}" width="16" height="16" rx="5" class="g-proj"/>`
         : kind === 'cat'
-          ? `<rect x="${opts.child ? 27.5 : 9.5}" y="${mid - 6.5}" width="13" height="13" rx="3" class="g-cat" transform="rotate(45 ${opts.child ? 34 : 16} ${mid})"/>`
-          : `<circle class="g-${state}" cx="${opts.child ? 34 : 16}" cy="${mid}" r="${opts.child ? 5.5 : 7}"/>`
-      if (!opts.child) return `<svg class="bglyph" viewBox="0 0 58 48"><path d="M16 ${opts.headTop ? mid : 0} V48"/>${shape}</svg>`
-      const trunk = opts.last ? `M16 0 V${mid - 14}` : 'M16 0 V48'
-      const fork = `M16 ${mid - 14} C16 ${mid - 5} 22 ${mid} 30 ${mid}`
-      const merge = opts.merged ? `<path class="m" d="M34 ${mid} C30 ${mid + 9} 20 ${mid + 12} 16 ${mid + 16}"/>` : ''
-      return `<svg class="bglyph" viewBox="0 0 58 48"><path d="${trunk} ${fork}"/>${merge}${shape}</svg>`
+          ? `<rect x="${x - 6.5}" y="${mid - 6.5}" width="13" height="13" rx="3" class="g-cat" transform="rotate(45 ${x} ${mid})"/>`
+          : `<circle class="g-${state}" cx="${x}" cy="${mid}" r="${depth ? (depth > 1 ? 4.5 : 5.5) : 7}"/>`
+      if (!opts.child) return `<svg class="bglyph" viewBox="0 0 78 48"><path d="M16 ${opts.headTop ? mid : 0} V48"/>${shape}</svg>`
+      const parts = []
+      // ancestor tracks run straight through
+      for (let i = 0; i < depth - 1; i++) parts.push(`M${16 + i * 18} 0 V48`)
+      const px = x - 18
+      // parent track: stops at the fork when this is the last sibling
+      parts.push(opts.last ? `M${px} 0 V${mid - 14}` : `M${px} 0 V48`)
+      parts.push(`M${px} ${mid - 14} C${px} ${mid - 5} ${px + 6} ${mid} ${px + 14} ${mid}`)
+      // this node's own track continues while it has visible children
+      if (opts.kids) parts.push(`M${x} ${mid} V48`)
+      const merge = opts.merged ? `<path class="m" d="M${x} ${mid} C${x - 4} ${mid + 9} ${px + 4} ${mid + 12} ${px} ${mid + 16}"/>` : ''
+      return `<svg class="bglyph" viewBox="0 0 78 48"><path d="${parts.join(' ')}"/>${merge}${shape}</svg>`
     }
 
     // a task's files form their own branch: ticket.md is the trunk head,
@@ -417,7 +426,9 @@
         <div class="bcard">
           <div class="bhead">goal tickets · 从 category 分出<small>点行进入 goal</small></div>
           <div class="brow">${bg('cat', null, { headTop: true })}<div class="bt"><strong><b class="lvc-category">CAT-LEADS</b> · Leads &amp; identity</strong><small>category trunk</small></div><div class="bend"></div></div>
-          <div class="brow" data-goto="goal">${bg('goal', 'active', { child: true })}<div class="bt"><strong><b class="lvc-goal">G-09</b> · Lead identity is trustworthy</strong><small>4 tasks · 1 proven · 1 verify · ▸ T-140 加冲突回归测试后开实现</small></div><div class="bend"><span class="st active">ACTIVE</span></div></div>
+          <div class="brow" data-goto="goal">${bg('goal', 'active', { child: true, kids: true })}<div class="bt"><strong><b class="lvc-goal">G-09</b> · Lead identity is trustworthy</strong><small>2 sub-goals · 4 tasks · ▸ T-140 加冲突回归测试后开实现</small></div><div class="bend"><span class="st active">ACTIVE</span></div></div>
+          <div class="brow">${bg('goal', 'open', { child: true, depth: 2 })}<div class="bt"><strong><b class="lvc-goal">G-11</b> · Promotion is conflict-free</strong><small>sub_goal_of G-09 · 2 tasks</small></div><div class="bend"><span class="st open">ACTIVE</span></div></div>
+          <div class="brow">${bg('goal', 'done', { child: true, depth: 2, last: true, merged: true })}<div class="bt"><strong><b class="lvc-goal">G-12</b> · Seats bind canonical people</strong><small>sub_goal_of G-09 · merged back ↩</small></div><div class="bend"><span class="st done">PROVEN</span></div></div>
           <div class="brow">${bg('goal', 'open', { child: true })}<div class="bt"><strong><b class="lvc-goal">G-10</b> · Comms provenance is truthful</strong><small>6 tasks · 2 proven · ▸ 时间线合同定稿</small></div><div class="bend"><span class="st active">ACTIVE</span></div></div>
           <div class="brow">${bg('goal', 'done', { child: true, last: true, merged: true })}<div class="bt"><strong><b class="lvc-goal">G-08</b> · Search covers person identity</strong><small>3 tasks 全部 proven · merged back ↩</small></div><div class="bend"><span class="st done">PROVEN</span></div></div>
         </div>
@@ -432,7 +443,9 @@
           <div class="bhead">task tickets · 从 goal 分出，完成即汇回<small>点行进入 task</small></div>
           <div class="brow">${bg('goal', 'active', { headTop: true })}<div class="bt"><strong><b class="lvc-goal">G-09</b> · Lead identity is trustworthy</strong><small>goal trunk</small></div><div class="bend"></div></div>
           <div class="brow" data-goto="task">${bg('task', 'open', { child: true })}<div class="bt"><strong><b class="lvc-task">T-140</b> · Duplicate identity conflicts during promotion</strong><small>▸ 加冲突 preflight 回归测试</small></div><div class="bend"><span class="st open">OPEN</span></div></div>
-          <div class="brow">${bg('task', 'open', { child: true })}<div class="bt"><strong><b class="lvc-task">T-141</b> · Cast identity-safe and role-consistent</strong><small>▸ label-only 角色变更失败测试</small></div><div class="bend"><span class="st open">OPEN</span></div></div>
+          <div class="brow">${bg('task', 'open', { child: true, kids: true })}<div class="bt"><strong><b class="lvc-task">T-141</b> · Cast identity-safe and role-consistent</strong><small>2 sub-tasks · ▸ label-only 角色变更失败测试</small></div><div class="bend"><span class="st open">OPEN</span></div></div>
+          <div class="brow">${bg('task', 'done', { child: true, depth: 2, merged: true })}<div class="bt"><strong><b class="lvc-task">T-141a</b> · Identifier child table + backfill</strong><small>task_of T-141 · merged back ↩</small></div><div class="bend"><span class="st done">DONE</span></div></div>
+          <div class="brow">${bg('task', 'open', { child: true, depth: 2, last: true })}<div class="bt"><strong><b class="lvc-task">T-141b</b> · Role-transition domain service</strong><small>task_of T-141 · 等 T-141a 模型落地</small></div><div class="bend"><span class="st open">OPEN</span></div></div>
           <div class="brow">${bg('task', 'needs', { child: true })}<div class="bt"><strong><b class="lvc-task">T-142</b> · Cannot add listing broker</strong><small>▸ 抓 click→request trace</small></div><div class="bend"><span class="st needs">NEEDS YOU</span></div></div>
           <div class="brow">${bg('task', 'done', { child: true, last: true, merged: true })}<div class="bt"><strong><b class="lvc-task">T-137</b> · Search leads by person and party type</strong><small>merged back ↩ · PR #43 · 0/0/0</small></div><div class="bend"><span class="st done">PROVEN</span></div></div>
         </div>
