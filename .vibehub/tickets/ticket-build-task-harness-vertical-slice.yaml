@@ -1,43 +1,109 @@
 {
   "acceptance": [
     {
-      "acceptance_id": "refine-after-authoritative-outcomes",
-      "criterion": "After both prerequisite Outcomes exist, this same Ticket is replanned to maturity firm with executable acceptance derived from the owner-approved interaction direction and the proven DeepSeek Harness seams before implementation begins."
+      "acceptance_id": "bundle-boots-from-pinned-profile",
+      "criterion": "A production out-of-tree dsh-vibehub Bundle in this monorepo installs through the official pinned DeepSeek Harness CLI into an isolated Web Profile, --dump-config shows the official layer order with the VibeHub rows, the real Web application boots on loopback advertising the VibeHub client module in its official manifest, and shuts down cleanly; the deterministic upstream version-and-commit probe passes against the checked-in lock, re-pinned first if upstream moved."
+    },
+    {
+      "acceptance_id": "task-chat-materializes-ticket",
+      "criterion": "From a normal native DSH Chat session, official additive surfaces (assistant actions, commands, or input slots — no DOM injection and no Conversation renderer replacement) let a human attach scoped Context and turn the conversation into exactly one schema-valid canonical Ticket written through the existing vh.mjs contract, with the host command path running without a model turn."
+    },
+    {
+      "acceptance_id": "graph-page-projects-canonical-tickets",
+      "criterion": "A VibeHub Graph/Tasks conversation.view surface renders the opened repository's canonical Ticket graph by adapting the existing Graph Workbench interaction system, and its states and recommended actions agree with the vh.mjs ticket graph next_action projection for the same checkout, with no second lifecycle, store, or dispatcher introduced."
+    },
+    {
+      "acceptance_id": "start-emits-replayable-run-events",
+      "criterion": "Starting a READY Ticket from the slice queues a Run through the replaceable executor boundary and appends VibeHub-owned durable events from the vibehub/* Run family, each carrying a stable Ticket id and executor-run id with its replay contract registered before writing, such that a full DSH restart replays the history into the same UI Run projection without rejection."
+    },
+    {
+      "acceptance_id": "execution-visible-and-attention-returns",
+      "criterion": "While a Run is queued, running, waiting, or failed, its presence is visible from outside the focused surface (shell.overlay or execution dock), and an approval or input request surfaces an explicit Needs-You state that routes the human back to the exact Ticket; a real executor run streams progress and attention through the executor adapter rather than the final-text-only subagent-codex provider, and no browser, Session, or event state mutates canonical Git-native Ticket routing."
+    },
+    {
+      "acceptance_id": "evidence-lands-in-canonical-files",
+      "criterion": "A completed Run yields acceptance-linked Evidence proposals the human can review, and accepted Evidence exists as schema-valid canonical .vibehub evidence documents referencing the exact acceptance ids, while the DSH event log remains a projection that could be deleted without losing Ticket, Context, Evidence, or Outcome truth."
+    },
+    {
+      "acceptance_id": "existing-product-stays-green",
+      "criterion": "The full existing verification (npm test, skills contract tests, workbench and site checks) passes with the new packages present, the required feasibility smoke tests exist as repeatable checks, and the shipped plugin artifact and Skills remain unchanged in behavior unless a change is explicitly part of this slice."
+    },
+    {
+      "acceptance_id": "owner-accepts-slice-loop",
+      "authority": "human",
+      "criterion": "The owner walks the booted slice end to end — task-oriented Chat, Ticket materialization, Start, visible execution, attention return, Evidence review — and records human-origin Evidence that this vertical slice is the Harness direction to keep building on."
     }
   ],
   "constraints": [
-    "Do not execute while maturity remains draft.",
-    "Keep current Skills and canonical Git-native Ticket, Context, Evidence, and Outcome documents working throughout the first vertical slice.",
-    "Use this repository as the initial monorepo and keep DeepSeek Harness pinned as an external dependency unless the prerequisite decision explicitly establishes a different necessity.",
-    "Do not add cross-repository federation, a native desktop wrapper, cloud sync, or a second durable state model to the first vertical slice."
+    "Keep current Skills and canonical Git-native Ticket, Context, Evidence, and Outcome documents working throughout the slice; canonical files stay the only source of truth.",
+    "Develop in this repository as the initial monorepo; keep DeepSeek Harness pinned as an external dependency; no fork, no vendoring, and no upstream imports outside the compatibility adapter package.",
+    "Use only official additive DSH extension surfaces; do not replace root, sidebar, or native Chat, and do not couple to another Plugin's internals.",
+    "Do not route product execution through the shipped final-text-only subagent-codex provider; the executor stays replaceable behind the vibehub/* event boundary.",
+    "Register a replay contract for every custom durable event before writing it.",
+    "Do not add cross-repository federation, a native desktop wrapper, cloud sync, or a second durable state model to this slice.",
+    "The Codex/Linear-quality whole-application reskin is out of scope; do not let visual polish gate this slice and do not claim the slice delivers the visual bar.",
+    "If any stop condition in docs/DEEPSEEK_HARNESS_FEASIBILITY.md becomes true, pause implementation and replan instead of working around it."
   ],
-  "context": "This is intentionally a draft implementation boundary. Its exact acceptance, package structure, DSH integration shape, and compatibility plan must be refined from the successful product-direction and DSH-feasibility Outcomes rather than guessed now. The expected shape remains one current-repository vertical slice: browser-first task Chat, explicit branch operations, scoped Context, Ticket materialization, Start, replaceable execution events, attention return, and Evidence, all using the canonical Git-native VibeHub documents. Development remains in this repository as a monorepo until real distribution pressure demonstrates a reason to split repositories.",
+  "context": "Refined from the two successful prerequisite Outcomes. The owner approved: Task (not Chat) as the durable unit, the Ticket Graph as the first frame, one Global Work Graph without invented parent-task ontology, and V1 as a non-invasive DeepSeek Harness Bundle with one or two VibeHub Graph/Task surfaces plus additive Chat actions and Theme composition — explicitly not an upstream fork, executor-coupled adapter, or replacement shell. The Spike proved the exact seams at the pinned upstream: Bundle/Profile install and boot, conversation.view pages, assistant-action and input slots, shell.overlay, Session fork, no-model host commands, a durable event feed that rejects unregistered custom events on replay, and the shipped subagent-codex being final-text-only and therefore unsuitable for product execution. docs/DEEPSEEK_HARNESS_FEASIBILITY.md fixes the V1 composition (dsh-base -> dsh-web-app -> dsh-vibehub), the vibehub/* durable Run event family, the Codex App Server executor adapter boundary, the monorepo package shape (packages/dsh-bundle, packages/dsh-adapter, packages/dsh-ui, packages/executor-codex), ten smoke tests, and stop conditions. This Ticket builds that slice in this repository. The high-fidelity Codex/Linear reskin is a separate staged workstream and is not acceptance here; the accepted low-fidelity prototype remains the interaction carrier, not shipped UI. If upstream has moved past the checked-in rc.7 pin (rc.8 seams were already verified for assistant actions), re-run the source probe and re-pin before building on the new baseline.",
   "context_refs": [
     {
       "purpose": "Domain semantics the implementation must preserve.",
       "ref": ".vibehub/rooms/knowledge/contract-core-domain-semantics.yaml"
     },
     {
-      "purpose": "Existing authority for the replaceable executor boundary that the prerequisite Outcomes will narrow.",
+      "purpose": "Existing authority for the replaceable executor boundary that the prerequisite Outcomes narrowed.",
       "ref": ".vibehub/rooms/product/decision-ticket-routes-replaceable-agents.yaml"
+    },
+    {
+      "purpose": "Proven seams, V1 composition, vibehub/* event family, executor adapter mapping, package shape, smoke tests, and stop conditions this acceptance is derived from.",
+      "ref": "docs/DEEPSEEK_HARNESS_FEASIBILITY.md"
+    },
+    {
+      "purpose": "Exact pinned upstream baseline the Bundle must install into, re-pinned by probe if upstream moved.",
+      "ref": "spikes/deepseek-harness/upstream-lock.json"
+    },
+    {
+      "purpose": "Shell composition the owner approved: DSH keeps its shell; VibeHub adds Graph/Task pages adapted from the existing Workbench.",
+      "ref": ".vibehub/rooms/product/decision-dsh-shell-with-vibehub-task-pages.yaml"
+    },
+    {
+      "purpose": "Chat stays native; VibeHub enriches it through official message-level and turn-tail surfaces, including the verified assistant-actions slot.",
+      "ref": ".vibehub/rooms/product/decision-native-chat-with-additive-task-actions.yaml"
+    },
+    {
+      "purpose": "Non-invasive Plugin boundary: DSH owns Sessions and execution runtime; VibeHub owns Tasks, Context activation, attention, Evidence, and Outcomes.",
+      "ref": ".vibehub/rooms/product/decision-dsh-runtime-opaque-plugin-boundary.yaml"
+    },
+    {
+      "purpose": "Attention-ownership model distinguishing Human-led Chat from Agent-led Task that the slice's Needs-You behavior must honor.",
+      "ref": ".vibehub/rooms/product/decision-human-and-agent-led-context-spaces.yaml"
+    },
+    {
+      "purpose": "Why the visual reskin is a separate staged workstream and must not be silently assumed by this slice.",
+      "ref": ".vibehub/rooms/product/constraint-dsh-reskin-is-substantial-product-work.yaml"
+    },
+    {
+      "purpose": "Accepted low-fidelity interaction carrier whose traversable loop this slice makes real.",
+      "ref": ".vibehub/outcomes/ticket-prototype-task-harness-experience.yaml"
     }
   ],
   "deliveries": [],
   "kind": "ticket",
-  "maturity": "draft",
-  "outcome": "The owner-approved VibeHub Harness direction becomes the smallest real single-Workspace vertical slice from task-oriented Chat through Ticket Start to visible execution and Evidence.",
+  "maturity": "firm",
+  "outcome": "The owner-approved VibeHub Harness direction becomes the smallest real single-Workspace vertical slice: from task-oriented Chat inside the pinned DeepSeek Harness shell, through canonical Ticket materialization and Start, to visible replaceable execution, exact human attention return, and acceptance-linked Evidence, all recorded in the canonical Git-native VibeHub documents.",
   "provenance_refs": [
     "conversation:2026-08-17-vibehub-deepseek-harness-product-direction",
-    "conversation:2026-08-17-same-repository-initial-development"
+    "conversation:2026-08-17-same-repository-initial-development",
+    "conversation:2026-08-25-continue-main-ticket-system-refine-vertical-slice"
   ],
   "relations": [
     {
-      "rationale": "Permanent implementation follows explicit owner judgment of the product and interaction proposal.",
+      "rationale": "The owner's product and composition decision is the exact approved direction this implementation contract is derived from.",
       "target_ticket_id": "ticket-decide-task-harness-product-direction",
       "type": "depends_on"
     },
     {
-      "rationale": "Implementation acceptance depends on the proven upstream extension and lifecycle seams.",
+      "rationale": "The Spike's proven seams, replay constraint, and executor-boundary findings are the exact technical inputs this acceptance builds on.",
       "target_ticket_id": "ticket-spike-deepseek-harness-foundations",
       "type": "depends_on"
     }
