@@ -1,0 +1,43 @@
+{
+  "context_id": "decision-personal-hub-emergent-goals-and-mcp-surface",
+  "detail": "Owner 通读真实登记簿后定版 B · emergent goals：94 条真实记录几乎全是 task，goal 形态均为任务长出子票后自然形成，因此捕获永远直接落 category，ticket 长出结构或值得一句 outcome 时晋升为 goal（type: goal，id 不变）。schema 修订缩小为在已接受 personal_ticket v1 上加可选 type/category/priority/relations(task_of, sub_goal_of)/body_md/docs/activity，不新建 goal 记录。UI 定版见 docs/GOAL_UI_VARIANTS.zh-CN.md §6 与主 demo docs/demos/personal-ticket-goal-rail.html；MCP 工具面（hub_capture/hub_inbox/hub_list/hub_get/hub_working/hub_goals/hub_template/hub_promote，v1 先读+捕获）见 docs/PERSONAL_HUB_MCP.zh-CN.md。实施注意：原 vibehub-personal 私有 sibling checkout 因换机不在本机（无网络 remote 属设计），实现以本仓库已接受的 contracts/fixtures 为准重新引导，原 foundation/data-core Outcomes 保持为历史事实。",
+  "evidence": [
+    {
+      "note": "MCP 工具面与默认选择",
+      "ref": "docs/PERSONAL_HUB_MCP.zh-CN.md"
+    },
+    {
+      "note": "§6 设计定版汇总",
+      "ref": "docs/GOAL_UI_VARIANTS.zh-CN.md"
+    },
+    {
+      "note": "五条 Owner 修正与最终模型",
+      "ref": "docs/GOAL_BRANCH_SEMANTICS.zh-CN.md"
+    },
+    {
+      "note": "真实登记簿字段调查",
+      "ref": "docs/PERSONAL_HUB_REGISTRY_FINDINGS.zh-CN.md"
+    }
+  ],
+  "kind": "context",
+  "relations": [
+    {
+      "target_context_id": "decision-personal-ticket-hub-separate-application",
+      "type": "depends_on"
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "captured_at": "2026-08-25T21:30:00Z",
+    "ref": "conversation:2026-08-25-personal-hub-design-convergence"
+  },
+  "state": "active",
+  "summary": "Personal Hub 设计定版：Project → Category → tickets（单一 ticket 记录，goal 是晋升态而非层级）；A+D 分支 Rail + V3 分支式详情页合并为主 demo；ticket 正文是 Agent 写的 Markdown（用户模板起草）；Agent 通过本地 stdio MCP server（vh-personal mcp，零依赖 JSON-RPC）读写，v1 只做读 + 捕获，VibeHub 集成整体归入下一版本",
+  "tags": [
+    "personal-hub",
+    "mcp",
+    "design",
+    "emergent-goals"
+  ],
+  "type": "decision"
+}

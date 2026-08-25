@@ -26,7 +26,11 @@
         "path": "docs/GITHUB_ISSUES.md"
       },
       {
-        "blob": "ec596531347d7aa6b3f198e7c6d63a2c9bf8ac50",
+        "blob": "38ac60ded9634acbb2d7cd10536ece2b6c0a1710",
+        "path": "docs/GOAL_BRANCH_SEMANTICS.zh-CN.md"
+      },
+      {
+        "blob": "61d17f1b9c2f7ada1282467ef97e289552d740e6",
         "path": "docs/GOAL_UI_VARIANTS.zh-CN.md"
       },
       {
@@ -68,6 +72,14 @@
       {
         "blob": "a1bd4b0842407d81092fcd62c613cc8c02773086",
         "path": "docs/LOCAL_GRAPH_DESIGN.md"
+      },
+      {
+        "blob": "f1bd706f5eaf65b0bb4bd4875302d8f8adb7b680",
+        "path": "docs/PERSONAL_HUB_MCP.zh-CN.md"
+      },
+      {
+        "blob": "89294d0e54671c6473a8cfd5b7e09e6b27472754",
+        "path": "docs/PERSONAL_HUB_REGISTRY_FINDINGS.zh-CN.md"
       },
       {
         "blob": "d294e1b4f6d2ea92def93456c8536394c8da84b2",
@@ -134,12 +146,32 @@
         "path": "docs/assets/local-graph/workbench-ticket-proof.jpg"
       },
       {
+        "blob": "5aa5e2930678d60eec05a8357b0d97abf3a49e85",
+        "path": "docs/demos/personal-ticket-branch-semantics.html"
+      },
+      {
         "blob": "d8fe8e959804afed54c0fae8811f9aeb4aa85593",
         "path": "docs/demos/personal-ticket-branch-workbench.html"
       },
       {
-        "blob": "ced1332d53cce7a05099484a8ebb28382620b17c",
+        "blob": "aa6d4d4bd556d78d0f757aef284763a11f7976ff",
+        "path": "docs/demos/personal-ticket-detail-directions.html"
+      },
+      {
+        "blob": "433f010a41a5cb3ac955f3ec09360f639d9d3fdd",
+        "path": "docs/demos/personal-ticket-detail.html"
+      },
+      {
+        "blob": "bdbd2ec0ee3f2c805efcc3b84fd0c50c5185d3fd",
         "path": "docs/demos/personal-ticket-goal-directions.html"
+      },
+      {
+        "blob": "8b832c55c0c781a893f2beecacfcc47e6b027394",
+        "path": "docs/demos/personal-ticket-goal-rail.html"
+      },
+      {
+        "blob": "02f0851322c05964a6e360d4a9e7c4c0093d4735",
+        "path": "docs/demos/personal-ticket-rail-density.html"
       },
       {
         "blob": "efab5256037d1fddd642c4f5b35fc0352dbffbfe",
@@ -326,8 +358,8 @@
         "path": "docs/proposals/rooms-workbench/rooms.js"
       }
     ],
-    "checked_at": "2026-08-24T18:02:18.010Z",
-    "last_aligned_commit": "f258b61ce90982a7d17656f043fd453a394136bc"
+    "checked_at": "2026-08-25T21:20:35.911Z",
+    "last_aligned_commit": "6d06380cdef57badbb72a568944c7e98bf381584"
   },
   "anchors": [
     "CHANGELOG.md",

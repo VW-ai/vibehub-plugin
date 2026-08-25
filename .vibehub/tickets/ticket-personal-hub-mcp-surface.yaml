@@ -1,0 +1,76 @@
+{
+  "acceptance": [
+    {
+      "acceptance_id": "sibling-repo-rebootstrapped",
+      "criterion": "A fresh vibehub-personal sibling Git repository exists with no network remote, dependency-free Node, the accepted v1 contracts and fixtures copied verbatim plus an explicit v2 schema revision and migration note, a private-data policy, and all tests passing from a clean checkout."
+    },
+    {
+      "acceptance_id": "store-and-config-boundary",
+      "criterion": "vh-personal setup writes exactly one OS config pointer plus a store marker in an explicit absolute external data root, diagnose reports the store state, application-local data and relative paths are rejected with structured errors, and no personal data can enter the application repository."
+    },
+    {
+      "acceptance_id": "capture-and-lifecycle-core",
+      "criterion": "vh-personal capture creates a schema-valid ticket in inbox with revision 1, an idempotency key prevents duplicate capture, tickets belong to a category with no goal required, and revision-guarded atomic updates reject stale writes with a structured revision-conflict error."
+    },
+    {
+      "acceptance_id": "mcp-v1-tools-work",
+      "criterion": "vh-personal mcp speaks MCP JSON-RPC over stdio with zero dependencies (initialize, tools/list, tools/call) and hub_capture, hub_inbox, hub_list, hub_get, hub_working, hub_goals, and hub_template behave per the plan doc, returning schema-validated projections and never raw private files; an automated stdio round-trip test proves the handshake and each tool."
+    },
+    {
+      "acceptance_id": "markdown-body-and-template",
+      "criterion": "Ticket bodies are markdown stored alongside the record, hub_capture drafts the body from the user-editable template in the data root, and hub_get returns header projection plus body and attached docs."
+    },
+    {
+      "acceptance_id": "owner-uses-it",
+      "authority": "human",
+      "criterion": "The owner connects the MCP server to a real agent session, captures at least one real ticket, and reads it back through hub_working or hub_get, confirming this is the tool they will keep using daily."
+    }
+  ],
+  "constraints": [
+    "Zero runtime dependencies and no network anywhere in the sibling repository; local stdio only.",
+    "The accepted v1 contracts and fixtures are copied unchanged; every extension lives in an explicit v2 revision with the v1 fixtures still validating.",
+    "Personal data lives only in the external data root; the sibling repository and this repository never contain real ticket content.",
+    "No delete tool; archived is the only removal and is reversible.",
+    "VibeHub integration (handoff, depends_on projection, run overlay) is out of scope for this ticket.",
+    "Keep this plugin repository's tests green; nothing from the sibling repo leaks into the shipped plugin artifact."
+  ],
+  "context": "The design phase converged (see decision-personal-hub-emergent-goals-and-mcp-surface): Project → Category → tickets with goal as a promoted state, markdown ticket bodies drafted from a user template, and a v1 MCP tool surface of capture + reads only; VibeHub integration is explicitly next version. The original vibehub-personal private sibling checkout is not on this machine (machine migration; it had no network remote by design), so implementation re-bootstraps a fresh sibling repository from the accepted contracts and fixtures checked into docs/proposals/personal-ticket-hub/, layering the emergent-goals schema revision (optional type/category/priority, task_of and sub_goal_of relations, body_md, docs, activity) as an explicit v2 with the v1 fixtures still passing. The historical foundation/data-core/dual-host Outcomes remain true of the old checkout and are treated as design authority, not as code to recover.",
+  "context_refs": [
+    {
+      "purpose": "The MCP tool surface, defaults, and staged acceptance this implementation follows.",
+      "ref": "docs/PERSONAL_HUB_MCP.zh-CN.md"
+    },
+    {
+      "purpose": "Design convergence decision including the re-bootstrap provenance note.",
+      "ref": ".vibehub/rooms/product/decision-personal-hub-emergent-goals-and-mcp-surface.yaml"
+    },
+    {
+      "purpose": "Accepted v1 contracts, semantic contract, and fixtures the rebuild starts from.",
+      "ref": "docs/proposals/personal-ticket-hub/contracts/semantic-contract.json"
+    },
+    {
+      "purpose": "Consolidated UI spec whose read model the projections must match.",
+      "ref": "docs/GOAL_UI_VARIANTS.zh-CN.md"
+    },
+    {
+      "purpose": "Historical foundation acceptance the rebuilt repo must honor (isolation, config boundary, reproducibility).",
+      "ref": ".vibehub/outcomes/ticket-personal-hub-repository-foundation.yaml"
+    }
+  ],
+  "deliveries": [],
+  "kind": "ticket",
+  "maturity": "firm",
+  "outcome": "Agents manage the owner's personal tickets for real through a local zero-dependency MCP server (vh-personal mcp) over a rebuilt vibehub-personal sibling repository: v1 capture and read tools working end to end on the accepted contracts extended by the emergent-goals revision.",
+  "provenance_refs": [
+    "conversation:2026-08-25-start-implementing-mcp-v1"
+  ],
+  "relations": [
+    {
+      "rationale": "The accepted contracts and fixtures this rebuild copies verbatim are that ticket's successful output.",
+      "target_ticket_id": "ticket-personal-hub-contract-and-fixtures",
+      "type": "depends_on"
+    }
+  ],
+  "schema_version": 2,
+  "ticket_id": "ticket-personal-hub-mcp-surface"
+}
