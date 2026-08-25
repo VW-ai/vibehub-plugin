@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Three fixes for the gapped rail rows">
+  <title>Rail 行距修复 · 三个变体</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17201e; --muted: #6d7774; --line: #dce2df; --bg: #eef1ef;
+      --accent: #184d40; --done: #1f8a5d; --running: #d98a1f; --needs: #c8453a;
+      --ready: #2f66c4; --draft: #8a948f;
+      --lv-project: #184d40; --lv-category: #0e7490; --lv-goal: #b83280; --lv-task: #55605d;
+      --ease: cubic-bezier(.2,.8,.2,1);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--bg); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .mono { font-family: "SFMono-Regular", Menlo, Consolas, monospace; }
+    .main { max-width: 900px; margin: 0 auto; padding: 30px 20px 80px; }
+    h1 { margin: 0 0 6px; font-size: clamp(22px, 3vw, 32px); letter-spacing: -.045em; }
+    .sub { margin: 0 0 30px; color: var(--muted); font-size: 12px; line-height: 1.6; max-width: 80ch; }
+    .variant { margin-bottom: 40px; }
+    .vh { display: flex; align-items: baseline; gap: 12px; margin-bottom: 6px; }
+    .vh b { font-size: 15px; letter-spacing: -.02em; }
+    .vh span { color: var(--muted); font-size: 10.5px; }
+    .vnote { margin: 0 0 10px; color: #55605d; font-size: 11px; line-height: 1.55; max-width: 86ch; }
+    .card { border: 1px solid #dfe4e1; border-radius: 14px; background: #fff; overflow: hidden; }
+    .chip { display: inline-flex; align-items: center; padding: 2px 6px; border: 1px solid var(--line); border-radius: 6px; background: #fff; font: 700 7.5px "SFMono-Regular", monospace; color: #55605d; white-space: nowrap; }
+    .chip.you { border-color: #c6d3ef; background: #eef2fb; color: #2f5296; }
+    .chip.state { color: #fff; border-color: transparent; }
+    .s-done { background: var(--done); } .s-active { background: var(--accent); } .s-ready { background: var(--ready); } .s-needs { background: var(--needs); }
+    .chip.merge { border-color: #bfe0d0; color: var(--done); }
+    .lid { font-style: normal; font-weight: 700; }
+    .lid.category { color: var(--lv-category); } .lid.goal { color: var(--lv-goal); } .lid.task { color: var(--lv-task); }
+    svg path { fill: none; stroke: #9fada7; stroke-linecap: round; }
+    svg path.m { stroke: var(--done); }
+    svg circle { fill: #fff; }
+    svg .nd-done { stroke: var(--done); fill: var(--done); }
+    svg .nd-active { stroke: var(--accent); }
+    svg .nd-cat { stroke: var(--lv-category); }
+
+    /* ============ F1 · 紧凑轨道 ============ */
+    .f1 .row { display: flex; align-items: center; gap: 0; height: 38px; }
+    .f1 .row .g { flex: none; height: 38px; }
+    .f1 .row .tx { display: flex; align-items: baseline; gap: 8px; min-width: 0; flex: 1; height: 100%; align-items: center; border-bottom: 1px solid #f0f3f1; padding-right: 12px; }
+    .f1 .row:last-child .tx { border-bottom: 0; }
+    .f1 .row:hover { background: #f7f9f8; }
+    .f1 strong { font-size: 11px; letter-spacing: -.015em; white-space: nowrap; }
+    .f1 small { color: #8a948f; font: 8px "SFMono-Regular", monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .f1 .end { margin-left: auto; display: flex; gap: 4px; }
+    .f1 .cat { background: #f0f7f9; }
+    .f1 .body-row .tx { background: #fbfdfc; }
+    .f1 .lens { box-shadow: inset 3px 0 0 #d9e4de; }
+
+    /* ============ F2 · 单行列表 ============ */
+    .f2 .row { display: flex; align-items: center; height: 30px; padding-right: 12px; }
+    .f2 .row .g { flex: none; height: 30px; }
+    .f2 .row:hover { background: #f7f9f8; }
+    .f2 .row + .row { border-top: 1px solid #f4f6f5; }
+    .f2 strong { font-size: 10.5px; white-space: nowrap; }
+    .f2 .meta { margin-left: 8px; color: #98a29e; font: 8px "SFMono-Regular", monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .f2 .end { margin-left: auto; display: flex; gap: 4px; }
+    .f2 .chip { padding: 1.5px 5px; font-size: 7px; }
+    .f2 .cat { background: #f0f7f9; }
+
+    /* ============ F3 · 连续画布 ============ */
+    .f3 .canvas { position: relative; padding: 6px 12px 6px 0; }
+    .f3 .row { position: relative; display: flex; align-items: center; height: 40px; border-radius: 10px; }
+    .f3 .row .g { flex: none; height: 40px; }
+    .f3 .row:hover { background: #f2f6f4; }
+    .f3 strong { font-size: 11.5px; letter-spacing: -.015em; white-space: nowrap; }
+    .f3 .meta { margin-left: 10px; color: #8a948f; font: 8.5px "SFMono-Regular", monospace; white-space: nowrap; }
+    .f3 .inline-chips { display: inline-flex; gap: 4px; margin-left: 10px; }
+    .f3 .cat-band { height: 34px; display: flex; align-items: center; background: #f0f7f9; border-radius: 10px 10px 0 0; }
+  </style>
+</head>
+<body>
+  <main class="main">
+    <h1>Rail 行距修复 · 三个变体</h1>
+    <p class="sub">当前问题：① 节点与标题之间双重缩进留下大片空白；② 行高 + 行边框把轨道切成一段段残线；③ 悬浮的虚线容器割断了连续性，chips 又被推到最右。三个变体分别用不同策略修，同一段数据（CAT-CORE → G-02 / G-03 已展开 / G-04）。</p>
+
+    <!-- ============ F1 ============ -->
+    <section class="variant f1">
+      <div class="vh"><b>F1 · 紧凑轨道</b><span>38px 行高 · 标题紧贴节点（固定 12px 间距）· 边框只画在文字区 · 体内行用左侧色条代替虚线框</span></div>
+      <p class="vnote">最接近现状的修法：字形列按需宽（12px/层），标题从节点右侧 12px 处开始（不再另加 margin），行边框从文字区才开始画，所以轨道线永不中断；goal 体内不再是悬浮盒子，而是浅底 + 左侧 lens 色条，行与行完全连续。</p>
+      <div class="card">
+        <div class="row cat"><svg class="g" width="40" height="38"><path stroke-width="2.5" d="M14 0 V38"/><rect x="8" y="13" width="12" height="12" rx="3" class="nd-cat" fill="#fff" stroke-width="2.5" transform="rotate(45 14 19)"/></svg><div class="tx" style="border:0"><strong><em class="lid category">CAT-CORE</em> · CORE SYSTEM</strong><small>category · 3 goal tickets · 9 task tickets</small><div class="end"><span class="chip">收起 ▴</span></div></div></div>
+        <div class="row"><svg class="g" width="52" height="38"><path stroke-width="2.5" d="M14 0 V38 M14 5 C14 13 20 19 27 19"/><circle cx="27" cy="19" r="6" class="nd-active" stroke-width="2.5"/></svg><div class="tx"><strong><em class="lid goal">G-02</em> · Run my work through one personal hub</strong><small>goal ticket · 9 task tickets · 1 running</small><div class="end"><span class="chip state s-active">ACTIVE</span><span class="chip">展开 ▾</span></div></div></div>
+        <div class="row"><svg class="g" width="52" height="38"><path stroke-width="2.5" d="M14 0 V38 M27 0 V5 C27 13 33 19 40 19 M27 19 V38"/><circle cx="40" cy="19" r="5" class="nd-done" stroke-width="2.5"/></svg><div class="tx"><strong><em class="lid goal">G-03</em> · Codify the manual registry</strong><small>goal ticket · 2 task tickets · merged ↩</small><div class="end"><span class="chip merge">MERGED ↩</span><span class="chip">收起 ▴</span></div></div></div>
+        <div class="row body-row lens"><svg class="g" width="66" height="38"><path stroke-width="2.5" d="M14 0 V38 M27 0 V38 M40 0 V5 C40 13 46 19 53 19"/><circle cx="53" cy="19" r="4.5" class="nd-done" stroke-width="2.5"/></svg><div class="tx"><strong style="color:#7a8581"><em class="lid task">P-001</em> · Write the workflow handbook</strong><small>task ticket · merged ↩</small><div class="end"><span class="chip you">YOU</span><span class="chip state s-done">DONE</span></div></div></div>
+        <div class="row body-row lens"><svg class="g" width="66" height="38"><path stroke-width="2.5" d="M14 0 V38 M27 0 V38 M40 0 V5 C40 13 46 19 53 19"/><circle cx="53" cy="19" r="4.5" class="nd-done" stroke-width="2.5"/></svg><div class="tx"><strong style="color:#7a8581"><em class="lid task">P-002</em> · Record the branch conventions</strong><small>task ticket · merged ↩</small><div class="end"><span class="chip you">YOU</span><span class="chip state s-done">DONE</span></div></div></div>
+        <div class="row"><svg class="g" width="52" height="38"><path stroke-width="2.5" d="M14 0 V38 M27 0 V5 C27 13 33 19 40 19"/><circle cx="40" cy="19" r="6" class="nd-active" stroke-width="2.5" fill="#fff"/></svg><div class="tx"><strong><em class="lid goal">G-04</em> · Launch a personal ticket hub</strong><small>goal ticket · 7 task tickets · 1 running · 1 needs-you</small><div class="end"><span class="chip state s-active">ACTIVE</span><span class="chip">展开 ▾</span></div></div></div>
+      </div>
+    </section>
+
+    <!-- ============ F2 ============ -->
+    <section class="variant f2">
+      <div class="vh"><b>F2 · 单行列表</b><span>30px 行高 · Linear 密度 · meta 跟在标题后而不是第二行 · 轨道线 1.5px 细线</span></div>
+      <p class="vnote">最省空间的修法：一行装下 id · 标题 · meta · chips，一屏能看两倍内容；轨道退为细线（关系仍在，但视觉退后）。适合当默认密度，代价是分支感最弱。</p>
+      <div class="card">
+        <div class="row cat"><svg class="g" width="34" height="30"><path stroke-width="1.5" d="M12 0 V30"/><rect x="7" y="10" width="10" height="10" rx="2.5" class="nd-cat" fill="#fff" stroke-width="2" transform="rotate(45 12 15)"/></svg><strong><em class="lid category">CAT-CORE</em> · CORE SYSTEM</strong><span class="meta">3 goals · 9 tasks · 1 running</span><div class="end"><span class="chip">收起</span></div></div>
+        <div class="row"><svg class="g" width="44" height="30"><path stroke-width="1.5" d="M12 0 V30 M12 4 C12 10 16 15 22 15"/><circle cx="22" cy="15" r="5" class="nd-active" stroke-width="2"/></svg><strong><em class="lid goal">G-02</em> · Run my work through one personal hub</strong><span class="meta">9 tasks · 1 running</span><div class="end"><span class="chip state s-active">ACTIVE</span></div></div>
+        <div class="row"><svg class="g" width="44" height="30"><path stroke-width="1.5" d="M12 0 V30 M22 0 V4 C22 10 26 15 32 15 M22 15 V30"/><circle cx="32" cy="15" r="4.5" class="nd-done" stroke-width="2"/></svg><strong><em class="lid goal">G-03</em> · Codify the manual registry</strong><span class="meta">2 tasks · merged ↩</span><div class="end"><span class="chip merge">MERGED ↩</span></div></div>
+        <div class="row"><svg class="g" width="56" height="30"><path stroke-width="1.5" d="M12 0 V30 M22 0 V30 M32 0 V4 C32 10 36 15 42 15"/><circle cx="42" cy="15" r="4" class="nd-done" stroke-width="2"/></svg><strong style="color:#7a8581"><em class="lid task">P-001</em> · Write the workflow handbook</strong><span class="meta">merged ↩</span><div class="end"><span class="chip you">YOU</span><span class="chip state s-done">DONE</span></div></div>
+        <div class="row"><svg class="g" width="56" height="30"><path stroke-width="1.5" d="M12 0 V30 M22 0 V30 M32 0 V4 C32 10 36 15 42 15"/><circle cx="42" cy="15" r="4" class="nd-done" stroke-width="2"/></svg><strong style="color:#7a8581"><em class="lid task">P-002</em> · Record the branch conventions</strong><span class="meta">merged ↩</span><div class="end"><span class="chip you">YOU</span><span class="chip state s-done">DONE</span></div></div>
+        <div class="row"><svg class="g" width="44" height="30"><path stroke-width="1.5" d="M12 0 V30 M12 4 C12 10 16 15 22 15"/><circle cx="22" cy="15" r="5" class="nd-active" stroke-width="2"/></svg><strong><em class="lid goal">G-04</em> · Launch a personal ticket hub</strong><span class="meta">7 tasks · 1 running · 1 needs-you</span><div class="end"><span class="chip state s-active">ACTIVE</span></div></div>
+      </div>
+    </section>
+
+    <!-- ============ F3 ============ -->
+    <section class="variant f3">
+      <div class="vh"><b>F3 · 连续画布</b><span>无行边框 · hover 圆角高亮 · chips 跟在内容后（不甩最右）· 轨道完全连续</span></div>
+      <p class="vnote">最「图」的修法：整卡是一张连续画布，没有任何切断轨道的横线；行是悬浮的圆角高亮而不是边框盒；状态 chips 紧跟内容（右侧不再有大片空白）。分支最清晰，代价是行分隔感靠 hover 和间距而非线条。</p>
+      <div class="card"><div class="canvas">
+        <div class="row cat-band"><svg class="g" width="40" height="34"><path stroke-width="2.5" d="M14 0 V34"/><rect x="8" y="11" width="12" height="12" rx="3" class="nd-cat" fill="#fff" stroke-width="2.5" transform="rotate(45 14 17)"/></svg><strong><em class="lid category">CAT-CORE</em> · CORE SYSTEM</strong><span class="meta">3 goals · 9 tasks</span></div>
+        <div class="row"><svg class="g" width="54" height="40"><path stroke-width="2.5" d="M14 0 V40 M14 6 C14 14 20 20 28 20"/><circle cx="28" cy="20" r="6" class="nd-active" stroke-width="2.5"/></svg><strong><em class="lid goal">G-02</em> · Run my work through one personal hub</strong><div class="inline-chips"><span class="chip state s-active">ACTIVE</span></div><span class="meta">9 tasks · 1 running</span></div>
+        <div class="row"><svg class="g" width="54" height="40"><path stroke-width="2.5" d="M14 0 V40 M28 0 V6 C28 14 34 20 42 20 M28 20 V40"/><circle cx="42" cy="20" r="5.5" class="nd-done" stroke-width="2.5"/></svg><strong><em class="lid goal">G-03</em> · Codify the manual registry</strong><div class="inline-chips"><span class="chip merge">MERGED ↩</span></div><span class="meta">2 tasks 全部汇回</span></div>
+        <div class="row"><svg class="g" width="68" height="40"><path stroke-width="2.5" d="M14 0 V40 M28 0 V40 M42 0 V6 C42 14 48 20 56 20"/><path class="m" stroke-width="2.5" d="M56 20 C52 28 46 31 42 34"/><circle cx="56" cy="20" r="4.5" class="nd-done" stroke-width="2.5"/></svg><strong style="color:#7a8581"><em class="lid task">P-001</em> · Write the workflow handbook</strong><div class="inline-chips"><span class="chip you">YOU</span><span class="chip state s-done">DONE</span></div></div>
+        <div class="row"><svg class="g" width="68" height="40"><path stroke-width="2.5" d="M14 0 V40 M28 0 V40 M42 0 V6 C42 14 48 20 56 20"/><path class="m" stroke-width="2.5" d="M56 20 C52 28 46 31 42 34"/><circle cx="56" cy="20" r="4.5" class="nd-done" stroke-width="2.5"/></svg><strong style="color:#7a8581"><em class="lid task">P-002</em> · Record the branch conventions</strong><div class="inline-chips"><span class="chip you">YOU</span><span class="chip state s-done">DONE</span></div></div>
+        <div class="row"><svg class="g" width="54" height="40"><path stroke-width="2.5" d="M14 0 V40 M14 6 C14 14 20 20 28 20"/><circle cx="28" cy="20" r="6" class="nd-active" stroke-width="2.5" fill="#fff"/></svg><strong><em class="lid goal">G-04</em> · Launch a personal ticket hub</strong><div class="inline-chips"><span class="chip state s-active">ACTIVE</span><span class="chip state s-needs">1 NEEDS YOU</span></div><span class="meta">7 tasks · 1 running</span></div>
+      </div></div>
+    </section>
+  </main>
+</body>
+</html>
