@@ -50,7 +50,7 @@
 
     /* rail density */
     .rail { border: 1px solid #e4e8e6; border-radius: 14px; overflow: hidden; }
-    .row { display: grid; grid-template-columns: 62px minmax(0,1fr) auto; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px 0 4px; border-bottom: 1px solid #edf0ee; cursor: pointer; }
+    .row { display: grid; grid-template-columns: 82px minmax(0,1fr) auto; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px 0 4px; border-bottom: 1px solid #edf0ee; cursor: pointer; }
     .row:last-child { border-bottom: 0; }
     .row { transition: background 140ms var(--ease), box-shadow 140ms var(--ease); }
     .row:hover { background: #f7f9f8; }
@@ -63,16 +63,19 @@
     .row-act[data-tone="running"] { background: var(--running); }
     .row-act[data-tone="draft"], .row-act[data-tone="done"] { background: #55605d; }
     .row:hover .row-act, .row.sel .row-act { opacity: 1; transform: none; }
-    .row .glyph { width: 62px; height: 44px; flex: none; }
+    .row .glyph { width: 82px; height: 44px; flex: none; }
     .row .t { min-width: 0; display: flex; align-items: baseline; gap: 8px; overflow: hidden; }
     .row .t strong { font-size: 11px; letter-spacing: -.015em; white-space: nowrap; }
     .row .t small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #7a8581; font: 8px "SFMono-Regular", monospace; }
     .row .end { display: flex; gap: 5px; }
     .row.goal { background: #fbfcfb; }
     .row.goal.sel { background: #eef4f1; }
-    .row.project { min-height: 38px; background: #eef1ef; border-bottom: 1px solid #e0e5e2; }
-    .row.project .t strong { font-size: 10px; letter-spacing: .05em; text-transform: uppercase; color: #46514d; }
+    .row.project { min-height: 54px; background: linear-gradient(180deg, #f2f6f4, #eef1ef); border-bottom: 1px solid #dde3e0; }
+    .row.project .glyph { height: 54px; }
+    .row.project .t strong { font-size: 13.5px; letter-spacing: -.02em; color: var(--ink); }
     .row.project.sel { background: #e6ece9; }
+    .row.category { min-height: 40px; background: #f7f9f8; }
+    .row.category .t strong { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: #46514d; }
     .row.dim .t strong, .row.dim .t small { color: #9aa4a0; }
     .glyph path { fill: none; stroke: #9fada7; stroke-width: 3; stroke-linecap: round; }
     .glyph path.m { stroke: var(--done); }
@@ -92,7 +95,7 @@
     .chip.merge { border-color: #bfe0d0; color: var(--done); }
     .chip.dep { border-color: #d8c8f0; color: var(--dep); }
     .chip.enter { border-color: transparent; background: #17201e; color: #fff; }
-    .goal-body { margin: 6px 12px 12px 48px; border: 1.5px dashed #c3cbc7; border-radius: 12px; background: #fcfdfc; overflow: hidden; }
+    .goal-body { margin: 6px 12px 12px 64px; border: 1.5px dashed #c3cbc7; border-radius: 12px; background: #fcfdfc; overflow: hidden; }
     .goal-body-label { padding: 7px 12px 3px; color: #98a29e; font: 700 7.5px "SFMono-Regular", monospace; letter-spacing: .07em; text-transform: uppercase; }
     .goal-body .row { background: transparent; border-bottom-color: #f0f3f1; }
     .goal-body .row:last-child { border-bottom: 0; }
@@ -235,15 +238,22 @@
         { id: 'PRJ-HUB', title: 'Personal Hub', desc: '把个人工作收进一个系统' },
         { id: 'PRJ-CLIENT', title: 'Client delivery', desc: '客户项目交付线' },
       ],
+      categories: [
+        { id: 'CAT-CORE', project: 'PRJ-HUB', title: 'Core system' },
+        { id: 'CAT-SCRAPE', project: 'PRJ-CLIENT', title: 'Scraping' },
+        { id: 'CAT-SEO', project: 'PRJ-CLIENT', title: 'SEO' },
+      ],
       goals: [
-        { id: 'G-02', title: 'Run my work through one personal hub', state: 'active', parent: null, project: 'PRJ-HUB',
+        { id: 'G-02', title: 'Run my work through one personal hub', state: 'active', parent: null, project: 'PRJ-HUB', category: 'CAT-CORE',
           outcome: '所有个人工作经过一个 hub 流转：捕获、拆解、执行、回看，都不再散落在聊天窗口里。', created: 'human · 2026-08-17' },
-        { id: 'G-03', title: 'Codify the manual registry', state: 'done', parent: 'G-02', project: 'PRJ-HUB',
+        { id: 'G-03', title: 'Codify the manual registry', state: 'done', parent: 'G-02', project: 'PRJ-HUB', category: 'CAT-CORE',
           outcome: '手工登记簿的隐性流程被写成显式约定，成为 hub 数据模型的依据。', created: 'human · 2026-08-18' },
-        { id: 'G-04', title: 'Launch a personal ticket hub', state: 'active', parent: 'G-02', project: 'PRJ-HUB',
+        { id: 'G-04', title: 'Launch a personal ticket hub', state: 'active', parent: 'G-02', project: 'PRJ-HUB', category: 'CAT-CORE',
           outcome: 'CLI + 双宿主捕获的 MVP 每天真实使用，投影稳定后再长出 Web。', created: 'human · 2026-08-19' },
-        { id: 'G-07', title: 'Keep the client project unblocked', state: 'active', parent: null, project: 'PRJ-CLIENT',
+        { id: 'G-07', title: 'Keep the client project unblocked', state: 'active', parent: null, project: 'PRJ-CLIENT', category: 'CAT-SCRAPE',
           outcome: '客户交付线上的每个等待项都有明确的下一步和责任人。', created: 'human · 2026-08-22' },
+        { id: 'G-08', title: 'Public pages rank for core terms', state: 'active', parent: null, project: 'PRJ-CLIENT', category: 'CAT-SEO',
+          outcome: '公开页面在核心词上有稳定排名，来源可追踪。', created: 'human · 2026-08-24' },
       ],
       tickets: [
         { id: 'P-001', goal: 'G-03', title: 'Write the workflow handbook', state: 'done', owner: 'YOU', parent: null,
@@ -286,6 +296,8 @@
         { id: 'P-103', goal: 'G-04', title: 'Read-only local web UI', state: 'draft', owner: 'YOU', parent: null,
           outcome: 'CLI 投影稳定后，长出只读的本地 Web 界面。', accept: [['acceptance 待 MVP dogfood 后重写', false]],
           next: 'Blocked：等 P-102 成功关闭', source: 'design · goal-rail 融合稿', activity: [['08-25', 'design direction chosen: A+D']] },
+        { id: 'P-301', goal: 'G-08', title: 'Ship canonical sitemap routes', state: 'ready', owner: 'YOU', parent: null,
+          outcome: '站点地图只输出 canonical 路由。', accept: [['sitemap 无重复路由', false]], next: 'Start：生成并校验 sitemap', source: 'audit · 08-24', activity: [['08-24', 'captured']] },
         { id: 'P-201', goal: 'G-07', title: 'Reply to the delivery blocker thread', state: 'needs', owner: 'YOU', parent: null,
           outcome: '阻塞交付的问题线程得到明确答复。', accept: [['回复给出可执行的下一步', false]], next: 'Review：today', source: 'email thread', activity: [['1h前', 'thread updated · waiting on you']] },
       ],
@@ -298,7 +310,7 @@
     const CMD_DOT = { done: '●', running: '◉', needs: '◎', draft: '○', ready: '●', active: '●' }
 
     // ---- shared interaction state ----
-    const ui = { entered: new Set(['G-04']), folded: new Set(), selected: 'G-04', view: 'all' }
+    const ui = { entered: new Set(['G-04']), folded: new Set(), foldedGroups: new Set(), selected: 'G-04', view: 'all' }
     const isActive = record => record.state === 'running' || record.state === 'needs'
 
     const childGoals = id => MODEL.goals.filter(goal => goal.parent === id)
@@ -335,11 +347,17 @@
         }
         subs.forEach((sub, i) => pushGoal(sub, depth + 1, i === subs.length - 1))
       }
-      // project → n × goal tickets → n × task tickets
+      // project → n × categories → n × goal tickets → n × task tickets
       for (const project of MODEL.projects) {
-        rows.push({ kind: 'project', item: project, depth: 0, isLast: false, kids: 0 })
-        const roots = MODEL.goals.filter(goal => goal.parent === null && goal.project === project.id)
-        roots.forEach((goal, i) => pushGoal(goal, 0, i === roots.length - 1))
+        const cats = MODEL.categories.filter(cat => cat.project === project.id)
+        rows.push({ kind: 'project', item: project, depth: 0, isLast: false, kids: cats.length, foldedKids: ui.foldedGroups.has(project.id) })
+        if (ui.foldedGroups.has(project.id)) continue
+        cats.forEach((cat, ci) => {
+          const roots = MODEL.goals.filter(goal => goal.parent === null && goal.category === cat.id)
+          rows.push({ kind: 'category', item: cat, depth: 1, isLast: ci === cats.length - 1, kids: roots.length, foldedKids: ui.foldedGroups.has(cat.id) })
+          if (ui.foldedGroups.has(cat.id)) return
+          roots.forEach((goal, i) => pushGoal(goal, 2, i === roots.length - 1))
+        })
       }
       return rows
     }
@@ -351,14 +369,17 @@
       const branchActive = record => isActive(record) || childTickets(record.id).some(branchActive)
       const preorder = []
       for (const project of MODEL.projects) {
-        const walk = goal => { preorder.push({ goal, project }); childGoals(goal.id).forEach(sub => walk(sub)) }
-        MODEL.goals.filter(goal => goal.parent === null && goal.project === project.id).forEach(walk)
+        for (const cat of MODEL.categories.filter(c => c.project === project.id)) {
+          const walk = goal => { preorder.push({ goal, project, cat }); childGoals(goal.id).forEach(sub => walk(sub)) }
+          MODEL.goals.filter(goal => goal.parent === null && goal.category === cat.id).forEach(walk)
+        }
       }
-      const seenProjects = new Set()
-      for (const { goal, project } of preorder) {
+      const seenGroups = new Set()
+      for (const { goal, project, cat } of preorder) {
         if (!MODEL.tickets.some(ticket => ticket.goal === goal.id && branchActive(ticket))) continue
-        if (!seenProjects.has(project.id)) { seenProjects.add(project.id); rows.push({ kind: 'project', item: project, depth: 0, isLast: false, kids: 0 }) }
-        rows.push({ kind: 'goal', item: goal, depth: 0, isLast: false, kids: 0, entered: true })
+        if (!seenGroups.has(project.id)) { seenGroups.add(project.id); rows.push({ kind: 'project', item: project, depth: 0, isLast: false, kids: 0 }) }
+        if (!seenGroups.has(cat.id)) { seenGroups.add(cat.id); rows.push({ kind: 'category', item: cat, depth: 1, isLast: false, kids: 0 }) }
+        rows.push({ kind: 'goal', item: goal, depth: 2, isLast: false, kids: 0, entered: true })
         const pushW = (record, relDepth, isLast) => {
           if (!branchActive(record)) return
           const kids = childTickets(record.id).filter(branchActive)
@@ -378,26 +399,42 @@
     // ---- rail density ----
     const railEl = document.getElementById('rail')
     function glyphSvg(row) {
-      const depth = row.kind === 'goal' ? row.depth : row.relDepth
+      const structural = row.kind === 'project' || row.kind === 'category' || row.kind === 'goal'
+      const h = row.kind === 'project' ? 54 : 44
+      const mid = h / 2
+      const depth = structural ? row.depth : row.relDepth
       const x = 14 + depth * 16
       const parentX = x - 16
-      const cls = { done: 'g-done', active: 'g-active', ready: 'g-ready', running: 'g-running', needs: 'g-needs', draft: 'g-draft' }[row.item.state]
+      const cls = { done: 'g-done', active: 'g-active', ready: 'g-ready', running: 'g-running', needs: 'g-needs', draft: 'g-draft' }[row.item.state] ?? 'g-active'
       // ancestor tracks run straight through the row
-      const trunkLines = Array.from({ length: depth }, (_, i) => `<path d="M${14 + i * 16} 0 V44"/>`).join('')
+      const trunkLines = Array.from({ length: depth }, (_, i) => `<path d="M${14 + i * 16} 0 V${h}"/>`).join('')
       // fork: a clear curve leaving the parent track and landing on this node
       const fork = depth > 0
-        ? `<path d="M${parentX} 0 V6 C${parentX} 16 ${x - 7} 22 ${x} 22"/>`
-        : `<path d="M${x} ${row.kind === 'goal' && row.item.parent === null ? 22 : 0} V44"/>`
+        ? `<path d="M${parentX} 0 V${mid - 16} C${parentX} ${mid - 6} ${x - 8} ${mid} ${x} ${mid}"/>`
+        : row.kind === 'project'
+          ? (row.kids && !row.foldedKids ? `<path d="M${x} ${mid} V${h}"/>` : '')
+          : `<path d="M${x} 0 V${h}"/>`
       // this node's own track continues down while it still has visible children
-      const ownTrack = depth > 0 && row.kids && !row.foldedKids ? `<path d="M${x} 22 V44"/>` : ''
+      const ownTrack = depth > 0 && row.kids && !row.foldedKids ? `<path d="M${x} ${mid} V${h}"/>` : ''
       // merge-back: a green return curve from the node into the parent track below
-      const merge = row.item.state === 'done' && depth > 0
-        ? `<path class="m" d="M${x} 22 C${x - 4} 32 ${parentX + 4} 36 ${parentX} 42"/>`
+      const merge = !structural && row.item.state === 'done' && depth > 0
+        ? `<path class="m" d="M${x} ${mid} C${x - 4} ${mid + 10} ${parentX + 4} ${mid + 14} ${parentX} ${h - 2}"/>`
         : ''
-      const radius = row.kind === 'goal' ? 7 : row.kind === 'ticket' ? 6 : 5
-      return `<svg class="glyph" viewBox="0 0 62 44">${trunkLines}${fork}${ownTrack}${merge}<circle class="${cls}" cx="${x}" cy="22" r="${radius}"/></svg>`
+      const node = row.kind === 'project'
+        ? `<rect x="${x - 9}" y="${mid - 9}" width="18" height="18" rx="5" fill="var(--accent)" stroke="var(--accent)"/>`
+        : row.kind === 'category'
+          ? `<rect x="${x - 6.5}" y="${mid - 6.5}" width="13" height="13" rx="3" fill="#fff" stroke="#55605d" stroke-width="2.5" transform="rotate(45 ${x} ${mid})"/>`
+          : `<circle class="${cls}" cx="${x}" cy="${mid}" r="${row.kind === 'goal' ? 7 : row.kind === 'ticket' ? 6 : 5}"/>`
+      return `<svg class="glyph" viewBox="0 0 82 ${h}" style="height:${h}px">${trunkLines}${fork}${ownTrack}${merge}${node}</svg>`
     }
     // project → goal tickets → task tickets: aggregate a project across its goal tickets
+    function categoryRollup(catId) {
+      return MODEL.goals.filter(goal => goal.parent === null && goal.category === catId)
+        .reduce((acc, goal) => {
+          const r = rollup(goal.id)
+          return { total: acc.total + r.total, running: acc.running + r.running, needs: acc.needs + r.needs, done: acc.done + r.done }
+        }, { total: 0, running: 0, needs: 0, done: 0 })
+    }
     function projectRollup(projectId) {
       return MODEL.goals.filter(goal => goal.parent === null && goal.project === projectId)
         .reduce((acc, goal) => {
@@ -409,13 +446,20 @@
       const { item } = row
       const div = document.createElement('div')
       div.className = `row ${row.kind}${item.state === 'done' ? ' dim' : ''}${row.ctx ? ' ctx' : ''}${ui.selected === item.id ? ' sel' : ''}`
-      if (row.kind === 'project') {
-        const r = projectRollup(item.id)
-        div.innerHTML = `<svg class="glyph" viewBox="0 0 62 44"><rect x="9" y="17" width="11" height="11" rx="3" fill="none" stroke="#46514d" stroke-width="2.5"/></svg>` +
-          `<div class="t"><strong>${item.id} · ${item.title}</strong><small>project · ${MODEL.goals.filter(g => g.project === item.id).length} goal tickets · ${r.total} task tickets · ${r.running} running · ${r.needs} needs-you</small></div><div class="end"></div>`
+      if (row.kind === 'project' || row.kind === 'category') {
+        const r = row.kind === 'project' ? projectRollup(item.id) : categoryRollup(item.id)
+        const nGoals = row.kind === 'project'
+          ? MODEL.goals.filter(g => g.project === item.id).length
+          : MODEL.goals.filter(g => g.category === item.id).length
+        const meta = `${row.kind} · ${row.kind === 'project' ? MODEL.categories.filter(c => c.project === item.id).length + ' categories · ' : ''}${nGoals} goal tickets · ${r.total} task tickets · ${r.running} running · ${r.needs} needs-you`
+        div.innerHTML = `${glyphSvg(row)}<div class="t" style="margin-left:${row.depth * 16}px"><strong>${item.id} · ${item.title}</strong><small>${meta}</small></div>` +
+          `<div class="end"><span class="chip enter">${row.foldedKids ? '展开 ▾' : '收起 ▴'}</span></div>`
         div.dataset.id = item.id
         attachHover(div, row)
-        div.addEventListener('click', () => select(item.id))
+        div.addEventListener('click', () => {
+          if (ui.view === 'all') { ui.foldedGroups.has(item.id) ? ui.foldedGroups.delete(item.id) : ui.foldedGroups.add(item.id) }
+          select(item.id)
+        })
         return div
       }
       const meta = row.kind === 'goal'
@@ -456,12 +500,18 @@
       const { item } = row
       const soft = new Set()
       if (row.kind === 'project') {
+        MODEL.categories.filter(cat => cat.project === item.id).forEach(cat => soft.add(cat.id))
         MODEL.goals.filter(goal => goal.project === item.id).forEach(goal => soft.add(goal.id))
+        return { soft: [...soft], dep: null }
+      }
+      if (row.kind === 'category') {
+        soft.add(item.project)
+        MODEL.goals.filter(goal => goal.category === item.id).forEach(goal => soft.add(goal.id))
         return { soft: [...soft], dep: null }
       }
       if (item.parent) soft.add(item.parent)
       if (row.kind === 'goal') {
-        if (item.project) soft.add(item.project)
+        if (item.category) soft.add(item.category)
         childGoals(item.id).forEach(goal => soft.add(goal.id))
         rootTickets(item.id).forEach(ticket => soft.add(ticket.id))
       } else {
@@ -487,9 +537,10 @@
       const { item } = row
       const div = document.createElement('div')
       div.className = `cline${row.ctx ? ' ctx' : ''}${ui.selected === item.id ? ' sel' : ''}`
-      if (row.kind === 'project') {
-        const r = projectRollup(item.id)
-        div.innerHTML = `<span class="g">▣ </span><span class="id">${item.id}</span> <span class="g">${item.title.toLowerCase()} · project · ${r.total} task tickets${r.needs ? ` · ` : ''}</span>${r.needs ? `<span class="c-needs">${r.needs} needs-you</span>` : ''}`
+      if (row.kind === 'project' || row.kind === 'category') {
+        const r = row.kind === 'project' ? projectRollup(item.id) : categoryRollup(item.id)
+        const glyph = row.kind === 'project' ? '▣ ' : '  ◇ '
+        div.innerHTML = `<span class="g">${glyph}</span><span class="id">${item.id}</span> <span class="g">${item.title.toLowerCase()} · ${row.kind} · ${r.total} task tickets${r.needs ? ` · ` : ''}</span>${r.needs ? `<span class="c-needs">${r.needs} needs-you</span>` : ''}`
         div.dataset.id = item.id
         attachHover(div, row)
         div.addEventListener('click', () => select(item.id))
@@ -577,15 +628,20 @@
     function inspect(row) {
       lastRow = row
       const { item } = row
-      if (row.kind === 'project') {
-        const r = projectRollup(item.id)
-        kicker.textContent = `${item.id} · project`
+      if (row.kind === 'project' || row.kind === 'category') {
+        const r = row.kind === 'project' ? projectRollup(item.id) : categoryRollup(item.id)
+        const nGoals = row.kind === 'project'
+          ? MODEL.goals.filter(g => g.project === item.id).length
+          : MODEL.goals.filter(g => g.category === item.id).length
+        kicker.textContent = row.kind === 'project' ? `${item.id} · project` : `${item.id} · category · in ${item.project}`
         heading.textContent = item.title
-        chipsEl.innerHTML = `<span class="chip">${MODEL.goals.filter(g => g.project === item.id).length} GOAL TICKETS</span><span class="chip">${r.total} TASK TICKETS</span>`
+        chipsEl.innerHTML =
+          (row.kind === 'project' ? `<span class="chip">${MODEL.categories.filter(c => c.project === item.id).length} CATEGORIES</span>` : '') +
+          `<span class="chip">${nGoals} GOAL TICKETS</span><span class="chip">${r.total} TASK TICKETS</span>`
         document.getElementById('i-body').innerHTML =
-          `<p class="i-outcome">${item.desc}</p>` +
+          (item.desc ? `<p class="i-outcome">${item.desc}</p>` : '') +
           `<div class="i-sec"><h4>progress · task tickets merged</h4><div class="i-progress"><div class="track"><div class="fill" style="width:${r.total ? Math.round(r.done / r.total * 100) : 0}%"></div></div><span class="num">${r.done}/${r.total}</span></div></div>` +
-          `<div class="i-sec"><h4>structure</h4><ul class="rels"><li><span class="k">contains</span><span class="v">project → n × goal tickets → n × task tickets；goal ticket 是方向，task ticket 是可执行工作</span></li><li><span class="k">attention</span><span class="v">${r.running} running · ${r.needs} needs-you</span></li></ul></div>`
+          `<div class="i-sec"><h4>structure</h4><ul class="rels"><li><span class="k">contains</span><span class="v">project → n × categories → n × goal tickets → n × task tickets（点行折叠 / 展开）</span></li><li><span class="k">attention</span><span class="v">${r.running} running · ${r.needs} needs-you</span></li></ul></div>`
         return
       }
       kicker.textContent = row.kind === 'goal'
@@ -692,7 +748,10 @@
       else if (event.key === 'k' || event.key === 'ArrowUp') { event.preventDefault(); select(rows[Math.max(0, index - 1)].item.id) }
       else if (event.key === 'Enter') {
         event.preventDefault()
-        if (row.kind === 'goal') {
+        if (row.kind === 'project' || row.kind === 'category') {
+          if (ui.view === 'all') { ui.foldedGroups.has(row.item.id) ? ui.foldedGroups.delete(row.item.id) : ui.foldedGroups.add(row.item.id); render() }
+        }
+        else if (row.kind === 'goal') {
           if (ui.view === 'working') { setView('all'); ui.entered.add(row.item.id); render() }
           else { ui.entered.has(row.item.id) ? ui.entered.delete(row.item.id) : ui.entered.add(row.item.id); render() }
         }
