@@ -9,7 +9,7 @@
 
 上一轮五方案把 branch 画成了「蓝色 = Owner 责任流、绿色 = Agent 并行工作」的责任泳道。Owner 明确指出这不精确：
 
-> branch 不表示优先级或谁在干活；branch 表示 **Ticket 之间的关系**——一个 Ticket 可以分支出 sub-tickets。
+> branch 不表示优先级或谁在干活；branch 表示 **Ticket 之间的关系**——一个 Ticket 可以分支出 tasks。
 
 随后 Owner 给出第二条修正，确立整个信息结构是**两层自相似的关系图**：
 
@@ -17,14 +17,20 @@
 
 因此本轮把 branch 几何重新定义为**关系图语法**，同一套语法用在两个高度：Goal 层是 Goal 关系图，进入一个 Goal 之后是它的 Ticket 关系图。「谁负责 / 谁在执行」降级为节点上的徽章，不再占用几何。五方案里把 Goal 当成文件夹、列表或时间带容器的画法一并作废。
 
+第三条修正（2026-08-25，选定 A+D 之后）定版了名词与包含边界：
+
+> Tickets should be **within** goals；change the wording — it should be **ticket and tasks**.
+
+即三个名词、两个边界：**Goal 包含 Ticket**（Ticket 必须渲染在 Goal 体内，视觉上和 Goal 森林明确分开，不做平级兄弟行）；**Ticket 拆出 Task**（Ticket 的分解产物叫 Task，不再叫 sub-ticket，存储关系为 `task_of`）。Task 可以继续拆 sub-task，深度规则不变。
+
 ## 2. Branch 语义（精确定义）
 
 一条 branch 只能表示下面三种关系之一，三种边永远视觉可区分：
 
 | 边 | 含义 | 权威来源 | 视觉 |
 |---|---|---|---|
-| **分支边（fork）** | 一个 Ticket 分解出一个 sub-ticket；sub-ticket 可以继续分支 | Personal Hub 数据（新增关系，见 §4） | 从父节点曲线分出的实线支线 |
-| **合并边（merge-back）** | sub-ticket 完成，交付汇回父 Ticket | 由 sub-ticket 的 `state` 推导，不单独存储 | 支线末端曲线汇回父线，端点实心 |
+| **分支边（fork）** | 一个 Ticket 分解出一个 task；task 可以继续分支 | Personal Hub 数据（新增关系，见 §4） | 从父节点曲线分出的实线支线 |
+| **合并边（merge-back）** | task 完成，交付汇回父 Ticket | 由 task 的 `state` 推导，不单独存储 | 支线末端曲线汇回父线，端点实心 |
 | **依赖边（depends_on）** | VibeHub Ticket 的真实依赖 | 目标仓库 `.vibehub/tickets/` 的 `relations` | 直线箭头，与分支曲线明确不同 |
 
 仍然保留上一轮已确定的：**Goal lens 是虚线**，只表示 Personal Hub 的聚合视角，不伪造任何执行关系。
@@ -33,19 +39,19 @@
 
 1. **几何 = 关系，颜色 = 状态，徽章 = 人/Agent。** 节点颜色表达 inbox / draft / ready / running / needs-you / done；You、Codex、Claude 是节点上的小徽章，可以随时换人而不改变图形。
 2. **分支 ≠ 依赖。** 分支表示「这件事是从那件事里拆出来的」；依赖表示「那件事没完成这件事不能开始」。两者可以同时存在，也可以都不存在。Personal Hub 永远不把分支关系写成 VibeHub 的 `depends_on`，也不反向推断。
-3. **合并是状态，不是操作。** sub-ticket 到达 done/archived 时，渲染层把它画成汇回父线；数据里没有第二条「merge 边」。
-4. **深度有限。** 分支可以嵌套（sub-ticket 再分支），但 UI 按两层优化；更深层级折叠进父节点计数，点开才展开。
+3. **合并是状态，不是操作。** task 到达 done/archived 时，渲染层把它画成汇回父线；数据里没有第二条「merge 边」。
+4. **深度有限。** 分支可以嵌套（task 再分支），但 UI 按两层优化；更深层级折叠进父节点计数，点开才展开。
 
 ## 2b. 两个高度，同一套语法
 
 | 高度 | 节点 | 分支边（fork） | 合并边（merge-back） | 进入 |
 |---|---|---|---|---|
 | **Goal 层** | Goal | 一个 Goal 分出 sub-goal（`sub_goal_of`） | sub-goal 完成后汇回父 Goal | 点开一个 Goal ⇒ 切换到它的 Ticket 层 |
-| **Ticket 层** | Ticket | 一个 Ticket 拆出 sub-ticket（`sub_ticket_of`） | sub-ticket 完成后汇回父 Ticket | Inspector 展开 Evidence / Run 详情 |
+| **Ticket 层** | Ticket | 一个 Ticket 拆出 task（`task_of`） | task 完成后汇回父 Ticket | Inspector 展开 Evidence / Run 详情 |
 
 规则：
 
-1. **包含不是边。**「Goal 里面是 Tickets」通过**换层**表达（进入 Goal 才看到它的 Ticket 图），不在同一张图里把 Goal→Ticket 画成分支；Goal lens 虚线只在需要跨层提示时出现。
+1. **包含不是边。**「Goal 里面是 Tickets」通过**进入 Goal**表达：rail 布局在 Goal 行下方展开一个虚线容器（Goal 体），Ticket 与 Task 只出现在体内；画布布局换层进入。两种形式都不把 Goal→Ticket 画成分支边；Goal lens 虚线就是这个容器边界。
 2. **没有父 Goal 的 Goal 是独立树干**，Goal 层是森林，不强造一个全局根。
 3. **Goal 节点携带它内部 Ticket 图的状态摘要**（N tickets · running · needs-you），让 Goal 层一屏回答「哪个 Goal 卡住」而不必逐个进入。
 4. **Goal 层的依赖边本轮不发明。**Ticket 层的 `depends_on` 来自 VibeHub 仓库事实；Goal 之间是否需要个人层面的「先后」关系，留给 Owner 决定（见 §4 开放问题）。
@@ -63,7 +69,7 @@
 
 ```yaml
 relations:
-  - type: sub_ticket_of          # 本轮唯一新增的关系类型
+  - type: task_of          # 本轮唯一新增的关系类型
     target_personal_ticket_id: <immutable-id>
     rationale: <为什么拆出来>     # 可选
 ```
@@ -71,7 +77,7 @@ relations:
 约束：
 
 - 只允许指向同一 data root 里存在的 Personal Ticket；禁止成环；
-- `sub_ticket_of` 是唯一存储的关系；merge-back 由状态推导；
+- `task_of` 是唯一存储的关系；merge-back 由状态推导；
 - 不新增 `parent` 字段进 VibeHub Ticket v2 —— VibeHub 侧维持扁平 `depends_on` 图不变。
 
 Goal 需要一份新的记录草案（本轮只定关系形状，字段细节等布局选定后再收敛）：
@@ -102,4 +108,4 @@ A–E 比较的是**布局**（rail / 层级 / 聚焦 / 队列 / 时间带），
 
 ## 6. 本轮交互稿范围
 
-[`personal-ticket-branch-semantics.html`](./demos/personal-ticket-branch-semantics.html) 演示两个高度：**Goal 层**是一小片 Goal 森林（含 sub-goal 分支、一个已汇回的 sub-goal、每个 Goal 的 Ticket 状态摘要），点开 Goal G-04 换层进入**Ticket 层**（嵌套分支、一个已合并的 sub-ticket、一条真实 depends_on、running 徽章和 needs-you 节点），两层共用同一套边语法与图例，inspector 展示所选节点的关系清单。它不读真实数据，不修改 Personal Hub 或 VibeHub 文件；选定布局方向后，这套边语义迁移进主 Demo 与统一 read model。
+[`personal-ticket-branch-semantics.html`](./demos/personal-ticket-branch-semantics.html) 演示两个高度：**Goal 层**是一小片 Goal 森林（含 sub-goal 分支、一个已汇回的 sub-goal、每个 Goal 的 Ticket 状态摘要），点开 Goal G-04 换层进入**Ticket 层**（嵌套分支、一个已合并的 task、一条真实 depends_on、running 徽章和 needs-you 节点），两层共用同一套边语法与图例，inspector 展示所选节点的关系清单。它不读真实数据，不修改 Personal Hub 或 VibeHub 文件；选定布局方向后，这套边语义迁移进主 Demo 与统一 read model。

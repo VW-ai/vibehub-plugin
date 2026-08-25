@@ -202,7 +202,7 @@
     <section class="intro">
       <span class="eyebrow">Layout comparison under locked semantics · 2026-08-25</span>
       <h1>同一套关系语法，五种布局。</h1>
-      <p>共同语义（不随方案变化）：<b>几何 = 关系</b>（Goal 分出 sub-goal、Ticket 拆出 sub-ticket、完成即汇回），<b>颜色 = 状态</b>，<b>徽章 = 人 / Agent</b>，<b>depends_on 是直线箭头</b>（仅 Ticket 层、来自 VibeHub），<b>包含 = 换层</b>（进入 Goal 才展开它的 Ticket 图）。定义见 <span class="mono">GOAL_BRANCH_SEMANTICS.zh-CN.md</span>。</p>
+      <p>共同语义（不随方案变化）：<b>几何 = 关系</b>（Goal 分出 sub-goal、Ticket 拆出 task、完成即汇回），<b>颜色 = 状态</b>，<b>徽章 = 人 / Agent</b>，<b>depends_on 是直线箭头</b>（仅 Ticket 层、来自 VibeHub），<b>包含 = 换层</b>（进入 Goal 才展开它的 Ticket 图）。定义见 <span class="mono">GOAL_BRANCH_SEMANTICS.zh-CN.md</span>。</p>
     </section>
 
     <!-- ============================ A ============================ -->
@@ -233,22 +233,22 @@
             </div>
             <div class="row">
               <svg class="glyph" viewBox="0 0 34 40"><path d="M12 0 V40"/><path d="M26 0 V40"/><circle class="g-ready" cx="26" cy="20" r="4.5"/></svg>
-              <div class="t"><strong>VH-P-102 · Import five pilot registry records</strong><small>3 sub-tickets · 1 merged</small></div>
+              <div class="t"><strong>VH-P-102 · Import five pilot registry records</strong><small>3 tasks · 1 merged</small></div>
               <div class="end"><span class="chip you">YOU</span><span class="chip dep">◂ DEP BY 103</span><span class="chip state s-ready">READY</span></div>
             </div>
             <div class="row dim">
               <svg class="glyph" viewBox="0 0 34 40"><path d="M12 0 V40"/><path d="M26 0 V8 C26 14 29 16 32 16"/><path class="m" d="M32 22 C28 24 26 28 26 34 V40"/><circle class="g-done" cx="32" cy="19" r="4"/></svg>
-              <div class="t"><strong>VH-P-102a · Select five representative records</strong><small>sub-ticket · merged back ↩</small></div>
+              <div class="t"><strong>VH-P-102a · Select five representative records</strong><small>task · merged back ↩</small></div>
               <div class="end"><span class="chip merge">MERGED ↩</span></div>
             </div>
             <div class="row">
               <svg class="glyph" viewBox="0 0 34 40"><path d="M12 0 V40"/><path d="M26 0 V40"/><path d="M26 8 C26 14 29 20 32 20"/><circle class="g-running" cx="32" cy="20" r="4"/></svg>
-              <div class="t"><strong>VH-P-102b · Dry-run import and diff receipts</strong><small>↳ 1 sub-ticket folded</small></div>
+              <div class="t"><strong>VH-P-102b · Dry-run import and diff receipts</strong><small>↳ 1 task folded</small></div>
               <div class="end"><span class="chip agent">CODEX</span><span class="chip state s-running">RUNNING</span></div>
             </div>
             <div class="row">
               <svg class="glyph" viewBox="0 0 34 40"><path d="M12 0 V40"/><path d="M26 0 V40"/><path d="M26 8 C26 14 29 20 32 20"/><circle class="g-needs" cx="32" cy="20" r="4"/></svg>
-              <div class="t"><strong>VH-P-102c · Privacy boundary review</strong><small>sub-ticket · waiting on you</small></div>
+              <div class="t"><strong>VH-P-102c · Privacy boundary review</strong><small>task · waiting on you</small></div>
               <div class="end"><span class="chip you">YOU</span><span class="chip state s-needs">NEEDS YOU</span></div>
             </div>
             <div class="row">
@@ -291,7 +291,7 @@
             <div class="j-row goal" data-depth="1"><div class="j-name"><span class="caret">▾</span><span class="key">G-04</span><span class="title">Launch a personal ticket hub</span></div><span class="chip state" style="background:var(--accent)">ACTIVE</span><div class="bar"><i style="width:38%"></i></div><span class="chip you">YOU</span><span class="j-next">3 of 8 tickets merged back</span></div>
             <div class="j-row" data-depth="2"><div class="j-name"><span class="caret"></span><span class="key">P-102</span><span class="title">Import five pilot registry records</span></div><span class="chip state s-ready">READY</span><div class="bar"><i style="width:33%"></i></div><span class="chip you">YOU</span><span class="j-next j-rel">◂ depended on by P-103</span></div>
             <div class="j-row" data-depth="3"><div class="j-name"><span class="caret"></span><span class="key">P-102a</span><span class="title">Select five representative records</span></div><span class="chip state s-done">DONE</span><div class="bar"><i style="width:100%"></i></div><span class="chip you">YOU</span><span class="j-next j-rel">merged ↩ into P-102</span></div>
-            <div class="j-row" data-depth="3"><div class="j-name"><span class="caret">▸</span><span class="key">P-102b</span><span class="title">Dry-run import and diff receipts</span></div><span class="chip state s-running">RUNNING</span><div class="bar"><i style="width:20%"></i></div><span class="chip agent">CODEX</span><span class="j-next">streaming · 1 folded sub-ticket</span></div>
+            <div class="j-row" data-depth="3"><div class="j-name"><span class="caret">▸</span><span class="key">P-102b</span><span class="title">Dry-run import and diff receipts</span></div><span class="chip state s-running">RUNNING</span><div class="bar"><i style="width:20%"></i></div><span class="chip agent">CODEX</span><span class="j-next">streaming · 1 folded task</span></div>
             <div class="j-row" data-depth="3"><div class="j-name"><span class="caret"></span><span class="key">P-102c</span><span class="title">Privacy boundary review</span></div><span class="chip state s-needs">NEEDS YOU</span><div class="bar"><i style="width:0"></i></div><span class="chip you">YOU</span><span class="j-next">review the redaction receipt</span></div>
             <div class="j-row" data-depth="2"><div class="j-name"><span class="caret"></span><span class="key">P-103</span><span class="title">Read-only local web UI</span></div><span class="chip state s-draft">DRAFT</span><div class="bar"><i style="width:0"></i></div><span class="chip you">YOU</span><span class="j-next j-rel">depends_on P-102 ▸ blocked</span></div>
             <div class="j-row goal" data-depth="0"><div class="j-name"><span class="caret">▸</span><span class="key">G-07</span><span class="title">Keep the client project unblocked</span></div><span class="chip state" style="background:var(--accent)">ACTIVE</span><div class="bar"><i style="width:66%"></i></div><span class="chip you">YOU</span><span class="j-next">1 needs-you inside</span></div>
@@ -300,7 +300,7 @@
         <aside class="context">
           <span class="c-kicker">B · 层级与完成度最明确</span>
           <h3>把关系图排成账目，适合规模变大以后。</h3>
-          <p>缩进层级严格等于分支边（sub_goal_of / sub_ticket_of），进度条只统计「已汇回」，所以完成度有真实语义而不是拍脑袋百分比。风险：表格密度高，容易退化成传统项目管理器；depends_on 只能挤在文字列里。</p>
+          <p>缩进层级严格等于分支边（sub_goal_of / task_of），进度条只统计「已汇回」，所以完成度有真实语义而不是拍脑袋百分比。风险：表格密度高，容易退化成传统项目管理器；depends_on 只能挤在文字列里。</p>
           <table class="sem"><caption>语义映射</caption>
             <tr><td>分支</td><td>行缩进 + caret 展开；缩进一层 = 一条分支边</td></tr>
             <tr><td>汇回</td><td>MERGED BACK 进度列：父行进度 = 已汇回子项占比</td></tr>
@@ -354,7 +354,7 @@
               <text class="sv-meta" x="66" y="77">done</text>
               <circle class="sv-node" cx="50" cy="112" r="5.5" stroke="#2f66c4"/>
               <text class="sv-title" x="66" y="109">VH-P-102 · Import five pilot records</text>
-              <text class="sv-meta" x="66" y="121">ready · 3 sub-tickets · 1 merged</text>
+              <text class="sv-meta" x="66" y="121">ready · 3 tasks · 1 merged</text>
               <circle class="sv-node" cx="158" cy="140" r="5" stroke="#1f8a5d" fill="#1f8a5d"/>
               <text class="sv-title" x="172" y="137">102a · Select five records</text>
               <text class="sv-meta" x="172" y="149">merged back</text>
