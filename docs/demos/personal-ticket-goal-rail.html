@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Chosen Goal UI: Linear Branch Rail fused with the Command Queue — one read model, two densities">
+  <title>Personal Ticket Hub · Goal Rail × Command Queue</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17201e;
+      --muted: #6d7774;
+      --line: #dce2df;
+      --bg: #eef1ef;
+      --accent: #184d40;
+      --done: #1f8a5d;
+      --running: #d98a1f;
+      --needs: #c8453a;
+      --ready: #2f66c4;
+      --draft: #8a948f;
+      --dep: #8858c9;
+      --ease: cubic-bezier(.2,.8,.2,1);
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); }
+    body { margin: 0; min-width: 320px; color: var(--ink); background: var(--bg); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    :focus-visible { outline: 2px solid #4774c9; outline-offset: 3px; }
+    .mono { font-family: "SFMono-Regular", Menlo, Consolas, monospace; }
+
+    .top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; min-height: 62px; padding: 10px 20px; border-bottom: 1px solid var(--line); background: rgb(255 255 255 / .94); backdrop-filter: blur(18px); }
+    .mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: var(--accent); color: #fff; font: 700 10px "SFMono-Regular", monospace; }
+    .top strong { display: block; font-size: 13px; letter-spacing: -.02em; }
+    .top .sub { display: block; margin-top: 2px; color: var(--muted); font: 8px "SFMono-Regular", monospace; letter-spacing: .05em; text-transform: uppercase; }
+    .density { margin-left: auto; display: inline-flex; gap: 4px; padding: 4px; border-radius: 11px; background: #edf1ef; }
+    .density button { min-height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 10px; font-weight: 700; transition: 180ms var(--ease); }
+    .density button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 2px 8px rgb(21 48 40 / .08); }
+    .top-hint { color: var(--muted); font: 9px "SFMono-Regular", monospace; }
+    .top-hint kbd { padding: 1px 5px; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+
+    .main { max-width: 1420px; margin: 0 auto; padding: 24px 22px 60px; }
+    .intro h1 { max-width: 840px; margin: 0 0 8px; font-size: clamp(24px, 3.4vw, 42px); line-height: .98; letter-spacing: -.05em; text-wrap: balance; }
+    .intro p { max-width: 90ch; margin: 0 0 20px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .intro b { color: var(--ink); }
+
+    .frame { display: grid; grid-template-columns: minmax(380px, 700px) minmax(0, 1fr); overflow: hidden; border: 1px solid #d8ddda; border-radius: 20px; background: #fff; box-shadow: 0 24px 70px rgb(24 45 39 / .12); }
+    .surface { min-width: 0; padding: 14px; border-right: 1px solid rgba(100,110,106,.18); }
+
+    /* rail density */
+    .rail { border: 1px solid #e4e8e6; border-radius: 14px; overflow: hidden; }
+    .row { display: grid; grid-template-columns: 44px minmax(0,1fr) auto; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px 0 4px; border-bottom: 1px solid #edf0ee; cursor: pointer; }
+    .row:last-child { border-bottom: 0; }
+    .row:hover { background: #f7f9f8; }
+    .row.sel { background: #eef4f1; box-shadow: inset 3px 0 0 var(--accent); }
+    .row .glyph { width: 44px; height: 40px; flex: none; }
+    .row .t { min-width: 0; display: flex; align-items: baseline; gap: 8px; overflow: hidden; }
+    .row .t strong { font-size: 11px; letter-spacing: -.015em; white-space: nowrap; }
+    .row .t small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #7a8581; font: 8px "SFMono-Regular", monospace; }
+    .row .end { display: flex; gap: 5px; }
+    .row.goal { background: #fbfcfb; }
+    .row.goal.sel { background: #eef4f1; }
+    .row.dim .t strong, .row.dim .t small { color: #9aa4a0; }
+    .glyph path { fill: none; stroke: #b9c3be; stroke-width: 2; stroke-linecap: round; }
+    .glyph path.m { stroke: var(--done); }
+    .glyph circle { stroke-width: 2.5; fill: #fff; }
+    .g-done { stroke: var(--done); fill: var(--done) !important; }
+    .g-active { stroke: var(--accent); }
+    .g-ready { stroke: var(--ready); }
+    .g-running { stroke: var(--running); }
+    .g-needs { stroke: var(--needs); }
+    .g-draft { stroke: var(--draft); stroke-dasharray: 2.5 2.5; }
+    .chip { display: inline-flex; align-items: center; padding: 2px 6px; border: 1px solid var(--line); border-radius: 6px; background: #fff; font: 700 7.5px "SFMono-Regular", monospace; color: #55605d; white-space: nowrap; }
+    .chip.you { border-color: #c6d3ef; background: #eef2fb; color: #2f5296; }
+    .chip.agent { border-color: #bfe0d0; background: #e9f5ef; color: #1f6e4c; }
+    .chip.state { color: #fff; border-color: transparent; }
+    .s-done { background: var(--done); } .s-running { background: var(--running); } .s-needs { background: var(--needs); } .s-ready { background: var(--ready); } .s-draft { background: var(--draft); } .s-active { background: var(--accent); }
+    .chip.merge { border-color: #bfe0d0; color: var(--done); }
+    .chip.dep { border-color: #d8c8f0; color: var(--dep); }
+
+    /* command density */
+    .cmd { display: none; border-radius: 14px; background: #101413; color: #cdd6d2; padding: 12px 14px 8px; font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 10.5px; line-height: 2; overflow-x: auto; }
+    .cmd .ctx { color: #7f8b86; font-size: 9px; letter-spacing: .05em; padding-bottom: 4px; }
+    .cline { white-space: pre; padding: 0 6px; border-radius: 4px; cursor: pointer; }
+    .cline:hover { background: #181f1d; }
+    .cline.sel { background: #1c2422; outline: 1px solid #2c3733; }
+    .cmd .g { color: #8fa39b; } .cmd .id { color: #e6ede9; font-weight: 700; }
+    .cmd .c-done { color: #4fc08a; } .cmd .c-running { color: #e9a94a; } .cmd .c-needs { color: #ef7b6f; }
+    .cmd .c-draft { color: #6f7b76; } .cmd .c-ready { color: #8fb0e8; } .cmd .c-active { color: #cdd6d2; }
+    .cmd .c-dep { color: #b593e8; } .cmd .c-agent { color: #7fd0a8; } .cmd .c-you { color: #8fb0e8; }
+    body[data-density="command"] .rail { display: none; }
+    body[data-density="command"] .cmd { display: block; }
+
+    .kbd-bar { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; padding: 10px 4px 0; border-top: 1px solid #e4e8e6; color: #7a8581; font-size: 8.5px; font-family: "SFMono-Regular", Menlo, monospace; }
+    .kbd-bar kbd { padding: 1px 5px; border: 1px solid var(--line); border-radius: 4px; background: #fbfcfb; }
+
+    .inspector { min-width: 0; padding: 26px 28px 30px; }
+    .i-kicker { color: #7d8784; font: 8px "SFMono-Regular", monospace; text-transform: uppercase; letter-spacing: .08em; }
+    .inspector h3 { max-width: 620px; margin: 10px 0 8px; font-size: clamp(20px, 2.4vw, 32px); line-height: 1.02; letter-spacing: -.045em; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 18px; }
+    .chips .chip { padding: 6px 9px; font-size: 8.5px; border-radius: 7px; }
+    .rels { margin: 0; padding: 0; list-style: none; border-top: 1px solid #dfe4e2; }
+    .rels li { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: baseline; padding: 11px 0; border-bottom: 1px solid #e4e8e6; }
+    .rels .k { color: #7a8581; font: 700 8px "SFMono-Regular", monospace; text-transform: uppercase; letter-spacing: .06em; }
+    .rels .v { font-size: 11px; line-height: 1.5; }
+    .note { margin-top: 20px; padding: 13px 15px; border-left: 3px solid var(--accent); border-radius: 0 10px 10px 0; background: #f2f5f3; color: #46514d; font-size: 10.5px; line-height: 1.6; }
+    .note b { color: var(--ink); }
+
+    @media (max-width: 940px) {
+      .frame { grid-template-columns: 1fr; }
+      .surface { border-right: 0; border-bottom: 1px solid rgba(100,110,106,.18); }
+      .density { margin-left: 0; }
+    }
+  </style>
+</head>
+<body data-density="rail">
+  <header class="top">
+    <div class="mark">PTH</div>
+    <div><strong>Goal Rail × Command Queue</strong><span class="sub">chosen direction · A + D · one read model</span></div>
+    <div class="density" role="tablist">
+      <button type="button" data-density="rail" aria-pressed="true">Rail · 默认</button>
+      <button type="button" data-density="command" aria-pressed="false">Command · 紧凑</button>
+    </div>
+    <span class="top-hint"><kbd>t</kbd> 切换密度 · 两种密度共享同一份 read model 与选中状态</span>
+  </header>
+
+  <main class="main">
+    <section class="intro">
+      <h1>一条 rail，两种密度，同一份事实。</h1>
+      <p>A 的紧凑纵向 rail 是默认外观；按 <b class="mono">t</b> 换成 D 的深色命令队列——行、选中、折叠、换层状态完全共享，因为两种密度渲染的是<b>同一份 read model</b>。键盘在两种密度下同样生效：<b class="mono">j / k</b> 移动，<b class="mono">⏎</b> 进入 Goal 或折叠分支，<b class="mono">u</b> 回森林，<b class="mono">d</b> 在依赖两端跳转，<b class="mono">r</b> 跳下一个 needs-you。</p>
+    </section>
+
+    <div class="frame">
+      <section class="surface">
+        <div class="rail" id="rail"></div>
+        <div class="cmd" id="cmd"></div>
+        <div class="kbd-bar">
+          <span><kbd>j</kbd><kbd>k</kbd> move</span><span><kbd>⏎</kbd> enter goal / fold branch</span><span><kbd>u</kbd> up to forest</span><span><kbd>d</kbd> jump depends_on</span><span><kbd>r</kbd> next needs-you</span><span><kbd>t</kbd> density</span>
+        </div>
+      </section>
+      <aside class="inspector" aria-live="polite">
+        <span class="i-kicker" id="i-kicker"></span>
+        <h3 id="i-title"></h3>
+        <div class="chips" id="i-chips"></div>
+        <ul class="rels" id="i-rels"></ul>
+        <div class="note" id="i-note"></div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    // ---- the single read model both densities render ----
+    const MODEL = {
+      goals: [
+        { id: 'G-02', title: 'Run my work through one personal hub', state: 'active', parent: null },
+        { id: 'G-03', title: 'Codify the manual registry', state: 'done', parent: 'G-02' },
+        { id: 'G-04', title: 'Launch a personal ticket hub', state: 'active', parent: 'G-02' },
+        { id: 'G-07', title: 'Keep the client project unblocked', state: 'active', parent: null },
+      ],
+      tickets: [
+        { id: 'P-001', goal: 'G-03', title: 'Write the workflow handbook', state: 'done', owner: 'YOU', parent: null },
+        { id: 'P-002', goal: 'G-03', title: 'Record the branch conventions', state: 'done', owner: 'YOU', parent: null },
+        { id: 'P-101', goal: 'G-04', title: 'Ship the dual-host capture MVP', state: 'done', owner: 'YOU', parent: null },
+        { id: 'P-102', goal: 'G-04', title: 'Import five pilot registry records', state: 'ready', owner: 'YOU', parent: null },
+        { id: 'P-102a', goal: 'G-04', title: 'Select five representative records', state: 'done', owner: 'YOU', parent: 'P-102' },
+        { id: 'P-102b', goal: 'G-04', title: 'Dry-run import and diff receipts', state: 'running', owner: 'CODEX', parent: 'P-102' },
+        { id: 'P-102b1', goal: 'G-04', title: 'Synthetic fixture for gated state', state: 'draft', owner: 'YOU', parent: 'P-102b' },
+        { id: 'P-102c', goal: 'G-04', title: 'Privacy boundary review', state: 'needs', owner: 'YOU', parent: 'P-102' },
+        { id: 'P-103', goal: 'G-04', title: 'Read-only local web UI', state: 'draft', owner: 'YOU', parent: null },
+        { id: 'P-201', goal: 'G-07', title: 'Reply to the delivery blocker thread', state: 'needs', owner: 'YOU', parent: null },
+      ],
+      deps: [ { from: 'P-103', to: 'P-102' } ], // VibeHub canonical depends_on
+    }
+    const STATE = {
+      active: ['ACTIVE', 'var(--accent)'], done: ['DONE', 'var(--done)'], ready: ['READY', 'var(--ready)'],
+      running: ['RUNNING', 'var(--running)'], needs: ['NEEDS YOU', 'var(--needs)'], draft: ['DRAFT', 'var(--draft)'],
+    }
+    const CMD_DOT = { done: '●', running: '◉', needs: '◎', draft: '○', ready: '●', active: '●' }
+
+    // ---- shared interaction state ----
+    const ui = { entered: new Set(['G-04']), folded: new Set(), selected: 'G-04' }
+
+    const childGoals = id => MODEL.goals.filter(goal => goal.parent === id)
+    const childTickets = id => MODEL.tickets.filter(ticket => ticket.parent === id)
+    const rootTickets = goal => MODEL.tickets.filter(ticket => ticket.goal === goal && ticket.parent === null)
+    const depOf = id => { const hit = MODEL.deps.find(dep => dep.from === id || dep.to === id); return hit ? (hit.from === id ? hit.to : hit.from) : null }
+    const descendantGoalIds = id => [id, ...childGoals(id).flatMap(goal => descendantGoalIds(goal.id))]
+    const rollup = goalId => {
+      const ids = new Set(descendantGoalIds(goalId))
+      const inside = MODEL.tickets.filter(ticket => ids.has(ticket.goal))
+      const counts = { running: 0, needs: 0, done: 0 }
+      for (const ticket of inside) { if (ticket.state === 'running') counts.running++; if (ticket.state === 'needs') counts.needs++; if (ticket.state === 'done') counts.done++ }
+      return { total: inside.length, ...counts }
+    }
+
+    // one traversal produces the rows both densities render
+    function visibleRows() {
+      const rows = []
+      const pushTicket = (ticket, depth, isLast) => {
+        const kids = childTickets(ticket.id)
+        rows.push({ kind: 'ticket', item: ticket, depth, isLast, kids: kids.length, foldedKids: ui.folded.has(ticket.id) })
+        if (!ui.folded.has(ticket.id)) kids.forEach((kid, i) => pushTicket(kid, depth + 1, i === kids.length - 1))
+      }
+      const pushGoal = (goal, depth, isLast) => {
+        const subs = childGoals(goal.id)
+        rows.push({ kind: 'goal', item: goal, depth, isLast, kids: subs.length, entered: ui.entered.has(goal.id) })
+        subs.forEach((sub, i) => pushGoal(sub, depth + 1, i === subs.length - 1))
+        if (ui.entered.has(goal.id)) {
+          const roots = rootTickets(goal.id)
+          roots.forEach((ticket, i) => pushTicket(ticket, depth + 1, i === roots.length - 1))
+        }
+      }
+      const roots = MODEL.goals.filter(goal => goal.parent === null)
+      roots.forEach((goal, i) => pushGoal(goal, 0, i === roots.length - 1))
+      return rows
+    }
+
+    // ---- rail density ----
+    const railEl = document.getElementById('rail')
+    function glyphSvg(row) {
+      const x = 8 + row.depth * 10
+      const cls = { done: 'g-done', active: 'g-active', ready: 'g-ready', running: 'g-running', needs: 'g-needs', draft: 'g-draft' }[row.item.state]
+      const trunkLines = Array.from({ length: row.depth }, (_, i) => `<path d="M${8 + i * 10} 0 V40"/>`).join('')
+      const fork = row.depth > 0 ? `<path d="M${x - 10} 0 V8 C${x - 10} 15 ${x - 6} 20 ${x} 20"/>` : `<path d="M${x} ${row.kind === 'goal' && row.item.parent === null ? 20 : 0} V40"/>`
+      const cont = row.depth > 0 && !row.isLast ? `<path d="M${x - 10} 0 V40"/>` : ''
+      const merge = row.item.state === 'done' && row.depth > 0 ? `<path class="m" d="M${x + 4} 24 C${x - 2} 28 ${x - 8} 30 ${x - 10} 34 ${row.isLast ? '' : ''}"/>` : ''
+      return `<svg class="glyph" viewBox="0 0 44 40">${trunkLines}${cont}${fork}${merge}<circle class="${cls}" cx="${x}" cy="20" r="${row.kind === 'goal' ? 6 : 4.5}"/></svg>`
+    }
+    function railRow(row) {
+      const { item } = row
+      const div = document.createElement('div')
+      div.className = `row ${row.kind}${item.state === 'done' ? ' dim' : ''}${ui.selected === item.id ? ' sel' : ''}`
+      const meta = row.kind === 'goal'
+        ? (row.entered ? `${rollup(item.id).total} tickets · 已展开 ▾` : `${rollup(item.id).total} tickets · ${rollup(item.id).running} running · ${rollup(item.id).needs} needs-you`)
+        : [item.parent ? `↳ of ${item.parent}` : 'trunk', row.kids ? `${row.kids} sub${row.foldedKids ? ' · folded ▸' : ''}` : '', item.state === 'done' && item.parent ? 'merged back ↩' : ''].filter(Boolean).join(' · ')
+      const chips = []
+      if (row.kind === 'ticket') chips.push(`<span class="chip ${item.owner === 'YOU' ? 'you' : 'agent'}">${item.owner}</span>`)
+      const dep = depOf(item.id)
+      if (dep) chips.push(`<span class="chip dep">${MODEL.deps.some(d => d.from === item.id) ? `DEPENDS_ON ${dep} ▸` : `◂ DEP BY ${dep}`}</span>`)
+      if (item.state === 'done' && item.parent) chips.push('<span class="chip merge">MERGED ↩</span>')
+      else chips.push(`<span class="chip state s-${item.state}">${STATE[item.state][0]}</span>`)
+      div.innerHTML = `${glyphSvg(row)}<div class="t"><strong>${item.id} · ${item.title}</strong><small>${meta}</small></div><div class="end">${chips.join('')}</div>`
+      div.addEventListener('click', () => { select(item.id) })
+      return div
+    }
+
+    // ---- command density ----
+    const cmdEl = document.getElementById('cmd')
+    function cmdRow(row) {
+      const { item } = row
+      const div = document.createElement('div')
+      div.className = `cline${ui.selected === item.id ? ' sel' : ''}`
+      const indent = '  '.repeat(row.depth)
+      const joint = row.depth === 0 ? '●─' : (row.isLast ? '╰─' : '├─')
+      const dot = `<span class="c-${item.state}">${CMD_DOT[item.state]}</span>`
+      const pad = ' '.repeat(Math.max(1, 34 - row.depth * 2 - item.id.length - item.title.length))
+      const tokens = []
+      if (item.state === 'done' && item.parent) tokens.push('<span class="c-done">done merged↩</span>')
+      else if (item.state === 'running') tokens.push(`<span class="c-running">running</span> <span class="c-agent">${item.owner.toLowerCase()}</span>`)
+      else if (item.state === 'needs') tokens.push('<span class="c-needs">needs-you</span>')
+      else if (row.kind === 'goal') tokens.push(row.entered ? `<span class="g">${rollup(item.id).total} tickets · entered</span>` : `<span class="g">${rollup(item.id).total} tickets</span> <span class="c-needs">${rollup(item.id).needs ? rollup(item.id).needs + ' needs-you' : ''}</span>`)
+      else tokens.push(`<span class="c-${item.state}">${item.state}</span>`)
+      const dep = depOf(item.id)
+      if (dep) tokens.push(`<span class="c-dep">${MODEL.deps.some(d => d.from === item.id) ? 'dep:' + dep + '▸' : '◂dep:' + dep}</span>`)
+      if (row.kids && row.foldedKids) tokens.push(`<span class="g">+${row.kids} folded</span>`)
+      div.innerHTML = `<span class="g">${indent}${joint}</span>${dot} <span class="id">${item.id}</span> ${item.title.toLowerCase()}${pad}${tokens.join(' · ')}`
+      div.addEventListener('click', () => { select(item.id) })
+      return div
+    }
+
+    // ---- shared render + inspector ----
+    const kicker = document.getElementById('i-kicker')
+    const heading = document.getElementById('i-title')
+    const chipsEl = document.getElementById('i-chips')
+    const relsEl = document.getElementById('i-rels')
+    const noteEl = document.getElementById('i-note')
+
+    function render() {
+      const rows = visibleRows()
+      railEl.innerHTML = ''
+      cmdEl.innerHTML = '<div class="ctx">goal-forest ▸ 2 trunks · shared read model · filter: none</div>'
+      for (const row of rows) { railEl.appendChild(railRow(row)); cmdEl.appendChild(cmdRow(row)) }
+      const selectedRow = rows.find(row => row.item.id === ui.selected) ?? rows[0]
+      inspect(selectedRow)
+      return rows
+    }
+
+    function inspect(row) {
+      const { item } = row
+      kicker.textContent = `${item.id} · ${row.kind} · depth ${row.depth}`
+      heading.textContent = item.title
+      const [label, color] = STATE[item.state]
+      chipsEl.innerHTML = `<span class="chip state" style="background:${color}">${label}</span>` +
+        (row.kind === 'ticket' ? `<span class="chip">${item.owner === 'YOU' ? 'OWNER · YOU' : 'EXECUTOR · ' + item.owner}</span>` : '')
+      const rels = []
+      if (item.parent) rels.push([row.kind === 'goal' ? 'sub_goal_of' : 'sub_ticket_of', item.parent])
+      if (row.kind === 'goal') { const r = rollup(item.id); rels.push(['contains', `${r.total} tickets · ${r.running} running · ${r.needs} needs-you（⏎ 换层展开）`]) }
+      if (row.kids) rels.push(['branches into', `${row.kids} sub-${row.kind === 'goal' ? 'goals' : 'tickets'}${row.foldedKids ? '（已折叠，⏎ 展开）' : ''}`])
+      if (item.state === 'done' && item.parent) rels.push(['merge-back', 'state=done ⇒ 渲染为汇回父线'])
+      const dep = depOf(item.id)
+      if (dep) rels.push(['depends_on', `${MODEL.deps.some(d => d.from === item.id) ? `${item.id} depends_on ${dep}` : `${dep} depends_on ${item.id}`}（VibeHub canonical · d 跳转）`])
+      relsEl.innerHTML = rels.map(([key, value]) => `<li><span class="k">${key}</span><span class="v">${value}</span></li>`).join('')
+      noteEl.innerHTML = '<b>同一份 read model。</b>密度切换（t）只换渲染器：行序、选中、折叠、换层状态都不变。'
+    }
+
+    function select(id) { ui.selected = id; render() }
+
+    // ---- keyboard (works in both densities) ----
+    document.addEventListener('keydown', event => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return
+      const target = event.target
+      if (target instanceof HTMLElement && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return
+      const rows = visibleRows()
+      const index = Math.max(0, rows.findIndex(row => row.item.id === ui.selected))
+      const row = rows[index]
+      if (event.key === 'j' || event.key === 'ArrowDown') { event.preventDefault(); select(rows[Math.min(rows.length - 1, index + 1)].item.id) }
+      else if (event.key === 'k' || event.key === 'ArrowUp') { event.preventDefault(); select(rows[Math.max(0, index - 1)].item.id) }
+      else if (event.key === 'Enter') {
+        event.preventDefault()
+        if (row.kind === 'goal') { ui.entered.has(row.item.id) ? ui.entered.delete(row.item.id) : ui.entered.add(row.item.id); render() }
+        else if (row.kids) { ui.folded.has(row.item.id) ? ui.folded.delete(row.item.id) : ui.folded.add(row.item.id); render() }
+      }
+      else if (event.key === 'u') { const goal = row.kind === 'ticket' ? row.item.goal : (row.item.parent ?? row.item.id); ui.entered.delete(goal); ui.selected = goal; render() }
+      else if (event.key === 'd') { const dep = depOf(row.item.id); if (dep) select(dep) }
+      else if (event.key === 'r') {
+        const needy = rows.filter(r => r.item.state === 'needs')
+        if (needy.length) { const next = needy.find(r => rows.indexOf(r) > index) ?? needy[0]; select(next.item.id) }
+      }
+      else if (event.key === 't') { setDensity(document.body.dataset.density === 'rail' ? 'command' : 'rail') }
+    })
+
+    const densityButtons = [...document.querySelectorAll('.density button')]
+    function setDensity(name) {
+      document.body.dataset.density = name
+      for (const btn of densityButtons) btn.setAttribute('aria-pressed', String(btn.dataset.density === name))
+    }
+    for (const btn of densityButtons) btn.addEventListener('click', () => setDensity(btn.dataset.density))
+
+    render()
+  </script>
+</body>
+</html>
