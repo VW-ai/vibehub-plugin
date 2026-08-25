@@ -50,41 +50,36 @@
     .frame { display: grid; grid-template-columns: minmax(380px, 700px) minmax(0, 1fr); overflow: hidden; border: 1px solid #d8ddda; border-radius: 20px; background: #fff; box-shadow: 0 24px 70px rgb(24 45 39 / .12); }
     .surface { min-width: 0; padding: 14px; border-right: 1px solid rgba(100,110,106,.18); }
 
-    /* rail density */
-    .rail { border: 1px solid #e4e8e6; border-radius: 14px; overflow: hidden; }
-    .row { display: grid; grid-template-columns: 82px minmax(0,1fr) auto; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px 0 4px; border-bottom: 1px solid #edf0ee; cursor: pointer; }
-    .row:last-child { border-bottom: 0; }
-    .row { transition: background 140ms var(--ease), box-shadow 140ms var(--ease); }
-    .row:hover { background: #f7f9f8; }
+    /* rail density — F3 连续画布: no row borders, continuous tracks, inline chips */
+    .rail { border: 1px solid #e4e8e6; border-radius: 14px; overflow: hidden; padding: 4px 6px 6px; background: #fff; }
+    .row { display: flex; align-items: center; height: 44px; padding: 0 10px 0 2px; border: 0; border-radius: 10px; cursor: pointer; transition: background 140ms var(--ease), box-shadow 140ms var(--ease); }
+    .row:hover { background: #f2f6f4; }
     .row.hi { background: #f0f6f2; box-shadow: inset 3px 0 0 #bcd4c8; }
     .row.hi-dep { background: #f5f1fb; box-shadow: inset 3px 0 0 var(--dep); }
     .row.sel { background: #eef4f1; box-shadow: inset 3px 0 0 var(--accent); }
     .row.ctx { opacity: .55; }
-    .row-act { opacity: 0; transform: translateX(4px); transition: 140ms var(--ease); border: 0; border-radius: 7px; padding: 5px 10px; font: 700 8.5px "SFMono-Regular", monospace; color: #fff; background: var(--accent); cursor: pointer; }
+    .row-act { opacity: 0; transform: translateX(4px); transition: 140ms var(--ease); border: 0; border-radius: 7px; padding: 5px 10px; font: 700 8.5px "SFMono-Regular", monospace; color: #fff; background: var(--accent); cursor: pointer; flex: none; }
     .row-act[data-tone="needs"] { background: var(--needs); }
     .row-act[data-tone="running"] { background: var(--running); }
     .row-act[data-tone="draft"], .row-act[data-tone="done"] { background: #55605d; }
     .row:hover .row-act, .row.sel .row-act { opacity: 1; transform: none; }
-    .row .glyph { width: 82px; height: 44px; flex: none; }
-    .row .t { min-width: 0; display: flex; align-items: baseline; gap: 8px; overflow: hidden; }
-    .row .t strong { font-size: 11px; letter-spacing: -.015em; white-space: nowrap; }
-    .row .t small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #7a8581; font: 8px "SFMono-Regular", monospace; }
-    .row .end { display: flex; gap: 5px; }
-    .lid { font-style: normal; font-weight: 700; }
-    .lid.project { color: var(--lv-project); } .lid.category { color: var(--lv-category); }
-    .lid.goal { color: var(--lv-goal); } .lid.task { color: var(--lv-task); }
-    .row.goal { background: #fdf9fb; }
-    .row.goal.sel { background: #eef4f1; }
-    .row.project { min-height: 54px; background: linear-gradient(180deg, #eef4f1, #e9efec); border-bottom: 1px solid #d8e2dd; }
-    .row.project .glyph { height: 54px; }
-    .row.project .t strong { font-size: 13.5px; letter-spacing: -.02em; color: var(--ink); }
+    .row .glyph { flex: none; }
+    .ttl { flex: none; margin-left: 6px; font-size: 11.5px; font-weight: 700; letter-spacing: -.015em; white-space: nowrap; }
+    .rchips { flex: none; display: inline-flex; gap: 4px; margin-left: 10px; }
+    .rmeta { min-width: 0; flex: 0 1 auto; margin-left: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #8a948f; font: 8.5px "SFMono-Regular", monospace; }
+    .rspace { flex: 1; min-width: 8px; }
+    .row.goal { background: transparent; }
+    .row.goal:hover { background: #f2f6f4; }
+    .row.project { height: 54px; margin: 2px -6px 0; padding-left: 8px; border-radius: 0; background: linear-gradient(180deg, #eef4f1, #e9efec); }
+    .row.project .ttl { font-size: 13.5px; }
     .row.project.sel { background: #e6ece9; }
-    .row.category { min-height: 40px; background: #f0f7f9; }
-    .row.category .t strong { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: #46514d; }
-    .row.dim .t strong, .row.dim .t small { color: #9aa4a0; }
-    .glyph path { fill: none; stroke: #9fada7; stroke-width: 3; stroke-linecap: round; }
+    .row.category { height: 40px; margin: 0 -6px; padding-left: 8px; border-radius: 0; background: #f0f7f9; }
+    .row.category .ttl { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: #46514d; }
+    .row.category.sel { background: #e6f0f3; }
+    .row.dim .ttl, .row.dim .rmeta { color: #9aa4a0; }
+    .glyph path { fill: none; stroke: #9fada7; stroke-width: 2.5; stroke-linecap: round; }
     .glyph path.m { stroke: var(--done); }
-    .glyph circle { stroke-width: 3; fill: #fff; }
+    .glyph circle { stroke-width: 2.5; fill: #fff; }
     .cline.ctx { opacity: .55; }
     .g-done { stroke: var(--done); fill: var(--done) !important; }
     .g-active { stroke: var(--accent); }
@@ -92,6 +87,9 @@
     .g-running { stroke: var(--running); }
     .g-needs { stroke: var(--needs); }
     .g-draft { stroke: var(--draft); stroke-dasharray: 2.5 2.5; }
+    .lid { font-style: normal; font-weight: 700; }
+    .lid.project { color: var(--lv-project); } .lid.category { color: var(--lv-category); }
+    .lid.goal { color: var(--lv-goal); } .lid.task { color: var(--lv-task); }
     .chip { display: inline-flex; align-items: center; padding: 2px 6px; border: 1px solid var(--line); border-radius: 6px; background: #fff; font: 700 7.5px "SFMono-Regular", monospace; color: #55605d; white-space: nowrap; }
     .chip.you { border-color: #c6d3ef; background: #eef2fb; color: #2f5296; }
     .chip.agent { border-color: #bfe0d0; background: #e9f5ef; color: #1f6e4c; }
@@ -100,10 +98,10 @@
     .chip.merge { border-color: #bfe0d0; color: var(--done); }
     .chip.dep { border-color: #d8c8f0; color: var(--dep); }
     .chip.enter { border-color: transparent; background: #17201e; color: #fff; }
-    .goal-body { margin: 6px 12px 12px 64px; border: 1.5px dashed #c3cbc7; border-radius: 12px; background: #fcfdfc; overflow: hidden; }
+    .goal-body { margin: 2px 4px 8px 44px; border: 0; border-radius: 12px; background: #f7faf8; overflow: hidden; padding: 2px 4px 4px; }
     .goal-body-label { padding: 7px 12px 3px; color: #98a29e; font: 700 7.5px "SFMono-Regular", monospace; letter-spacing: .07em; text-transform: uppercase; }
-    .goal-body .row { background: transparent; border-bottom-color: #f0f3f1; }
-    .goal-body .row:last-child { border-bottom: 0; }
+    .goal-body .row { background: transparent; }
+    .goal-body .row:hover { background: #eef4f0; }
 
     /* command density */
     .cmd { display: none; border-radius: 14px; background: #101413; color: #cdd6d2; padding: 12px 14px 8px; font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 10.5px; line-height: 2; overflow-x: auto; }
@@ -492,7 +490,8 @@
         : row.kind === 'category'
           ? `<rect x="${x - 6.5}" y="${mid - 6.5}" width="13" height="13" rx="3" fill="#fff" stroke="var(--lv-category)" stroke-width="2.5" transform="rotate(45 ${x} ${mid})"/>`
           : `<circle class="${cls}" cx="${x}" cy="${mid}" r="${row.kind === 'goal' ? 7 : row.kind === 'ticket' ? 6 : 5}"/>`
-      return `<svg class="glyph" viewBox="0 0 82 ${h}" style="height:${h}px">${trunkLines}${fork}${ownTrack}${merge}${node}</svg>`
+      const w = x + 16
+      return `<svg class="glyph" width="${w}" viewBox="0 0 ${w} ${h}" style="height:${h}px">${trunkLines}${fork}${ownTrack}${merge}${node}</svg>`
     }
     // project → goal tickets → task tickets: aggregate a project across its goal tickets
     function categoryRollup(catId) {
@@ -518,9 +517,8 @@
         const nGoals = row.kind === 'project'
           ? MODEL.goals.filter(g => g.project === item.id).length
           : MODEL.goals.filter(g => g.category === item.id).length
-        const meta = `${row.kind} · ${row.kind === 'project' ? MODEL.categories.filter(c => c.project === item.id).length + ' categories · ' : ''}${nGoals} goal tickets · ${r.total} task tickets · ${r.running} running · ${r.needs} needs-you`
-        div.innerHTML = `${glyphSvg(row)}<div class="t" style="margin-left:${row.depth * 16}px"><strong><em class="lid ${row.kind}">${item.id}</em> · ${item.title}</strong><small>${meta}</small></div>` +
-          `<div class="end"><span class="chip enter">${row.foldedKids ? '展开 ▾' : '收起 ▴'}</span></div>`
+        const meta = `${row.kind === 'project' ? MODEL.categories.filter(c => c.project === item.id).length + ' categories · ' : ''}${nGoals} goal tickets · ${r.total} task tickets · ${r.running} running · ${r.needs} needs-you`
+        div.innerHTML = `${glyphSvg(row)}<span class="ttl"><em class="lid ${row.kind}">${item.id}</em> · ${item.title}</span><span class="rmeta">${meta}</span><span class="rspace"></span><span class="chip enter">${row.foldedKids ? '展开 ▾' : '收起 ▴'}</span>`
         div.dataset.id = item.id
         attachHover(div, row)
         div.addEventListener('click', () => {
@@ -543,13 +541,10 @@
       if (item.state === 'done' && item.parent) chips.push('<span class="chip merge">MERGED ↩</span>')
       else chips.push(`<span class="chip state s-${item.state}">${STATE[item.state][0]}</span>`)
       if (row.kind === 'goal' && ui.view === 'all') chips.push(`<span class="chip enter">${row.entered ? '收起 ▴' : '展开 tickets ▾'}</span>`)
-      // hover-revealed quick action, toned by state
       const ROW_ACT = { ready: 'Start ▸', running: 'Open ⚡', needs: 'Review', draft: 'Refine', done: 'View', active: row.entered ? 'Focus' : 'Open' }
-      chips.push(`<button type="button" class="row-act" data-tone="${item.state}">${ROW_ACT[item.state]}</button>`)
-      // keep the dot→title gap constant: the title indents along with the node's depth
-      const indent = (row.kind === 'goal' ? row.depth : row.relDepth) * 16
       const lvl = row.kind === 'goal' ? 'goal' : 'task'
-      div.innerHTML = `${glyphSvg(row)}<div class="t" style="margin-left:${indent}px"><strong><em class="lid ${lvl}">${item.id}</em> · ${item.title}</strong><small>${meta}</small></div><div class="end">${chips.join('')}</div>`
+      // F3 continuous canvas: title pinned to its node, chips inline after it, meta after chips, action floats right on hover
+      div.innerHTML = `${glyphSvg(row)}<span class="ttl"><em class="lid ${lvl}">${item.id}</em> · ${item.title}</span><span class="rchips">${chips.join('')}</span><span class="rmeta">${meta}</span><span class="rspace"></span><button type="button" class="row-act" data-tone="${item.state}">${ROW_ACT[item.state]}</button>`
       div.dataset.id = item.id
       attachHover(div, row)
       div.querySelector('.row-act')?.addEventListener('click', event => {
