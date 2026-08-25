@@ -70,6 +70,9 @@
     .row .end { display: flex; gap: 5px; }
     .row.goal { background: #fbfcfb; }
     .row.goal.sel { background: #eef4f1; }
+    .row.project { min-height: 38px; background: #eef1ef; border-bottom: 1px solid #e0e5e2; }
+    .row.project .t strong { font-size: 10px; letter-spacing: .05em; text-transform: uppercase; color: #46514d; }
+    .row.project.sel { background: #e6ece9; }
     .row.dim .t strong, .row.dim .t small { color: #9aa4a0; }
     .glyph path { fill: none; stroke: #9fada7; stroke-width: 3; stroke-linecap: round; }
     .glyph path.m { stroke: var(--done); }
@@ -204,8 +207,8 @@
 
   <main class="main">
     <section class="intro">
-      <h1>Goal 包含 Ticket，Ticket 拆出 Task。</h1>
-      <p>三个名词，两个边界：<b>Goal</b> 之间组成关系森林；进入一个 Goal，它的 <b>Tickets</b> 在 Goal 体内（虚线容器）展开；一个 Ticket 拆出 <b>Tasks</b>（task_of），Task 完成即汇回。A 的 rail 是默认外观；按 <b class="mono">t</b> 换成 D 的深色命令队列——行、选中、折叠、换层状态完全共享，因为两种密度渲染<b>同一份 read model</b>。<b class="mono">j / k</b> 移动，<b class="mono">⏎</b> 进入 Goal 或折叠分支，<b class="mono">u</b> 回森林，<b class="mono">d</b> 在依赖两端跳转，<b class="mono">r</b> 跳下一个 needs-you。</p>
+      <h1>Project 装 Goal tickets，Goal ticket 装 Task tickets。</h1>
+      <p>只有两种 ticket：<b>goal ticket</b> 与 <b>task ticket</b>；更大的范畴是 <b>Project</b>（project → n×goal tickets → n×task tickets）。Goal tickets 之间组成关系森林；进入一个 goal ticket，它的 task tickets 在体内（虚线容器）展开；task ticket 可继续拆 sub-task（task_of），完成即汇回。A 的 rail 是默认外观；按 <b class="mono">t</b> 换成 D 的深色命令队列——行、选中、折叠、换层状态完全共享，因为两种密度渲染<b>同一份 read model</b>。<b class="mono">j / k</b> 移动，<b class="mono">⏎</b> 进入 Goal 或折叠分支，<b class="mono">u</b> 回森林，<b class="mono">d</b> 在依赖两端跳转，<b class="mono">r</b> 跳下一个 needs-you。</p>
     </section>
 
     <div class="frame">
@@ -228,14 +231,18 @@
   <script>
     // ---- the single read model both densities render ----
     const MODEL = {
+      projects: [
+        { id: 'PRJ-HUB', title: 'Personal Hub', desc: '把个人工作收进一个系统' },
+        { id: 'PRJ-CLIENT', title: 'Client delivery', desc: '客户项目交付线' },
+      ],
       goals: [
-        { id: 'G-02', title: 'Run my work through one personal hub', state: 'active', parent: null,
+        { id: 'G-02', title: 'Run my work through one personal hub', state: 'active', parent: null, project: 'PRJ-HUB',
           outcome: '所有个人工作经过一个 hub 流转：捕获、拆解、执行、回看，都不再散落在聊天窗口里。', created: 'human · 2026-08-17' },
-        { id: 'G-03', title: 'Codify the manual registry', state: 'done', parent: 'G-02',
+        { id: 'G-03', title: 'Codify the manual registry', state: 'done', parent: 'G-02', project: 'PRJ-HUB',
           outcome: '手工登记簿的隐性流程被写成显式约定，成为 hub 数据模型的依据。', created: 'human · 2026-08-18' },
-        { id: 'G-04', title: 'Launch a personal ticket hub', state: 'active', parent: 'G-02',
+        { id: 'G-04', title: 'Launch a personal ticket hub', state: 'active', parent: 'G-02', project: 'PRJ-HUB',
           outcome: 'CLI + 双宿主捕获的 MVP 每天真实使用，投影稳定后再长出 Web。', created: 'human · 2026-08-19' },
-        { id: 'G-07', title: 'Keep the client project unblocked', state: 'active', parent: null,
+        { id: 'G-07', title: 'Keep the client project unblocked', state: 'active', parent: null, project: 'PRJ-CLIENT',
           outcome: '客户交付线上的每个等待项都有明确的下一步和责任人。', created: 'human · 2026-08-22' },
       ],
       tickets: [
@@ -328,8 +335,12 @@
         }
         subs.forEach((sub, i) => pushGoal(sub, depth + 1, i === subs.length - 1))
       }
-      const roots = MODEL.goals.filter(goal => goal.parent === null)
-      roots.forEach((goal, i) => pushGoal(goal, 0, i === roots.length - 1))
+      // project → n × goal tickets → n × task tickets
+      for (const project of MODEL.projects) {
+        rows.push({ kind: 'project', item: project, depth: 0, isLast: false, kids: 0 })
+        const roots = MODEL.goals.filter(goal => goal.parent === null && goal.project === project.id)
+        roots.forEach((goal, i) => pushGoal(goal, 0, i === roots.length - 1))
+      }
       return rows
     }
 
@@ -337,12 +348,16 @@
     // with non-active ancestor tickets kept as dimmed context
     function workingRows() {
       const rows = []
-      const preorder = []
-      const walk = goal => { preorder.push(goal); childGoals(goal.id).forEach(walk) }
-      MODEL.goals.filter(goal => goal.parent === null).forEach(walk)
       const branchActive = record => isActive(record) || childTickets(record.id).some(branchActive)
-      for (const goal of preorder) {
+      const preorder = []
+      for (const project of MODEL.projects) {
+        const walk = goal => { preorder.push({ goal, project }); childGoals(goal.id).forEach(sub => walk(sub)) }
+        MODEL.goals.filter(goal => goal.parent === null && goal.project === project.id).forEach(walk)
+      }
+      const seenProjects = new Set()
+      for (const { goal, project } of preorder) {
         if (!MODEL.tickets.some(ticket => ticket.goal === goal.id && branchActive(ticket))) continue
+        if (!seenProjects.has(project.id)) { seenProjects.add(project.id); rows.push({ kind: 'project', item: project, depth: 0, isLast: false, kids: 0 }) }
         rows.push({ kind: 'goal', item: goal, depth: 0, isLast: false, kids: 0, entered: true })
         const pushW = (record, relDepth, isLast) => {
           if (!branchActive(record)) return
@@ -382,15 +397,32 @@
       const radius = row.kind === 'goal' ? 7 : row.kind === 'ticket' ? 6 : 5
       return `<svg class="glyph" viewBox="0 0 62 44">${trunkLines}${fork}${ownTrack}${merge}<circle class="${cls}" cx="${x}" cy="22" r="${radius}"/></svg>`
     }
+    // project → goal tickets → task tickets: aggregate a project across its goal tickets
+    function projectRollup(projectId) {
+      return MODEL.goals.filter(goal => goal.parent === null && goal.project === projectId)
+        .reduce((acc, goal) => {
+          const r = rollup(goal.id)
+          return { total: acc.total + r.total, running: acc.running + r.running, needs: acc.needs + r.needs, done: acc.done + r.done }
+        }, { total: 0, running: 0, needs: 0, done: 0 })
+    }
     function railRow(row) {
       const { item } = row
       const div = document.createElement('div')
       div.className = `row ${row.kind}${item.state === 'done' ? ' dim' : ''}${row.ctx ? ' ctx' : ''}${ui.selected === item.id ? ' sel' : ''}`
+      if (row.kind === 'project') {
+        const r = projectRollup(item.id)
+        div.innerHTML = `<svg class="glyph" viewBox="0 0 62 44"><rect x="9" y="17" width="11" height="11" rx="3" fill="none" stroke="#46514d" stroke-width="2.5"/></svg>` +
+          `<div class="t"><strong>${item.id} · ${item.title}</strong><small>project · ${MODEL.goals.filter(g => g.project === item.id).length} goal tickets · ${r.total} task tickets · ${r.running} running · ${r.needs} needs-you</small></div><div class="end"></div>`
+        div.dataset.id = item.id
+        attachHover(div, row)
+        div.addEventListener('click', () => select(item.id))
+        return div
+      }
       const meta = row.kind === 'goal'
-        ? `${rollup(item.id).total} tickets · ${rollup(item.id).running} running · ${rollup(item.id).needs} needs-you`
+        ? `goal ticket · ${rollup(item.id).total} task tickets · ${rollup(item.id).running} running · ${rollup(item.id).needs} needs-you`
         : row.kind === 'ticket'
-          ? ['ticket', row.kids ? `${row.kids} tasks${row.foldedKids ? ' · folded ▸' : ''}` : 'no tasks'].join(' · ')
-          : [`task of ${item.parent}`, row.kids ? `${row.kids} sub-tasks${row.foldedKids ? ' · folded ▸' : ''}` : '', item.state === 'done' ? 'merged back ↩' : ''].filter(Boolean).join(' · ')
+          ? ['task ticket', row.kids ? `${row.kids} sub-tasks${row.foldedKids ? ' · folded ▸' : ''}` : ''].filter(Boolean).join(' · ')
+          : [`task ticket · task_of ${item.parent}`, row.kids ? `${row.kids} sub-tasks${row.foldedKids ? ' · folded ▸' : ''}` : '', item.state === 'done' ? 'merged back ↩' : ''].filter(Boolean).join(' · ')
       const chips = []
       if (row.kind !== 'goal') chips.push(`<span class="chip ${item.owner === 'YOU' ? 'you' : 'agent'}">${item.owner}</span>`)
       if (item.priority) chips.push(`<span class="chip prio">${item.priority}</span>`)
@@ -423,8 +455,13 @@
     function relatedIds(row) {
       const { item } = row
       const soft = new Set()
+      if (row.kind === 'project') {
+        MODEL.goals.filter(goal => goal.project === item.id).forEach(goal => soft.add(goal.id))
+        return { soft: [...soft], dep: null }
+      }
       if (item.parent) soft.add(item.parent)
       if (row.kind === 'goal') {
+        if (item.project) soft.add(item.project)
         childGoals(item.id).forEach(goal => soft.add(goal.id))
         rootTickets(item.id).forEach(ticket => soft.add(ticket.id))
       } else {
@@ -450,6 +487,14 @@
       const { item } = row
       const div = document.createElement('div')
       div.className = `cline${row.ctx ? ' ctx' : ''}${ui.selected === item.id ? ' sel' : ''}`
+      if (row.kind === 'project') {
+        const r = projectRollup(item.id)
+        div.innerHTML = `<span class="g">▣ </span><span class="id">${item.id}</span> <span class="g">${item.title.toLowerCase()} · project · ${r.total} task tickets${r.needs ? ` · ` : ''}</span>${r.needs ? `<span class="c-needs">${r.needs} needs-you</span>` : ''}`
+        div.dataset.id = item.id
+        attachHover(div, row)
+        div.addEventListener('click', () => select(item.id))
+        return div
+      }
       const contained = row.kind !== 'goal'
       const depth = contained ? row.relDepth : row.depth
       const indent = contained
@@ -462,7 +507,7 @@
       if (item.state === 'done' && item.parent) tokens.push('<span class="c-done">done merged↩</span>')
       else if (item.state === 'running') tokens.push(`<span class="c-running">running</span> <span class="c-agent">${item.owner.toLowerCase()}</span>`)
       else if (item.state === 'needs') tokens.push('<span class="c-needs">needs-you</span>')
-      else if (row.kind === 'goal') tokens.push(row.entered ? `<span class="g">${rollup(item.id).total} tickets inside · entered</span>` : `<span class="g">${rollup(item.id).total} tickets</span> <span class="c-needs">${rollup(item.id).needs ? rollup(item.id).needs + ' needs-you' : ''}</span>`)
+      else if (row.kind === 'goal') tokens.push(row.entered ? `<span class="g">${rollup(item.id).total} task tickets · entered</span>` : `<span class="g">${rollup(item.id).total} tickets</span> <span class="c-needs">${rollup(item.id).needs ? rollup(item.id).needs + ' needs-you' : ''}</span>`)
       else tokens.push(`<span class="c-${item.state}">${item.state}</span>`)
       if (row.kind === 'task') tokens.push('<span class="g">task</span>')
       const dep = depOf(item.id)
@@ -493,7 +538,7 @@
           if (row.entered) {
             const body = document.createElement('div')
             body.className = 'goal-body'
-            body.innerHTML = `<div class="goal-body-label">inside ${row.item.id} · tickets &amp; tasks</div>`
+            body.innerHTML = `<div class="goal-body-label">inside ${row.item.id} · task tickets</div>`
             railEl.appendChild(body)
             bodies.set(row.item.id, body)
           }
@@ -505,7 +550,7 @@
           cmdLabelled.add(row.container)
           const label = document.createElement('div')
           label.className = 'cline'
-          label.innerHTML = `<span class="g">${'  '.repeat(row.goalDepth + 1)}┊ inside ${row.container}</span>`
+          label.innerHTML = `<span class="g">${'  '.repeat(row.goalDepth + 1)}┊ inside ${row.container} · task tickets</span>`
           cmdEl.appendChild(label)
         }
         cmdEl.appendChild(cmdRow(row))
@@ -528,19 +573,31 @@
         ${i > 0 ? `<span class="step-line${i <= at ? ' on' : ''}"></span>` : ''}
         <span class="step${i < at ? ' on' : i === at ? (state === 'PROVEN' ? ' on' : ' cur') : ''}"><i></i><span>${step}</span></span>`).join('')}</div>`
     }
+    const KIND_NAME = { project: 'project', goal: 'goal ticket', ticket: 'task ticket', task: 'task ticket' }
     function inspect(row) {
       lastRow = row
       const { item } = row
+      if (row.kind === 'project') {
+        const r = projectRollup(item.id)
+        kicker.textContent = `${item.id} · project`
+        heading.textContent = item.title
+        chipsEl.innerHTML = `<span class="chip">${MODEL.goals.filter(g => g.project === item.id).length} GOAL TICKETS</span><span class="chip">${r.total} TASK TICKETS</span>`
+        document.getElementById('i-body').innerHTML =
+          `<p class="i-outcome">${item.desc}</p>` +
+          `<div class="i-sec"><h4>progress · task tickets merged</h4><div class="i-progress"><div class="track"><div class="fill" style="width:${r.total ? Math.round(r.done / r.total * 100) : 0}%"></div></div><span class="num">${r.done}/${r.total}</span></div></div>` +
+          `<div class="i-sec"><h4>structure</h4><ul class="rels"><li><span class="k">contains</span><span class="v">project → n × goal tickets → n × task tickets；goal ticket 是方向，task ticket 是可执行工作</span></li><li><span class="k">attention</span><span class="v">${r.running} running · ${r.needs} needs-you</span></li></ul></div>`
+        return
+      }
       kicker.textContent = row.kind === 'goal'
-        ? `${item.id} · goal · ${item.created ?? ''}`
-        : `${item.id} · ${row.kind} · in ${item.goal}${item.parent ? ` · task_of ${item.parent}` : ''}`
+        ? `${item.id} · goal ticket · in ${item.project ?? ''} · ${item.created ?? ''}`
+        : `${item.id} · ${KIND_NAME[row.kind]} · in ${item.goal}${item.parent ? ` · task_of ${item.parent}` : ''}`
       heading.textContent = item.title
       const [label, color] = STATE[item.state]
       chipsEl.innerHTML = `<span class="chip state" style="background:${color}">${label}</span>` +
         (row.kind !== 'goal' ? `<span class="chip">${item.owner === 'YOU' ? 'OWNER · YOU' : 'EXECUTOR · ' + item.owner}</span>` : '') +
         (item.priority ? `<span class="chip prio">${item.priority}</span>` : '') +
         (item.deliveryState ? `<span class="chip deliv">${item.deliveryState}</span>` : '') +
-        (row.kind === 'goal' ? `<span class="chip">${rollup(item.id).total} TICKETS</span>` : '')
+        (row.kind === 'goal' ? `<span class="chip">${rollup(item.id).total} TASK TICKETS</span>` : '')
 
       // tabbed detail: everything associated with the record, one tab per concern
       const hasContract = !!(item.scopeIn || item.debugFirst || item.accept?.length)
@@ -564,7 +621,7 @@
         if (row.kind === 'goal') {
           const r = rollup(item.id)
           const pct = r.total ? Math.round(r.done / r.total * 100) : 0
-          parts.push(`<div class="i-sec"><h4>progress · tickets merged</h4><div class="i-progress"><div class="track"><div class="fill" style="width:${pct}%"></div></div><span class="num">${r.done}/${r.total}</span></div></div>`)
+          parts.push(`<div class="i-sec"><h4>progress · goal 内 task tickets merged</h4><div class="i-progress"><div class="track"><div class="fill" style="width:${pct}%"></div></div><span class="num">${r.done}/${r.total}</span></div></div>`)
         } else if (row.kids) {
           const kids = childTickets(item.id)
           const doneKids = kids.filter(kid => kid.state === 'done').length
@@ -599,8 +656,8 @@
       if (ui.itab === 'overview') {
         const rels = []
         if (item.parent) rels.push([row.kind === 'goal' ? 'sub_goal_of' : 'task_of', item.parent])
-        if (row.kind === 'goal') { const r = rollup(item.id); rels.push(['contains', `${r.total} tickets · ${r.running} running · ${r.needs} needs-you（点行展开）`]) }
-        if (row.kids) rels.push(['branches into', `${row.kids} ${row.kind === 'goal' ? 'sub-goals' : row.kind === 'ticket' ? 'tasks' : 'sub-tasks'}${row.foldedKids ? '（已折叠，⏎ 展开）' : ''}`])
+        if (row.kind === 'goal') { const r = rollup(item.id); rels.push(['contains', `${r.total} task tickets · ${r.running} running · ${r.needs} needs-you（点行展开）`]) }
+        if (row.kids) rels.push(['branches into', `${row.kids} ${row.kind === 'goal' ? 'sub-goal tickets' : 'sub-task tickets'}${row.foldedKids ? '（已折叠，⏎ 展开）' : ''}`])
         if (item.state === 'done' && item.parent) rels.push(['merge-back', 'state=done ⇒ 汇回父线'])
         const dep = depOf(item.id)
         if (dep) rels.push(['depends_on', `${MODEL.deps.some(d => d.from === item.id) ? `${item.id} depends_on ${dep}` : `${dep} depends_on ${item.id}`}（VibeHub canonical · d 跳转）`])

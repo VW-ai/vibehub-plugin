@@ -33,6 +33,8 @@ Codex ────────┼─► MCP server（stdio, local）─► vh-pe
 
 命名统一 `hub_` 前缀，snake_case；每个工具有 JSON Schema 的 input/output 契约（进 contracts/，配 fixtures）。**动词即生命周期**：工具不发明 CLI 没有的能力。
 
+名词对齐（2026-08-25 定版）：**Project → n × goal tickets → n × task tickets**；只有两种 ticket 类型（`type: goal | task`），Project 用已接受的 `personal-project` schema。因此 `hub_goals` 按 project 分组返回 goal tickets；`hub_capture` 默认捕获 task ticket（可指定 `type: goal` 与 project）；原 `hub_goal_add` / `hub_goal_link` 即「建 goal ticket / 挂 project_refs 与 sub_goal_of」。
+
 ### v1 · 读 + 捕获（先让 Agent 用起来，风险最低）
 
 | 工具 | 作用 | 关键输入 | 输出要点 |

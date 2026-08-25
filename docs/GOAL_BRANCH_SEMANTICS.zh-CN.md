@@ -23,6 +23,12 @@
 
 即三个名词、两个边界：**Goal 包含 Ticket**（Ticket 必须渲染在 Goal 体内，视觉上和 Goal 森林明确分开，不做平级兄弟行）；**Ticket 拆出 Task**（Ticket 的分解产物叫 Task，不再叫 sub-ticket，存储关系为 `task_of`）。Task 可以继续拆 sub-task，深度规则不变。
 
+第四条修正（2026-08-25，最终名词定版）：
+
+> There are only **2 types of tickets**: goal tickets and task tickets. There is also a bigger category: **Project**. Project → n × goal tickets → n × task tickets.
+
+定版结构：**Project（更大范畴，非 ticket）→ n × goal tickets → n × task tickets**。只有两种 ticket 类型；goal ticket 是方向与聚合，task ticket 是可执行工作（可继续拆 sub-task，`task_of` 不变；goal ticket 之间仍可 `sub_goal_of` 分支/汇回）。契约上这**更简单了**：`personal-project` schema 已被接受、`personal_ticket` 已有 `project_refs`——所以只需给 `personal_ticket` 加一个 `type: goal | task` 字段，替代此前"新建 personal_goal 记录"的草案；本文其余各节的「Goal」读作 goal ticket，「Ticket/Task」读作 task ticket。
+
 ## 2. Branch 语义（精确定义）
 
 一条 branch 只能表示下面三种关系之一，三种边永远视觉可区分：
