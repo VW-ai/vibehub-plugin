@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Three fixes for the gapped rail rows">
-  <title>Rail 行距修复 · 三个变体</title>
+  <title>Rail 行距修复 · 六个变体</title>
   <style>
     :root {
       color-scheme: light;
@@ -73,12 +73,47 @@
     .f3 .meta { margin-left: 10px; color: #8a948f; font: 8.5px "SFMono-Regular", monospace; white-space: nowrap; }
     .f3 .inline-chips { display: inline-flex; gap: 4px; margin-left: 10px; }
     .f3 .cat-band { height: 34px; display: flex; align-items: center; background: #f0f7f9; border-radius: 10px 10px 0 0; }
+
+    /* ============ F4 · 缩进树 ============ */
+    .f4 .row { display: flex; align-items: center; height: 32px; padding: 0 12px; }
+    .f4 .row + .row { border-top: 1px solid #f4f6f5; }
+    .f4 .row:hover { background: #f7f9f8; }
+    .f4 .elbow { flex: none; color: #c3cbc7; font: 11px "SFMono-Regular", monospace; white-space: pre; }
+    .f4 .nd { flex: none; width: 9px; height: 9px; border-radius: 50%; border: 2.5px solid; margin: 0 8px 0 2px; background: #fff; }
+    .f4 .nd.done { background: var(--done); border-color: var(--done); }
+    .f4 .nd.active { border-color: var(--accent); }
+    .f4 .dm { flex: none; width: 11px; height: 11px; border: 2.5px solid var(--lv-category); border-radius: 3px; transform: rotate(45deg); margin: 0 8px 0 0; background: #fff; }
+    .f4 strong { font-size: 10.5px; white-space: nowrap; }
+    .f4 .meta { margin-left: 8px; color: #98a29e; font: 8px "SFMono-Regular", monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .f4 .end { margin-left: auto; display: flex; gap: 4px; }
+    .f4 .cat { background: #f0f7f9; }
+
+    /* ============ F5 · 嵌套层带 ============ */
+    .f5 .band-cat { background: #f0f7f9; border-radius: 14px; padding: 4px 0 8px; }
+    .f5 .band-goalbody { margin: 2px 10px 6px 34px; background: #fff; border-radius: 10px; box-shadow: inset 3px 0 0 #d9e4de; padding: 2px 0; }
+    .f5 .row { display: flex; align-items: center; height: 36px; padding: 0 14px 0 10px; border-radius: 8px; }
+    .f5 .row:hover { background: rgb(23 32 30 / .035); }
+    .f5 svg.g { flex: none; height: 36px; }
+    .f5 strong { font-size: 11px; white-space: nowrap; }
+    .f5 .meta { margin-left: 9px; color: #8a948f; font: 8px "SFMono-Regular", monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .f5 .end { margin-left: auto; display: flex; gap: 4px; }
+
+    /* ============ F6 · 左轨右表 ============ */
+    .f6 .row { display: grid; grid-template-columns: 64px minmax(0,1fr); align-items: center; height: 32px; }
+    .f6 .row:hover .txt { background: #f7f9f8; }
+    .f6 .gut { height: 32px; border-right: 1px solid #eef1ef; }
+    .f6 .txt { display: flex; align-items: center; height: 100%; padding: 0 12px; min-width: 0; }
+    .f6 .row + .row .txt { box-shadow: inset 0 1px 0 #f4f6f5; }
+    .f6 strong { font-size: 10.5px; white-space: nowrap; }
+    .f6 .meta { margin-left: 9px; color: #98a29e; font: 8px "SFMono-Regular", monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .f6 .end { margin-left: auto; display: flex; gap: 4px; }
+    .f6 .cat .txt { background: #f0f7f9; }
   </style>
 </head>
 <body>
   <main class="main">
-    <h1>Rail 行距修复 · 三个变体</h1>
-    <p class="sub">当前问题：① 节点与标题之间双重缩进留下大片空白；② 行高 + 行边框把轨道切成一段段残线；③ 悬浮的虚线容器割断了连续性，chips 又被推到最右。三个变体分别用不同策略修，同一段数据（CAT-CORE → G-02 / G-03 已展开 / G-04）。</p>
+    <h1>Rail 行距修复 · 六个变体</h1>
+    <p class="sub">当前问题：① 节点与标题之间双重缩进留下大片空白；② 行高 + 行边框把轨道切成一段段残线；③ 悬浮的虚线容器割断了连续性，chips 又被推到最右。六个变体分别用不同策略修，同一段数据（CAT-CORE → G-02 / G-03 已展开 / G-04）。</p>
 
     <!-- ============ F1 ============ -->
     <section class="variant f1">
@@ -120,6 +155,50 @@
         <div class="row"><svg class="g" width="68" height="40"><path stroke-width="2.5" d="M14 0 V40 M28 0 V40 M42 0 V6 C42 14 48 20 56 20"/><path class="m" stroke-width="2.5" d="M56 20 C52 28 46 31 42 34"/><circle cx="56" cy="20" r="4.5" class="nd-done" stroke-width="2.5"/></svg><strong style="color:#7a8581"><em class="lid task">P-002</em> · Record the branch conventions</strong><div class="inline-chips"><span class="chip you">YOU</span><span class="chip state s-done">DONE</span></div></div>
         <div class="row"><svg class="g" width="54" height="40"><path stroke-width="2.5" d="M14 0 V40 M14 6 C14 14 20 20 28 20"/><circle cx="28" cy="20" r="6" class="nd-active" stroke-width="2.5" fill="#fff"/></svg><strong><em class="lid goal">G-04</em> · Launch a personal ticket hub</strong><div class="inline-chips"><span class="chip state s-active">ACTIVE</span><span class="chip state s-needs">1 NEEDS YOU</span></div><span class="meta">7 tasks · 1 running</span></div>
       </div></div>
+    </section>
+
+    <!-- ============ F4 ============ -->
+    <section class="variant f4">
+      <div class="vh"><b>F4 · 缩进树</b><span>32px 行高 · 去掉 git 轨道，用文件树肘线 + 缩进表达层级 · 分支几何只留给详情页</span></div>
+      <p class="vnote">最安静的修法：rail 承认自己是列表——层级用缩进和 └ 肘线，节点只剩状态圆点；没有任何轨道线可以被切断，也就没有残线问题。真正的分支图（fork/汇回曲线）只在详情页出现。</p>
+      <div class="card">
+        <div class="row cat"><span class="dm"></span><strong><em class="lid category">CAT-CORE</em> · CORE SYSTEM</strong><span class="meta">3 goals · 9 tasks</span><div class="end"><span class="chip">收起</span></div></div>
+        <div class="row"><span class="elbow">  ├─ </span><span class="nd active"></span><strong><em class="lid goal">G-02</em> · Run my work through one personal hub</strong><span class="meta">9 tasks · 1 running</span><div class="end"><span class="chip state s-active">ACTIVE</span></div></div>
+        <div class="row"><span class="elbow">  ├─ </span><span class="nd done"></span><strong><em class="lid goal">G-03</em> · Codify the manual registry</strong><span class="meta">2 tasks · merged ↩</span><div class="end"><span class="chip merge">MERGED ↩</span></div></div>
+        <div class="row"><span class="elbow">  │   ├─ </span><span class="nd done"></span><strong style="color:#7a8581"><em class="lid task">P-001</em> · Write the workflow handbook</strong><span class="meta">merged ↩</span><div class="end"><span class="chip you">YOU</span><span class="chip state s-done">DONE</span></div></div>
+        <div class="row"><span class="elbow">  │   └─ </span><span class="nd done"></span><strong style="color:#7a8581"><em class="lid task">P-002</em> · Record the branch conventions</strong><span class="meta">merged ↩</span><div class="end"><span class="chip you">YOU</span><span class="chip state s-done">DONE</span></div></div>
+        <div class="row"><span class="elbow">  └─ </span><span class="nd active"></span><strong><em class="lid goal">G-04</em> · Launch a personal ticket hub</strong><span class="meta">7 tasks · 1 running · 1 needs-you</span><div class="end"><span class="chip state s-active">ACTIVE</span></div></div>
+      </div>
+    </section>
+
+    <!-- ============ F5 ============ -->
+    <section class="variant f5">
+      <div class="vh"><b>F5 · 嵌套层带</b><span>容器即层级：category 是浅青底带，goal 体是内嵌白卡（左 lens 条）· 行内无边框</span></div>
+      <p class="vnote">把「容器」做对而不是去掉：goal 体不再悬浮在行流中间，而是父行下方的内嵌卡，父子关系靠包裹表达；带内行无边框，轨道线只在带内画短程连接，不跨带，所以永不断线。</p>
+      <div class="card"><div class="band-cat">
+        <div class="row"><svg class="g" width="34" height="36"><path stroke-width="2.5" d="M14 18 V36" /></svg><span style="flex:none;width:12px;height:12px;border:2.5px solid var(--lv-category);border-radius:3px;transform:rotate(45deg);margin-right:9px;background:#fff"></span><strong><em class="lid category">CAT-CORE</em> · CORE SYSTEM</strong><span class="meta">3 goals · 9 tasks</span><div class="end"><span class="chip">收起</span></div></div>
+        <div class="row"><svg class="g" width="40" height="36"><path stroke-width="2.5" d="M14 0 V36 M14 5 C14 12 19 18 26 18"/><circle cx="26" cy="18" r="5.5" class="nd-active" stroke-width="2.5"/></svg><strong><em class="lid goal">G-02</em> · Run my work through one personal hub</strong><span class="meta">9 tasks · 1 running</span><div class="end"><span class="chip state s-active">ACTIVE</span></div></div>
+        <div class="row"><svg class="g" width="40" height="36"><path stroke-width="2.5" d="M14 0 V36 M14 5 C14 12 19 18 26 18"/><circle cx="26" cy="18" r="5.5" class="nd-done" stroke-width="2.5"/></svg><strong><em class="lid goal">G-03</em> · Codify the manual registry</strong><span class="meta">2 tasks · merged ↩</span><div class="end"><span class="chip merge">MERGED ↩</span><span class="chip">收起 ▴</span></div></div>
+        <div class="band-goalbody">
+          <div class="row" style="height:33px"><svg class="g" width="30" height="33"><path stroke-width="2.5" d="M12 0 V33 M12 4 C12 10 15 16 21 16"/><circle cx="21" cy="16" r="4.5" class="nd-done" stroke-width="2.5"/></svg><strong style="color:#7a8581"><em class="lid task">P-001</em> · Write the workflow handbook</strong><span class="meta">merged ↩</span><div class="end"><span class="chip you">YOU</span><span class="chip state s-done">DONE</span></div></div>
+          <div class="row" style="height:33px"><svg class="g" width="30" height="33"><path stroke-width="2.5" d="M12 0 V16 M12 4 C12 10 15 16 21 16"/><circle cx="21" cy="16" r="4.5" class="nd-done" stroke-width="2.5"/></svg><strong style="color:#7a8581"><em class="lid task">P-002</em> · Record the branch conventions</strong><span class="meta">merged ↩</span><div class="end"><span class="chip you">YOU</span><span class="chip state s-done">DONE</span></div></div>
+        </div>
+        <div class="row"><svg class="g" width="40" height="36"><path stroke-width="2.5" d="M14 0 V18 M14 5 C14 12 19 18 26 18"/><circle cx="26" cy="18" r="5.5" class="nd-active" stroke-width="2.5" fill="#fff"/></svg><strong><em class="lid goal">G-04</em> · Launch a personal ticket hub</strong><span class="meta">7 tasks · 1 running · 1 needs-you</span><div class="end"><span class="chip state s-active">ACTIVE</span></div></div>
+      </div></div>
+    </section>
+
+    <!-- ============ F6 ============ -->
+    <section class="variant f6">
+      <div class="vh"><b>F6 · 左轨右表</b><span>GitHub commit-graph 式：所有轨道汇集在左侧 64px 沟槽里 · 标题全部同一 x 对齐 · 32px 行</span></div>
+      <p class="vnote">把图和表分开：分支几何完整保留但集中在左沟槽（像 git log --graph 的第一列），文字区是完全对齐的表——标题不再随深度缩进，层级靠沟槽轨道 + ID 层级色。缩进空隙彻底消失，扫标题最快。</p>
+      <div class="card">
+        <div class="row cat"><svg class="gut" width="64" height="32"><path stroke-width="2" d="M16 16 V32"/><rect x="11" y="11" width="10" height="10" rx="2.5" class="nd-cat" fill="#fff" stroke-width="2.5" transform="rotate(45 16 16)"/></svg><div class="txt"><strong><em class="lid category">CAT-CORE</em> · CORE SYSTEM</strong><span class="meta">3 goals · 9 tasks</span><div class="end"><span class="chip">收起</span></div></div></div>
+        <div class="row"><svg class="gut" width="64" height="32"><path stroke-width="2" d="M16 0 V32 M16 4 C16 10 21 16 28 16"/><circle cx="28" cy="16" r="5" class="nd-active" stroke-width="2.5"/></svg><div class="txt"><strong><em class="lid goal">G-02</em> · Run my work through one personal hub</strong><span class="meta">9 tasks · 1 running</span><div class="end"><span class="chip state s-active">ACTIVE</span></div></div></div>
+        <div class="row"><svg class="gut" width="64" height="32"><path stroke-width="2" d="M16 0 V32 M28 0 V4 C28 10 33 16 40 16 M28 16 V32"/><circle cx="40" cy="16" r="4.5" class="nd-done" stroke-width="2.5"/></svg><div class="txt"><strong><em class="lid goal">G-03</em> · Codify the manual registry</strong><span class="meta">2 tasks · merged ↩</span><div class="end"><span class="chip merge">MERGED ↩</span></div></div></div>
+        <div class="row"><svg class="gut" width="64" height="32"><path stroke-width="2" d="M16 0 V32 M28 0 V32 M40 0 V4 C40 10 45 16 52 16"/><path class="m" stroke-width="2" d="M52 16 C49 22 44 25 40 28"/><circle cx="52" cy="16" r="4" class="nd-done" stroke-width="2.5"/></svg><div class="txt"><strong style="color:#7a8581"><em class="lid task">P-001</em> · Write the workflow handbook</strong><span class="meta">merged ↩</span><div class="end"><span class="chip you">YOU</span><span class="chip state s-done">DONE</span></div></div></div>
+        <div class="row"><svg class="gut" width="64" height="32"><path stroke-width="2" d="M16 0 V32 M28 0 V32 M40 0 V4 C40 10 45 16 52 16"/><path class="m" stroke-width="2" d="M52 16 C49 22 44 25 40 28"/><circle cx="52" cy="16" r="4" class="nd-done" stroke-width="2.5"/></svg><div class="txt"><strong style="color:#7a8581"><em class="lid task">P-002</em> · Record the branch conventions</strong><span class="meta">merged ↩</span><div class="end"><span class="chip you">YOU</span><span class="chip state s-done">DONE</span></div></div></div>
+        <div class="row"><svg class="gut" width="64" height="32"><path stroke-width="2" d="M16 0 V32 M16 4 C16 10 21 16 28 16"/><circle cx="28" cy="16" r="5" class="nd-active" stroke-width="2.5" fill="#fff"/></svg><div class="txt"><strong><em class="lid goal">G-04</em> · Launch a personal ticket hub</strong><span class="meta">7 tasks · 1 running · 1 needs-you</span><div class="end"><span class="chip state s-active">ACTIVE</span></div></div></div>
+      </div>
     </section>
   </main>
 </body>
