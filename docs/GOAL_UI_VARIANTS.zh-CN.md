@@ -1,6 +1,6 @@
 # Personal Ticket Hub · Goal UI 五方案
 
-> 状态：**已选定 · A + D 融合**（2026-08-25，Owner：「D is good, combine it with A」）——A · Linear Branch Rail 是默认外观，D · Command Branch Queue 融入为键盘优先交互 + 紧凑密度模式，两种密度渲染同一份 read model。融合稿：[`personal-ticket-goal-rail.html`](./demos/personal-ticket-goal-rail.html)。B / C / E 落选归档；C 的聚焦画布可日后作为 inspector 的放大态参考。
+> 状态：**已选定 · A + D 融合**（2026-08-25，Owner：「D is good, combine it with A」）——A · Linear Branch Rail 是默认外观，D · Command Branch Queue 融入为键盘优先交互 + 紧凑密度模式，两种密度渲染同一份 read model。融合稿：[`personal-ticket-goal-rail.html`](./demos/personal-ticket-goal-rail.html)（现已合并详情页，见 §6）。B / C / E 落选归档；C 的聚焦画布可日后作为 inspector 的放大态参考。
 > 日期：2026-08-24 初稿 · 2026-08-25 v2 重切 · 2026-08-25 选定
 > 对比页：[`personal-ticket-goal-directions.html`](./demos/personal-ticket-goal-directions.html)（v2：五个方案全部改画两层关系图，右侧各附「语义映射」表，说明该布局如何画分支 / 汇回 / depends_on / 换层）
 >
@@ -55,6 +55,56 @@ Goals 不能只是 Ticket 的文件夹或筛选器。它需要像 Tickets 一样
 
 如果产品确定需要 Goal → milestone → Ticket 的多层组织，再选 **B · Jira Goal Hierarchy**；如果主要用户是同时驱动多个 Agent 的 power user，可以把 **D · Command Branch Queue** 保留为后续可选密度模式，而不是默认主题。
 
-## 6. 实施边界
+## 6. 当前设计定版（2026-08-25 · 汇总）
+
+经过全部迭代，设计收敛为一套系统，**主 demo 已合并为一个页面**：[`personal-ticket-goal-rail.html`](./demos/personal-ticket-goal-rail.html)（Rail 主视图 + 详情页，同一份 read model）。
+
+### 6.1 信息结构
+
+**Project → n × categories → n × goal tickets → n × task tickets。** 只有两种 ticket 类型（`type: goal | task`）；category 是 project 内分组（对应真实登记簿的 catalog 家族，如 scraping / seo）；goal 与 task 都可再嵌套（`sub_goal_of` / `task_of`），完成即汇回父线。层级色：project 深绿 `#184d40` · category 青 `#0e7490` · goal 品红 `#b83280` · task 石板 `#55605d`——只落在结构面（ID、面包屑、tag、行底色），**节点颜色永远是状态**。
+
+### 6.2 主视图 · A+D Rail
+
+- 分支字形列画关系（fork / 汇回 / 自轨延续），标题随节点缩进保持等距；
+- 两种密度渲染同一 read model：Rail（默认）与 Command（深色 git-log 字符画，`t` 切换）；
+- ⚡ Working 视图（`w`）：只留 running + needs-you 分支，祖先做灰色上下文；
+- 点 Goal 行展开体内 task tickets（虚线容器）；project / category 行点击折叠子树；
+- hover：父/子软高亮，depends_on 对端紫色高亮，行尾浮现状态色快捷动作；
+- 键盘：`j/k` 移动 · `⏎` 进入/折叠 · `u` 回森林 · `d` 依赖跳转 · `r` 下一个 needs-you · `o` 打开详情 · `Esc` 返回。
+
+### 6.3 详情页 · V3 分支式（已选定并合并进主 demo）
+
+三方向比稿（V1 纸面 / V2 工作台 / V3 分支，[`personal-ticket-detail-directions.html`](./demos/personal-ticket-detail-directions.html)）中 Owner 选定 **V3 分支式**：详情页与 Rail 说同一种分支语言，Linear/GitHub 风格。每层内容：
+
+| 层 | 详情页内容 |
+|---|---|
+| **Project** | 这个 project 是什么（desc）+ **连接的 repo 卡**（repo、baseline sha、在途 PR、同步时间）+ categories 从 project 干线分出的分支行（带 rollup 与注意力 chip）+ attention 汇总 gate 行 |
+| **Category** | goal tickets 从 category 干线分支；**goal 内可再嵌 sub-goals**（第二层 fork，proven 者绿色汇回父线）|
+| **Goal** | outcome + task tickets 分支行（状态节点、next-gate 副行、**task 内可再嵌 sub-tasks**、done 者汇回）+ NEXT GATE 行 |
+| **Task** | 头卡（状态/优先级/交付/owner chips + outcome + 🔒 锁声明）+ **文件分支**：`ticket.md` 是干线起点（由结构化字段生成的起始文档），后续文档（PLAN / FINDINGS / EXPERIMENT…）按时间 fork，点文件切换下方 Markdown 正文 + NEXT GATE 行 |
+
+正文规则不变：**ticket 正文 = Agent 写的自由 Markdown**（优质渲染，不硬编码节名），用户模板做创建骨架。
+
+### 6.4 导航模型
+
+Rail 是家。行上 **双击** 或选中后按 **`o`** 打开该对象的详情页（frame 整体切换）；详情页内面包屑每段可点（逐级跳转），分支行点击下钻，`← 返回 Rail` / `Esc` 回主视图。右侧 inspector 保留为**快速一瞥**（选中即显示），详情页承载完整文档。
+
+### 6.5 对 MCP / schema 的映射
+
+- 文件分支 ⇒ ticket 的 `docs[]`（kind + created + body_md），对应 `hub_doc_add` 与 `hub_get` 的 docs 投影；
+- repo 卡 ⇒ project 记录的 repo 关联字段（下一版本与 VibeHub 集成时变为活数据）；
+- 嵌套分支 ⇒ `sub_goal_of` / `task_of` 原样渲染，无新增关系。
+
+### 6.6 Demo 清单
+
+| 文件 | 角色 |
+|---|---|
+| `personal-ticket-goal-rail.html` | **主 demo**：Rail + Working + 双密度 + 详情页（已合并）|
+| `personal-ticket-detail-directions.html` | 详情三方向比稿（V3 已选定；V1/V2 存档作字体/面板参考）|
+| `personal-ticket-detail.html` | 早期详情稿（Markdown 渲染 + 模板抽屉首次出现；被合并取代，存档）|
+| `personal-ticket-branch-semantics.html` | 分支语义定版稿（两高度语法）|
+| `personal-ticket-goal-directions.html` | A–E 布局比稿（A+D 已选定）|
+
+## 7. 实施边界
 
 本轮 HTML 是交互设计比较稿，不读真实项目数据，也不会修改 Personal Hub 或 VibeHub 文件。选定方向后再将对应布局迁移到主 Demo，并为 Goal list、Goal detail、Ticket branch、Inbox projection 和 VibeHub source badge 接入同一份 read model。

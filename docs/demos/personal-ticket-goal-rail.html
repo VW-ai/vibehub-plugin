@@ -23,6 +23,7 @@
       --ease: cubic-bezier(.2,.8,.2,1);
     }
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     html { background: var(--bg); }
     body { margin: 0; min-width: 320px; color: var(--ink); background: var(--bg); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     button { font: inherit; color: inherit; cursor: pointer; }
@@ -192,6 +193,65 @@
     .chip.deliv { border-color: #cfd8d4; background: #f4f6f5; color: #46514d; }
     .chip.prio { border-color: #e7c9c4; background: #fdf1ef; color: #a03d33; }
 
+
+    /* ---- detail pages (V3 branch-native, merged from detail directions) ---- */
+    #detail { max-width: 1000px; margin: 0 auto; }
+    .dt-back { display: inline-flex; align-items: center; gap: 7px; margin: 0 0 12px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 10px; font-weight: 700; color: #55605d; }
+    .dt-back:hover { color: var(--ink); }
+    .st { display: inline-block; padding: 3px 8px; border-radius: 5px; color: #fff; font: 700 8px "SFMono-Regular", monospace; white-space: nowrap; }
+    .st.ready { background: var(--ready); } .st.needs { background: var(--needs); } .st.done { background: var(--done); }
+    .st.running { background: var(--running); } .st.draft { background: var(--draft); } .st.active { background: var(--accent); }
+    .hcard { border: 1px solid #dfe4e1; border-radius: 14px; background: #fff; padding: 22px 28px 20px; border-top: 3px solid var(--lvcol, var(--accent)); }
+    .hcard .crumb { color: #98a29e; font: 8.5px "SFMono-Regular", monospace; letter-spacing: .06em; text-transform: uppercase; }
+    .hcard .crumb b { cursor: pointer; }
+    .hcard h1 { margin: 8px 0 10px; font-size: clamp(20px, 2.6vw, 27px); letter-spacing: -.04em; line-height: 1.1; }
+    .hcard .lede { max-width: 78ch; margin: 12px 0 0; color: #46514d; font-size: 12.5px; line-height: 1.7; }
+    .repo { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin-top: 14px; padding: 11px 14px; border: 1px solid #e4e8e6; border-radius: 10px; background: #f8faf9; font: 10.5px "SFMono-Regular", monospace; color: #46514d; }
+    .repo .rname { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; color: var(--ink); }
+    .repo .rname i { width: 8px; height: 8px; border-radius: 50%; background: var(--done); }
+    .repo .dim { color: #8a948f; }
+    .bcard { margin-top: 14px; border: 1px solid #dfe4e1; border-radius: 14px; background: #fff; overflow: hidden; }
+    .bhead { display: flex; gap: 10px; align-items: baseline; padding: 11px 18px; border-bottom: 1px solid #eef1ef; color: #7a8581; font: 700 8.5px "SFMono-Regular", monospace; letter-spacing: .07em; text-transform: uppercase; }
+    .bhead small { margin-left: auto; color: #a8b1ad; font-size: 8px; text-transform: none; letter-spacing: 0; }
+    .brow { display: grid; grid-template-columns: 78px minmax(0,1fr) auto; gap: 12px; align-items: center; min-height: 48px; padding: 0 16px 0 4px; border-bottom: 1px solid #f0f3f1; cursor: pointer; transition: background 140ms var(--ease), box-shadow 140ms var(--ease); }
+    .brow:hover { background: #f7f9f8; }
+    .brow.sel { background: #eef4f1; box-shadow: inset 3px 0 0 var(--lvcol, var(--accent)); }
+    .bglyph { width: 78px; height: 48px; flex: none; }
+    .bglyph path { fill: none; stroke: #9fada7; stroke-width: 2.5; stroke-linecap: round; }
+    .bglyph path.m { stroke: var(--done); }
+    .bglyph circle, .bglyph rect { stroke-width: 2.5; fill: #fff; }
+    .bglyph .g-doc { stroke: #8a948f; }
+    .bglyph .g-cat { stroke: var(--lv-category); }
+    .bglyph .g-goal { stroke: var(--lv-goal); }
+    .bglyph .g-proj { stroke: var(--lv-project); fill: var(--lv-project) !important; }
+    .bt { min-width: 0; }
+    .bt strong { display: block; font-size: 11.5px; letter-spacing: -.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bt small { display: block; margin-top: 2px; color: #7a8581; font: 8.5px "SFMono-Regular", monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bend { display: flex; gap: 6px; align-items: center; padding-right: 8px; }
+    .kindtag { padding: 2px 6px; border-radius: 5px; background: #17201e; color: #fff; font: 700 7.5px "SFMono-Regular", monospace; }
+    .mdwrap { padding: 20px 28px 26px; border-top: 1px solid #eef1ef; background: #fdfefd; }
+    .mdd { color: #2a332f; font-size: 12.5px; line-height: 1.75; max-width: 76ch; }
+    .mdd h2 { display: flex; align-items: center; gap: 10px; margin: 22px 0 10px; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: #55605d; }
+    .mdd h2:first-child { margin-top: 0; }
+    .mdd h2::after { content: ""; flex: 1; height: 1px; background: #e6eae8; }
+    .mdd h3 { margin: 14px 0 6px; font-size: 12px; }
+    .mdd p { margin: 0 0 12px; }
+    .mdd blockquote { margin: 0 0 12px; padding: 9px 13px; border-left: 3px solid var(--lvcol, var(--accent)); border-radius: 0 8px 8px 0; background: #f6f8f7; color: #55605d; font-size: 11.5px; }
+    .mdd blockquote p { margin: 0 0 4px; } .mdd blockquote p:last-child { margin: 0; }
+    .mdd ul, .mdd ol { margin: 0 0 14px; padding-left: 22px; }
+    .mdd li { margin: 4px 0; }
+    .mdd li.task { list-style: none; margin-left: -22px; display: flex; gap: 9px; align-items: baseline; }
+    .mdd li.task .box { flex: none; width: 14px; height: 14px; transform: translateY(2px); border: 1.5px solid #b6c0bb; border-radius: 4px; display: grid; place-items: center; color: #fff; font-size: 9px; }
+    .mdd li.task.ok .box { border-color: var(--done); background: var(--done); }
+    .mdd li.task.ok { color: #7a8581; }
+    .mdd code { padding: 1px 5px; border-radius: 5px; background: #eef1ef; font-family: "SFMono-Regular", Menlo, monospace; font-size: 11px; }
+    .mdd table { width: 100%; margin: 0 0 16px; border-collapse: collapse; font-size: 11.5px; }
+    .mdd th { padding: 6px 10px; border-bottom: 1.5px solid #dfe4e2; text-align: left; color: #7a8581; font: 700 8.5px "SFMono-Regular", monospace; text-transform: uppercase; }
+    .mdd td { padding: 8px 10px; border-bottom: 1px solid #eef1ef; }
+    .gateline { display: flex; gap: 12px; align-items: center; margin-top: 14px; padding: 12px 16px; border: 1px solid #dfe4e1; border-left: 3px solid var(--accent); border-radius: 12px; background: #fff; }
+    .gateline .gl { flex: none; color: var(--accent); font: 700 8.5px "SFMono-Regular", monospace; letter-spacing: .08em; }
+    .gateline .gt { font-size: 11.5px; line-height: 1.5; }
+
     @media (max-width: 940px) {
       .frame { grid-template-columns: 1fr; }
       .surface { border-right: 0; border-bottom: 1px solid rgba(100,110,106,.18); }
@@ -235,14 +295,15 @@
         <div id="i-body"></div>
       </aside>
     </div>
+    <section id="detail" hidden></section>
   </main>
 
   <script>
     // ---- the single read model both densities render ----
     const MODEL = {
       projects: [
-        { id: 'PRJ-HUB', title: 'Personal Hub', desc: '把个人工作收进一个系统' },
-        { id: 'PRJ-CLIENT', title: 'Client delivery', desc: '客户项目交付线' },
+        { id: 'PRJ-HUB', title: 'Personal Hub', desc: '把个人工作收进一个系统：捕获、拆解、执行、回看都经过这一个 hub。', repo: 'local · vibehub-personal', repoMeta: ['data root external', 'zero-dependency CLI', 'MCP server planned'] },
+        { id: 'PRJ-CLIENT', title: 'Client delivery', desc: '客户项目交付线。登记簿是控制面：分支、PR、worktree、Agent 任务都不允许抹掉交付记录。', repo: 'github.com/client/app', repoMeta: ['main @a1b2c3d · clean', 'open PR #61 · draft · CI green', 'synced 2h ago'] },
       ],
       categories: [
         { id: 'CAT-CORE', project: 'PRJ-HUB', title: 'Core system' },
@@ -788,6 +849,199 @@
       for (const btn of densityButtons) btn.setAttribute('aria-pressed', String(btn.dataset.density === name))
     }
     for (const btn of densityButtons) btn.addEventListener('click', () => setDensity(btn.dataset.density))
+
+
+    // ================= detail pages (V3 branch-native, one read model) =================
+    ui.detail = null; ui.docSel = 'ticket'
+    const detailEl = document.getElementById('detail')
+    const frameEl = document.querySelector('.frame')
+
+    function mdEsc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }
+    function mdInline(t) { return mdEsc(t).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>').replace(/`([^`]+)`/g, '<code>$1</code>') }
+    function mdRender(src) {
+      const out = []; let list = null, quote = [], table = null
+      const fl = () => { if (list) { out.push(`<${list.tag}>${list.items.join('')}</${list.tag}>`); list = null } }
+      const fq = () => { if (quote.length) { out.push(`<blockquote>${quote.map(q => `<p>${mdInline(q)}</p>`).join('')}</blockquote>`); quote = [] } }
+      const ft = () => { if (table) { out.push(`<table><tr>${table.head.map(c => `<th>${mdInline(c)}</th>`).join('')}</tr>${table.rows.map(r => `<tr>${r.map(c => `<td>${mdInline(c)}</td>`).join('')}</tr>`).join('')}</table>`); table = null } }
+      for (const line of src.split('\n')) {
+        if (/^## /.test(line)) { fl(); fq(); ft(); out.push(`<h2>${mdInline(line.slice(3))}</h2>`); continue }
+        if (/^### /.test(line)) { fl(); fq(); ft(); out.push(`<h3>${mdInline(line.slice(4))}</h3>`); continue }
+        if (/^> ?/.test(line)) { fl(); ft(); quote.push(line.replace(/^> ?/, '')); continue }
+        if (/^\| ?[-: |]+\|?$/.test(line)) continue
+        if (/^\|/.test(line)) { fl(); fq(); const cells = line.replace(/^\||\|$/g, '').split('|').map(c => c.trim()); if (!table) table = { head: cells, rows: [] }; else table.rows.push(cells); continue }
+        if (/^- \[( |x)\] /.test(line)) { fq(); ft(); if (!list || list.tag !== 'ul') { fl(); list = { tag: 'ul', items: [] } } const ok = /^- \[x\]/.test(line); list.items.push(`<li class="task${ok ? ' ok' : ''}"><span class="box">${ok ? '✓' : ''}</span><span>${mdInline(line.slice(6))}</span></li>`); continue }
+        if (/^[-*] /.test(line)) { fq(); ft(); if (!list || list.tag !== 'ul') { fl(); list = { tag: 'ul', items: [] } } list.items.push(`<li>${mdInline(line.slice(2))}</li>`); continue }
+        if (/^\d+\. /.test(line)) { fq(); ft(); if (!list || list.tag !== 'ol') { fl(); list = { tag: 'ol', items: [] } } list.items.push(`<li>${mdInline(line.replace(/^\d+\. /, ''))}</li>`); continue }
+        if (line.trim() === '') { fl(); fq(); ft(); continue }
+        fl(); fq(); ft(); out.push(`<p>${mdInline(line)}</p>`)
+      }
+      fl(); fq(); ft(); return out.join('')
+    }
+
+    // depth-generic branch glyph for detail rows
+    function dbg(kind, state, opts = {}) {
+      const mid = 24
+      const depth = opts.child ? (opts.depth ?? 1) : 0
+      const x = 16 + depth * 18
+      const cls = { done: 'g-done', active: 'g-active', ready: 'g-ready', running: 'g-running', needs: 'g-needs', draft: 'g-draft', doc: 'g-doc' }[state] ?? 'g-active'
+      const shape = kind === 'proj'
+        ? `<rect x="${x - 8}" y="${mid - 8}" width="16" height="16" rx="5" class="g-proj"/>`
+        : kind === 'cat'
+          ? `<rect x="${x - 6.5}" y="${mid - 6.5}" width="13" height="13" rx="3" class="g-cat" transform="rotate(45 ${x} ${mid})"/>`
+          : kind === 'goal' && !opts.stateNode
+            ? `<circle class="g-goal" cx="${x}" cy="${mid}" r="${depth ? 5.5 : 7}" style="stroke:var(--lv-goal)"/>`
+            : `<circle class="${cls}" cx="${x}" cy="${mid}" r="${depth ? (depth > 1 ? 4.5 : 5.5) : 7}"/>`
+      if (!opts.child) return `<svg class="bglyph" viewBox="0 0 78 48"><path d="M16 ${opts.headTop ? mid : 0} V48"/>${shape}</svg>`
+      const parts = []
+      for (let i = 0; i < depth - 1; i++) parts.push(`M${16 + i * 18} 0 V48`)
+      const px = x - 18
+      parts.push(opts.last && !opts.merged ? `M${px} 0 V${mid - 14}` : `M${px} 0 V48`)
+      parts.push(`M${px} ${mid - 14} C${px} ${mid - 5} ${px + 6} ${mid} ${px + 14} ${mid}`)
+      if (opts.kids) parts.push(`M${x} ${mid} V48`)
+      const merge = opts.merged ? `<path class="m" d="M${x} ${mid} C${x - 4} ${mid + 9} ${px + 4} ${mid + 12} ${px} ${mid + 16}"/>` : ''
+      return `<svg class="bglyph" viewBox="0 0 78 48"><path d="${parts.join(' ')}"/>${merge}${shape}</svg>`
+    }
+
+    const findKind = id =>
+      MODEL.projects.some(x => x.id === id) ? 'project'
+      : MODEL.categories.some(x => x.id === id) ? 'category'
+      : MODEL.goals.some(x => x.id === id) ? 'goal'
+      : MODEL.tickets.some(x => x.id === id) ? 'work' : null
+    const crumbFor = id => {
+      const kind = findKind(id)
+      const seg = (i, cls) => `<b class="lid ${cls}" data-open="${i}">${i}</b>`
+      if (kind === 'project') return `${seg(id, 'project')} · PROJECT`
+      if (kind === 'category') { const c = MODEL.categories.find(x => x.id === id); return `${seg(c.project, 'project')} ▸ ${seg(id, 'category')} · CATEGORY` }
+      if (kind === 'goal') { const g = MODEL.goals.find(x => x.id === id); const c = MODEL.categories.find(x => x.id === g.category) ?? MODEL.categories.find(x => x.project === g.project); return `${seg(g.project, 'project')} ▸ ${c ? seg(c.id, 'category') + ' ▸ ' : ''}${seg(id, 'goal')} · GOAL TICKET` }
+      const t = MODEL.tickets.find(x => x.id === id); const g = MODEL.goals.find(x => x.id === t.goal)
+      const c = MODEL.categories.find(x => x.id === g.category)
+      return `${seg(g.project, 'project')} ▸ ${c ? seg(c.id, 'category') + ' ▸ ' : ''}${seg(g.id, 'goal')} ▸ ${seg(id, 'task')} · TASK TICKET`
+    }
+    const gateFor = item => item.next ?? '无待办 gate。'
+
+    // a task's files: ticket.md (founding doc, generated from fields) + attached docs
+    function taskDocs(item) {
+      const ticketMd = [
+        '## 为什么存在',
+        ...(item.quote ? [`> ${item.quote}`, ''] : []),
+        item.outcome ?? '', '',
+        ...(item.accept?.length ? ['## 验收', '', ...item.accept.map(([t, ok]) => `- [${ok ? 'x' : ' '}] ${t}`), ''] : []),
+        ...(item.delivery ? ['## 交付', '', '| 项 | 值 |', '| --- | --- |', ...Object.entries(item.delivery).map(([k, v]) => `| ${k} | ${v} |`), ''] : []),
+        '## 下一道门', '', gateFor(item),
+      ].join('\n')
+      const docs = [{ key: 'ticket', name: 'ticket.md', kind: 'TICKET', meta: '起始文档 · why this exists', body: ticketMd }]
+      for (const [kind, title, meta, preview] of item.docs ?? []) {
+        docs.push({ key: kind.toLowerCase(), name: `${kind.toLowerCase()}.md`, kind, meta: `${title} · ${meta}`, body: `## ${title}\n\n${preview}` })
+      }
+      return docs
+    }
+
+    function detailHTML(id) {
+      const kind = findKind(id)
+      const back = `<button type="button" class="dt-back" data-back>← 返回 Rail</button>`
+      if (kind === 'project') {
+        const p = MODEL.projects.find(x => x.id === id)
+        const r = projectRollup(id)
+        const cats = MODEL.categories.filter(c => c.project === id)
+        return `${back}<div style="--lvcol:var(--lv-project)"><div class="hcard">
+          <span class="crumb">${crumbFor(id)}</span><h1>${p.title}</h1>
+          <div class="chips"><span class="st active">ACTIVE</span><span class="chip">${cats.length} CATEGORIES</span><span class="chip">${MODEL.goals.filter(g => g.project === id).length} GOAL TICKETS</span><span class="chip">${r.total} TASK TICKETS</span></div>
+          <p class="lede">${p.desc}</p>
+          <div class="repo"><span class="rname"><i></i>${p.repo}</span>${p.repoMeta.map(m => `<span class="dim">${m}</span>`).join('')}</div></div>
+        <div class="bcard"><div class="bhead">categories · 从 project 干线分出<small>点行进入</small></div>
+          <div class="brow">${dbg('proj', null, { headTop: true })}<div class="bt"><strong><em class="lid project">${id}</em> · ${p.title}</strong><small>project trunk</small></div><div class="bend"></div></div>
+          ${cats.map((c, i) => { const cr = categoryRollup(c.id); return `<div class="brow" data-open="${c.id}">${dbg('cat', null, { child: true, last: i === cats.length - 1 })}<div class="bt"><strong><em class="lid category">${c.id}</em> · ${c.title}</strong><small>${MODEL.goals.filter(g => g.category === c.id).length} goal tickets · ${cr.total} task tickets</small></div><div class="bend">${cr.needs ? `<span class="st needs">${cr.needs} NEEDS YOU</span>` : cr.running ? `<span class="st running">${cr.running} RUNNING</span>` : '<span class="chip">QUIET</span>'}</div></div>` }).join('')}
+        </div>
+        <div class="gateline"><span class="gl">ATTENTION</span><span class="gt">${r.running} running · ${r.needs} needs-you · ${r.done}/${r.total} merged</span></div></div>`
+      }
+      if (kind === 'category') {
+        const c = MODEL.categories.find(x => x.id === id)
+        const roots = MODEL.goals.filter(g => g.parent === null && g.category === id)
+        const rows = []
+        roots.forEach((g, i) => {
+          const subs = childGoals(g.id)
+          const gr = rollup(g.id)
+          rows.push(`<div class="brow" data-open="${g.id}">${dbg('goal', g.state, { child: true, last: i === roots.length - 1 && !subs.length, kids: subs.length, merged: g.state === 'done' })}<div class="bt"><strong><em class="lid goal">${g.id}</em> · ${g.title}</strong><small>${subs.length ? subs.length + ' sub-goals · ' : ''}${gr.total} tasks · ${gr.running} running · ${gr.needs} needs-you</small></div><div class="bend"><span class="st ${g.state}">${STATE[g.state][0]}</span></div></div>`)
+          subs.forEach((sub, si) => rows.push(`<div class="brow" data-open="${sub.id}">${dbg('goal', sub.state, { child: true, depth: 2, last: si === subs.length - 1, merged: sub.state === 'done' })}<div class="bt"><strong><em class="lid goal">${sub.id}</em> · ${sub.title}</strong><small>sub_goal_of ${g.id}${sub.state === 'done' ? ' · merged back ↩' : ''}</small></div><div class="bend"><span class="st ${sub.state}">${STATE[sub.state][0]}</span></div></div>`))
+        })
+        const cr = categoryRollup(id)
+        return `${back}<div style="--lvcol:var(--lv-category)"><div class="hcard">
+          <span class="crumb">${crumbFor(id)}</span><h1>${c.title}</h1>
+          <div class="chips"><span class="chip">${MODEL.goals.filter(g => g.category === id).length} GOAL TICKETS</span><span class="chip">${cr.total} TASK TICKETS</span>${cr.needs ? `<span class="st needs">${cr.needs} NEEDS YOU</span>` : ''}</div></div>
+        <div class="bcard"><div class="bhead">goal tickets · 从 category 分出<small>点行进入 goal</small></div>
+          <div class="brow">${dbg('cat', null, { headTop: true })}<div class="bt"><strong><em class="lid category">${id}</em> · ${c.title}</strong><small>category trunk</small></div><div class="bend"></div></div>
+          ${rows.join('')}
+        </div></div>`
+      }
+      if (kind === 'goal') {
+        const g = MODEL.goals.find(x => x.id === id)
+        const roots = rootTickets(id)
+        const rows = []
+        const pushWork = (t, depth, last) => {
+          const kids = childTickets(t.id)
+          rows.push(`<div class="brow" data-open="${t.id}">${dbg('task', t.state, { child: true, depth, last: last && !kids.length, kids: kids.length, merged: t.state === 'done' && depth >= 1 })}<div class="bt"><strong><em class="lid task">${t.id}</em> · ${t.title}</strong><small>${kids.length ? kids.length + ' sub-tasks · ' : ''}${t.next ? '▸ ' + t.next : t.state === 'done' ? 'merged back ↩' : ''}</small></div><div class="bend"><span class="st ${t.state}">${STATE[t.state][0]}</span></div></div>`)
+          kids.forEach((k, ki) => pushWork(k, depth + 1, ki === kids.length - 1))
+        }
+        roots.forEach((t, i) => pushWork(t, 1, i === roots.length - 1))
+        const gr = rollup(id)
+        return `${back}<div style="--lvcol:var(--lv-goal)"><div class="hcard">
+          <span class="crumb">${crumbFor(id)}</span><h1>${g.title}</h1>
+          <div class="chips"><span class="st ${g.state}">${STATE[g.state][0]}</span><span class="chip">${gr.total} TASK TICKETS</span><span class="chip">${gr.done} MERGED</span>${gr.needs ? `<span class="st needs">${gr.needs} NEEDS YOU</span>` : ''}</div>
+          <p class="lede">${g.outcome ?? ''}</p></div>
+        <div class="bcard"><div class="bhead">task tickets · 从 goal 分出，完成即汇回<small>点行进入 task</small></div>
+          <div class="brow">${dbg('goal', g.state, { headTop: true })}<div class="bt"><strong><em class="lid goal">${id}</em> · ${g.title}</strong><small>goal trunk</small></div><div class="bend"></div></div>
+          ${rows.join('')}
+        </div>
+        <div class="gateline"><span class="gl">NEXT GATE</span><span class="gt">${gr.needs ? '先清 needs-you，' : ''}${roots.find(t => t.state === 'ready')?.next ?? '推进在途 task tickets。'}</span></div></div>`
+      }
+      // task ticket: file branch + markdown body
+      const t = MODEL.tickets.find(x => x.id === id)
+      const docs = taskDocs(t)
+      if (!docs.some(d => d.key === ui.docSel)) ui.docSel = 'ticket'
+      const active = docs.find(d => d.key === ui.docSel)
+      return `${back}<div style="--lvcol:var(--lv-task)"><div class="hcard">
+        <span class="crumb">${crumbFor(id)}</span><h1>${t.title}</h1>
+        <div class="chips"><span class="st ${t.state}">${STATE[t.state][0]}</span>${t.priority ? `<span class="chip prio">${t.priority}</span>` : ''}${t.deliveryState ? `<span class="chip deliv">${t.deliveryState}</span>` : ''}<span class="chip">${t.owner === 'YOU' ? 'OWNER · YOU' : 'EXECUTOR · ' + t.owner}</span></div>
+        <p class="lede">${t.outcome ?? ''}</p>
+        ${t.lock ? `<div class="repo"><span class="dim">🔒 ${t.lock}</span></div>` : ''}</div>
+      <div class="bcard"><div class="bhead">files · ticket.md 是干线，后续文档随时间分出<small>点文件切换正文</small></div>
+        ${docs.map((doc, i) => `<div class="brow${ui.docSel === doc.key ? ' sel' : ''}" data-doc="${doc.key}">${i === 0 ? dbg('task', t.state, { headTop: true, stateNode: true }) : dbg('task', 'doc', { child: true, last: i === docs.length - 1 })}<div class="bt"><strong>${doc.name}</strong><small>${doc.meta}</small></div><div class="bend"><span class="kindtag">${doc.kind}</span></div></div>`).join('')}
+        <div class="mdwrap"><div class="mdd">${mdRender(active.body)}</div></div>
+      </div>
+      <div class="gateline"><span class="gl">NEXT GATE</span><span class="gt">${gateFor(t)}</span></div></div>`
+    }
+
+    function openDetail(id) { if (!findKind(id)) return; ui.detail = id; paintDetail() }
+    function closeDetail() { ui.detail = null; paintDetail() }
+    function paintDetail() {
+      const on = !!ui.detail
+      frameEl.hidden = on
+      detailEl.hidden = !on
+      if (on) { detailEl.innerHTML = detailHTML(ui.detail); window.scrollTo({ top: 0 }) }
+    }
+    detailEl.addEventListener('click', event => {
+      const doc = event.target.closest('[data-doc]')
+      if (doc) { ui.docSel = doc.dataset.doc; paintDetail(); return }
+      if (event.target.closest('[data-back]')) { closeDetail(); return }
+      const open = event.target.closest('[data-open]')
+      if (open) { ui.docSel = 'ticket'; openDetail(open.dataset.open) }
+    })
+    // open from the rail: double-click a row, or press o on the selection
+    railEl.addEventListener('dblclick', event => {
+      const row = event.target.closest('[data-id]')
+      if (row) { ui.docSel = 'ticket'; openDetail(row.dataset.id) }
+    })
+    cmdEl.addEventListener('dblclick', event => {
+      const row = event.target.closest('[data-id]')
+      if (row) { ui.docSel = 'ticket'; openDetail(row.dataset.id) }
+    })
+    document.addEventListener('keydown', event => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return
+      const target = event.target
+      if (target instanceof HTMLElement && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return
+      if (event.key === 'o' && !ui.detail && ui.selected) { ui.docSel = 'ticket'; openDetail(ui.selected) }
+      else if (event.key === 'Escape' && ui.detail) closeDetail()
+    })
 
     render()
   </script>
