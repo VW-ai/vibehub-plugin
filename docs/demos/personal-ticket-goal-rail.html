@@ -338,7 +338,9 @@
       if (item.state === 'done' && item.parent) chips.push('<span class="chip merge">MERGED ↩</span>')
       else chips.push(`<span class="chip state s-${item.state}">${STATE[item.state][0]}</span>`)
       if (row.kind === 'goal' && ui.view === 'all') chips.push(`<span class="chip enter">${row.entered ? '收起 ▴' : '展开 tickets ▾'}</span>`)
-      div.innerHTML = `${glyphSvg(row)}<div class="t"><strong>${item.id} · ${item.title}</strong><small>${meta}</small></div><div class="end">${chips.join('')}</div>`
+      // keep the dot→title gap constant: the title indents along with the node's depth
+      const indent = (row.kind === 'goal' ? row.depth : row.relDepth) * 16
+      div.innerHTML = `${glyphSvg(row)}<div class="t" style="margin-left:${indent}px"><strong>${item.id} · ${item.title}</strong><small>${meta}</small></div><div class="end">${chips.join('')}</div>`
       div.addEventListener('click', () => {
         // clicking a goal opens (or closes) its tickets; clicking work rows selects
         if (row.kind === 'goal' && ui.view === 'all') {

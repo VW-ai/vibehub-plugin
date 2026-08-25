@@ -94,12 +94,14 @@ Codex ────────┼─► MCP server（stdio, local）─► vh-pe
 - **v2**：并发写在两个 Agent 会话下必得一个 `revision-conflict`，且重试路径可完成；非法生命周期转移全部被结构化拒绝；每次写产生 activity；
 - **v3**：handoff 全部沿用既有 firm Ticket 的 acceptance，不新增语义。
 
-## 7. 开放问题（Owner 决定）
+## 7. 已定的默认选择（个人工具，从简）
 
-1. **Skills 与 MCP 并存策略**：双宿主捕获 Skills 保留为无 MCP 环境的后备，还是 MCP 落地后收敛为唯一入口？
-2. **`hub_capture` 的默认去向**：一律进 inbox，还是允许 Agent 直接带 goal 落到 draft？（更快 vs 更多未经确认的结构）
-3. **Agent 写权限分级**：v2 的写工具是否需要 per-host 开关（如 Codex 只读、Claude Code 可写）？
-4. **server 的宿主**：作为 `vh-personal mcp` 子命令（同一进程模型）还是独立 `bin/vh-personal-mcp.mjs`？倾向前者：一个入口、一份诊断。
+Owner 定调：**这就是我一个人管 Tickets 的工具**。因此不留开放问题，直接取最简默认：
+
+1. **MCP 是唯一入口**：现有双宿主捕获 Skills 在 MCP 落地前继续可用，落地后退役；
+2. **捕获一律进 inbox**（可选带 goal 标记），结构化推进由后续 `hub_transition` 完成；
+3. **不做权限分级**：单一 Owner，所有 Agent 宿主同权读写；审计靠 activity log；
+4. **server 就是 `vh-personal mcp` 子命令**：一个入口、一份诊断、同一个进程模型。
 
 ## 8. 下一步
 
