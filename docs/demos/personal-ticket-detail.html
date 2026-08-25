@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Detail pages for all four levels: project, category, goal ticket, task ticket">
+  <title>Personal Ticket Hub · Detail pages</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17201e; --muted: #6d7774; --line: #dce2df; --bg: #eef1ef;
+      --accent: #184d40; --done: #1f8a5d; --running: #d98a1f; --needs: #c8453a;
+      --ready: #2f66c4; --draft: #8a948f; --dep: #8858c9;
+      --ease: cubic-bezier(.2,.8,.2,1);
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); }
+    body { margin: 0; min-width: 320px; color: var(--ink); background: var(--bg); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    :focus-visible { outline: 2px solid #4774c9; outline-offset: 3px; }
+    .mono { font-family: "SFMono-Regular", Menlo, Consolas, monospace; }
+
+    .top { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; min-height: 60px; padding: 10px 20px; border-bottom: 1px solid var(--line); background: rgb(255 255 255 / .95); backdrop-filter: blur(18px); }
+    .mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: var(--accent); color: #fff; font: 700 10px "SFMono-Regular", monospace; }
+    .top strong { display: block; font-size: 13px; letter-spacing: -.02em; }
+    .top .sub { display: block; margin-top: 2px; color: var(--muted); font: 8px "SFMono-Regular", monospace; letter-spacing: .05em; text-transform: uppercase; }
+    .lvl { margin-left: auto; display: inline-flex; gap: 4px; padding: 4px; border-radius: 11px; background: #edf1ef; }
+    .lvl button { min-height: 34px; padding: 0 13px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 10px; font-weight: 700; transition: 180ms var(--ease); }
+    .lvl button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 2px 8px rgb(21 48 40 / .08); }
+
+    .main { max-width: 1060px; margin: 0 auto; padding: 22px 20px 80px; }
+    .page { display: none; }
+    .page.active { display: block; animation: enter 240ms var(--ease) both; }
+    @keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+
+    .crumb { color: #7d8784; font: 8.5px "SFMono-Regular", monospace; letter-spacing: .06em; text-transform: uppercase; }
+    .crumb b { color: #46514d; }
+    .head { padding: 16px 0 14px; border-bottom: 1px solid var(--line); }
+    .head h1 { max-width: 800px; margin: 8px 0 10px; font-size: clamp(22px, 3vw, 34px); line-height: 1.02; letter-spacing: -.045em; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { display: inline-flex; align-items: center; padding: 5px 9px; border: 1px solid var(--line); border-radius: 7px; background: #fff; font: 700 8.5px "SFMono-Regular", monospace; color: #55605d; white-space: nowrap; }
+    .chip.state { color: #fff; border-color: transparent; }
+    .chip.prio { border-color: #e7c9c4; background: #fdf1ef; color: #a03d33; }
+    .chip.deliv { border-color: #cfd8d4; background: #f4f6f5; color: #46514d; }
+    .outcome { max-width: 76ch; margin: 12px 0 0; color: #46514d; font-size: 12.5px; line-height: 1.65; }
+    .head-act { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+    .act-btn { border: 0; border-radius: 9px; padding: 9px 15px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; }
+    .act-why { color: #697370; font-size: 10.5px; }
+
+    /* stage strip */
+    .stages { display: flex; align-items: center; margin: 14px 0 0; }
+    .stage { display: flex; align-items: center; gap: 6px; }
+    .stage i { width: 11px; height: 11px; border-radius: 50%; border: 2.5px solid #c3cbc7; background: #fff; }
+    .stage.on i { border-color: var(--done); background: var(--done); }
+    .stage.cur i { border-color: var(--ready); box-shadow: 0 0 0 3px rgb(47 102 212 / .15); }
+    .stage span { color: #7a8581; font: 700 8px "SFMono-Regular", monospace; }
+    .stage.cur span { color: var(--ready); }
+    .stage-line { min-width: 26px; flex: 1; max-width: 60px; height: 2px; background: #e0e5e2; margin: 0 8px; }
+    .stage-line.on { background: var(--done); }
+
+    .tabs { position: sticky; top: 60px; z-index: 20; display: flex; gap: 4px; margin: 14px 0 16px; padding: 5px; border-radius: 11px; background: #e8ecea; width: max-content; }
+    .tab { border: 0; border-radius: 8px; padding: 7px 14px; background: transparent; color: var(--muted); font-size: 10.5px; font-weight: 700; transition: 160ms var(--ease); }
+    .tab[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 2px 8px rgb(21 48 40 / .08); }
+    .tbody { display: none; }
+    .tbody.active { display: block; animation: enter 200ms var(--ease) both; }
+
+    .sec { margin: 0 0 22px; }
+    .sec > h3 { margin: 0 0 10px; color: #7a8581; font: 700 8.5px "SFMono-Regular", monospace; text-transform: uppercase; letter-spacing: .07em; }
+    .card { padding: 14px 16px; border: 1px solid #e4e8e6; border-radius: 12px; background: #fff; }
+    .quote { padding: 12px 15px; border-left: 3px solid #d8dedb; border-radius: 0 10px 10px 0; background: #f8faf9; color: #55605d; font-size: 11.5px; line-height: 1.65; }
+    .quote .pnote { display: block; margin-top: 6px; color: #98a29e; font: 8.5px "SFMono-Regular", monospace; }
+    .kv { margin: 0; padding: 0; list-style: none; }
+    .kv li { display: grid; grid-template-columns: 110px 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid #eef1ef; font-size: 11px; line-height: 1.55; }
+    .kv li:last-child { border-bottom: 0; }
+    .kv .k { color: #7a8581; font: 700 8px "SFMono-Regular", monospace; text-transform: uppercase; letter-spacing: .05em; }
+    .kv .v.mono, .mono-v { font-family: "SFMono-Regular", Menlo, monospace; font-size: 10px; }
+    .numbered { margin: 0; padding-left: 18px; font-size: 11.5px; line-height: 1.8; color: #37413d; }
+    .numbered li::marker { color: var(--accent); font-weight: 700; }
+    .numbered b { color: var(--ink); }
+    .casecard { margin-bottom: 8px; padding: 11px 13px; border: 1px solid #e4e8e6; border-radius: 10px; background: #fbfcfb; font-size: 11px; line-height: 1.6; }
+    .casecard b { display: block; margin-bottom: 3px; font-size: 11px; }
+    .casecard small { color: #7a8581; font: 8.5px "SFMono-Regular", monospace; }
+    .boundary { padding: 10px 13px; border: 1px dashed #c9d1cd; border-radius: 10px; color: #697370; font-size: 10.5px; line-height: 1.6; }
+
+    .scope-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .scope-grid h5 { margin: 0 0 7px; font: 700 8px "SFMono-Regular", monospace; letter-spacing: .06em; }
+    .scope-grid .sin h5 { color: var(--done); }
+    .scope-grid .sout h5 { color: var(--needs); }
+    .scope-grid ul { margin: 0; padding-left: 15px; color: #46514d; font-size: 11px; line-height: 1.75; }
+    .pregate { padding: 11px 13px; border: 1px solid #ecd9b0; border-radius: 10px; background: #fdf8ec; }
+    .pregate.complete { border-color: #cfe4d8; background: #f2f8f4; }
+    .pregate .done-tag { color: var(--done); font: 700 8.5px "SFMono-Regular", monospace; }
+    .check { margin: 0; padding: 0; list-style: none; }
+    .check li { display: flex; gap: 9px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid #eef1ef; font-size: 11px; line-height: 1.55; }
+    .check li:last-child { border-bottom: 0; }
+    .check .box { flex: none; width: 13px; height: 13px; transform: translateY(2px); border: 1.5px solid #b6c0bb; border-radius: 4px; display: grid; place-items: center; color: #fff; font-size: 9px; }
+    .check li.ok .box { border-color: var(--done); background: var(--done); }
+    .check li.ok { color: #7a8581; }
+
+    .doc-row { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: baseline; padding: 10px 12px; border: 1px solid #e4e8e6; border-radius: 10px; margin-bottom: 6px; cursor: pointer; transition: background 140ms var(--ease); background: #fff; }
+    .doc-row:hover { background: #f7f9f8; }
+    .doc-kind { padding: 2px 6px; border-radius: 5px; background: #17201e; color: #fff; font: 700 7.5px "SFMono-Regular", monospace; }
+    .doc-row strong { font-size: 11.5px; }
+    .doc-row small { display: block; margin-top: 2px; color: #7a8581; font: 8.5px "SFMono-Regular", monospace; }
+    .doc-preview { grid-column: 1 / -1; display: none; margin-top: 4px; padding: 8px 10px; border-left: 2px solid #cdd6d2; color: #55605d; font-size: 11px; line-height: 1.6; }
+    .doc-row.open .doc-preview { display: block; }
+
+    table.mt { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+    table.mt th { padding: 7px 8px; border-bottom: 1.5px solid #dfe4e2; text-align: left; color: #7a8581; font: 700 8px "SFMono-Regular", monospace; text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; }
+    table.mt td { padding: 9px 8px; border-bottom: 1px solid #eef1ef; vertical-align: top; line-height: 1.5; }
+    table.mt tr:hover td { background: #f7f9f8; }
+    table.mt td:first-child { font: 700 9.5px "SFMono-Regular", monospace; white-space: nowrap; }
+    .st { display: inline-block; padding: 2px 6px; border-radius: 5px; color: #fff; font: 700 7.5px "SFMono-Regular", monospace; white-space: nowrap; }
+    .st.ready { background: var(--ready); } .st.running { background: var(--running); } .st.needs { background: var(--needs); }
+    .st.done { background: var(--done); } .st.draft { background: var(--draft); } .st.gated { background: #8858c9; } .st.verify { background: #5e8ca8; }
+
+    .buckets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .bucket { padding: 13px 14px; border: 1px solid #e4e8e6; border-radius: 12px; background: #fff; }
+    .bucket strong { display: block; font: 700 20px "SFMono-Regular", monospace; }
+    .bucket span { display: block; margin-top: 4px; color: #7a8581; font: 700 8px "SFMono-Regular", monospace; text-transform: uppercase; letter-spacing: .05em; }
+    .bucket.b-needs strong { color: var(--needs); }
+    .bucket.b-run strong { color: var(--running); }
+    .bucket.b-verify strong { color: #5e8ca8; }
+    .bucket.b-done strong { color: var(--done); }
+    .warn { padding: 11px 13px; border: 1px solid #ecd9b0; border-radius: 10px; background: #fdf8ec; color: #5c5233; font-size: 11px; line-height: 1.65; }
+    .warn ol { margin: 0; padding-left: 16px; }
+    .catgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+    .catcard { padding: 13px 15px; border: 1px solid #e4e8e6; border-radius: 12px; background: #fff; cursor: pointer; transition: 140ms var(--ease); }
+    .catcard:hover { background: #f7f9f8; box-shadow: inset 3px 0 0 var(--accent); }
+    .catcard b { display: flex; align-items: center; gap: 7px; font-size: 12px; }
+    .catcard b i { width: 10px; height: 10px; border: 2px solid #55605d; border-radius: 2px; transform: rotate(45deg); }
+    .catcard small { display: block; margin-top: 5px; color: #7a8581; font: 8.5px "SFMono-Regular", monospace; }
+    .act-list { margin: 0; padding: 0; list-style: none; }
+    .act-list li { display: grid; grid-template-columns: 58px 1fr; gap: 12px; padding: 7px 0; border-bottom: 1px solid #eef1ef; font-size: 11px; }
+    .act-list li b { color: #98a29e; font: 700 8.5px "SFMono-Regular", monospace; }
+    .rel-files { padding-left: 15px; margin: 0; font-size: 10.5px; line-height: 1.8; color: #46514d; }
+    .rel-files .mono { font-size: 9.5px; color: #55605d; }
+
+    .gatebar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; align-items: center; gap: 12px; padding: 11px 22px; border-top: 1px solid var(--line); background: rgb(255 255 255 / .96); backdrop-filter: blur(16px); }
+    .gatebar .glabel { flex: none; color: var(--accent); font: 700 8.5px "SFMono-Regular", monospace; letter-spacing: .07em; }
+    .gatebar .gtext { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; }
+    .gatebar .act-btn { margin-left: auto; flex: none; }
+
+    @media (max-width: 760px) { .buckets { grid-template-columns: repeat(2, 1fr); } .scope-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="mark">PTH</div>
+    <div><strong>Detail pages</strong><span class="sub">project · category · goal ticket · task ticket</span></div>
+    <nav class="lvl" role="tablist">
+      <button type="button" data-lvl="project" aria-pressed="false">Project</button>
+      <button type="button" data-lvl="category" aria-pressed="false">Category</button>
+      <button type="button" data-lvl="goal" aria-pressed="false">Goal ticket</button>
+      <button type="button" data-lvl="task" aria-pressed="true">Task ticket</button>
+    </nav>
+  </header>
+
+  <main class="main">
+
+    <!-- ============ PROJECT ============ -->
+    <section class="page" data-lvl="project">
+      <div class="head">
+        <span class="crumb">PRJ-CLIENT · project</span>
+        <h1>Client delivery</h1>
+        <div class="chips"><span class="chip">3 CATEGORIES</span><span class="chip">14 GOAL TICKETS</span><span class="chip">61 TASK TICKETS</span><span class="chip mono">baseline main@a1b2c3d · clean</span></div>
+        <p class="outcome">客户项目交付线：登记簿是控制面，分支、PR、worktree、Agent 任务都不允许抹掉交付记录。</p>
+      </div>
+      <div class="sec" style="margin-top:18px"><h3>attention · 现在需要什么</h3>
+        <div class="buckets">
+          <div class="bucket b-needs"><strong>4</strong><span>needs you · gated</span></div>
+          <div class="bucket b-run"><strong>2</strong><span>agent running</span></div>
+          <div class="bucket b-verify"><strong>9</strong><span>merged · verify 待证</span></div>
+          <div class="bucket b-done"><strong>13</strong><span>proven</span></div>
+        </div>
+      </div>
+      <div class="sec"><h3>control state · 当前事实</h3>
+        <div class="card"><ul class="kv">
+          <li><span class="k">remote baseline</span><span class="v">主 clone 干净在 <span class="mono-v">main@a1b2c3d</span>，与 origin 一致；最近合并 PR #63</span></li>
+          <li><span class="k">open PR</span><span class="v">唯一在途 Draft PR #61（CI green，等 preview 批准）</span></li>
+          <li><span class="k">local-only</span><span class="v">2 条本地实现分支被 review 阻塞，均有 recovery ref，未出 PR</span></li>
+          <li><span class="k">worktrees</span><span class="v">3 live · 5 stale；只有主 checkout 允许新实现</span></li>
+        </ul></div>
+      </div>
+      <div class="sec"><h3>categories</h3>
+        <div class="catgrid">
+          <div class="catcard" data-goto="category"><b><i></i>CAT-LEADS · Leads &amp; identity</b><small>5 goal tickets · 18 task tickets · 2 needs-you · 打开 →</small></div>
+          <div class="catcard"><b><i></i>CAT-SCRAPE · Scraping</b><small>6 goal tickets · 31 task tickets · 1 running</small></div>
+          <div class="catcard"><b><i></i>CAT-SEO · SEO</b><small>3 goal tickets · 12 task tickets · quiet</small></div>
+        </div>
+      </div>
+      <div class="sec"><h3>warnings · 不许踩的线</h3>
+        <div class="warn"><ol>
+          <li>recovery ref 是备份不是可交付分支，修完记录在案的 blockers 才能开 PR。</li>
+          <li>截图证据含隐私内容时只转录最小事实，原图不入库。</li>
+          <li>MERGED-VERIFY ≠ 完成：验证步骤没走完，票不出 Active 队列。</li>
+        </ol></div>
+      </div>
+    </section>
+
+    <!-- ============ CATEGORY ============ -->
+    <section class="page" data-lvl="category">
+      <div class="head">
+        <span class="crumb"><b>PRJ-CLIENT</b> ▸ CAT-LEADS · category</span>
+        <h1>Leads &amp; identity</h1>
+        <div class="chips"><span class="chip">5 GOAL TICKETS</span><span class="chip">18 TASK TICKETS</span><span class="chip prio">2 NEEDS YOU</span><span class="chip deliv">3 MERGED-VERIFY</span></div>
+        <p class="outcome">身份完整性一族：lead 与 cast 的身份、角色、去重、促升，一条不许静默失败。</p>
+      </div>
+      <div class="sec" style="margin-top:18px"><h3>master table · 每票一行一个 next gate</h3>
+        <div class="card" style="padding:4px 10px">
+          <table class="mt">
+            <tr><th>id</th><th>title</th><th>type</th><th>p</th><th>state</th><th>branch / pr</th><th>next gate</th></tr>
+            <tr data-goto="goal"><td>G-09</td><td>Lead identity is trustworthy（goal）</td><td>goal ticket</td><td>P1</td><td><span class="st running">ACTIVE</span></td><td class="mono-v">—</td><td>T-140 加冲突回归测试后开实现</td></tr>
+            <tr data-goto="task"><td>T-140</td><td>Resolve duplicate identity conflicts during promotion</td><td>direct fix · identity</td><td>P1</td><td><span class="st ready">OPEN</span></td><td class="mono-v">none</td><td>先加 email/phone 冲突 preflight 测试</td></tr>
+            <tr><td>T-141</td><td>Make cast identity-safe and role-consistent</td><td><b>DEBUG FIRST</b> · identity</td><td>P1</td><td><span class="st ready">OPEN</span></td><td class="mono-v">none</td><td>先为 label-only 角色变更写失败测试</td></tr>
+            <tr><td>T-142</td><td>Cannot add listing broker from process page</td><td><b>DEBUG FIRST</b> · workflow</td><td>P1</td><td><span class="st needs">NEEDS YOU</span></td><td class="mono-v">none</td><td>抓一次点击→请求失败的完整 trace</td></tr>
+            <tr><td>T-137</td><td>Search leads by person and party type</td><td>direct feature</td><td>P1</td><td><span class="st done">PROVEN</span></td><td class="mono-v">PR #43 · a1f2</td><td>—（验收与评审已过）</td></tr>
+            <tr><td>T-135</td><td>Show reactions and notify deal lead</td><td>direct fix</td><td>P1</td><td><span class="st verify">MERGED-VERIFY</span></td><td class="mono-v">PR #44 · b934</td><td>证一条真实 reaction 恰好推送一次</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="sec"><h3>shipping batch · 批次交付与验证</h3>
+        <div class="card"><ul class="kv">
+          <li><span class="k">batch 08-18</span><span class="v">4 票各自独立分支 → PR #42–#45 → CI green → squash 合并；2 票 complete，1 票 MERGED-VERIFY 等真实 canary</span></li>
+          <li><span class="k">evidence</span><span class="v">逐票 focused tests + 全量 check + 独立 review 0/0/0 记录在案</span></li>
+        </ul></div>
+      </div>
+      <div class="sec"><h3>sources · 这一族的证据从哪来</h3>
+        <div class="boundary">团队 IM 快照（86 行导出）→ 生成本族最初 14 票；生产截图（隐私内容只转录）；只读生产审计；PR 元数据为合并状态权威。快照没覆盖的活水渠道，在捕获前不算进来。</div>
+      </div>
+    </section>
+
+    <!-- ============ GOAL TICKET ============ -->
+    <section class="page" data-lvl="goal">
+      <div class="head">
+        <span class="crumb"><b>PRJ-CLIENT</b> ▸ <b>CAT-LEADS</b> ▸ G-09 · goal ticket</span>
+        <h1>Lead identity is trustworthy</h1>
+        <div class="chips"><span class="chip state" style="background:var(--accent)">ACTIVE</span><span class="chip prio">P1</span><span class="chip">4 TASK TICKETS</span><span class="chip deliv">1 VERIFY</span></div>
+        <p class="outcome">同一个人在系统里只有一个身份；促升、去重、角色变更不再产生第二个人或错误角色。任何一条身份写路径失败都必须可见。</p>
+      </div>
+      <div class="sec" style="margin-top:18px"><h3>结论 · 当前判断</h3>
+        <div class="card" style="font-size:11.5px;line-height:1.7">身份问题的根子是「handle 被当成人」：邮箱/电话是 handle，人是 seat。两张调查票已把根因钉死（见 T-140 / T-141 的 State）；先落身份模型，再收拢所有写路径。促升冲突（T-140）先行，因为它每天都在生产发生。</div>
+      </div>
+      <div class="sec"><h3>progress · 按交付状态分桶</h3>
+        <div class="buckets">
+          <div class="bucket b-done"><strong>1</strong><span>proven</span></div>
+          <div class="bucket b-verify"><strong>1</strong><span>merged-verify</span></div>
+          <div class="bucket b-run"><strong>2</strong><span>open · in-flight</span></div>
+          <div class="bucket b-needs"><strong>1</strong><span>needs you</span></div>
+        </div>
+      </div>
+      <div class="sec"><h3>task tickets · 本 goal 的可执行工作</h3>
+        <div class="card" style="padding:4px 10px">
+          <table class="mt">
+            <tr><th>id</th><th>title</th><th>p</th><th>state</th><th>next gate</th></tr>
+            <tr data-goto="task"><td>T-140</td><td>Duplicate identity conflicts during promotion</td><td>P1</td><td><span class="st ready">OPEN</span></td><td>加冲突 preflight 回归测试</td></tr>
+            <tr><td>T-141</td><td>Cast identity-safe and role-consistent</td><td>P1</td><td><span class="st ready">OPEN</span></td><td>label-only 角色变更失败测试</td></tr>
+            <tr><td>T-142</td><td>Cannot add listing broker</td><td>P1</td><td><span class="st needs">NEEDS YOU</span></td><td>抓 click→request trace</td></tr>
+            <tr><td>T-135</td><td>Reactions notify deal lead</td><td>P1</td><td><span class="st verify">VERIFY</span></td><td>一条真实 reaction 恰好一次推送</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="sec"><h3>attached · 方案与依据</h3>
+        <div class="doc-row" role="button" tabindex="0"><span class="doc-kind">PLAN</span><span><strong>身份模型落地计划</strong><small>7 节 · seats 与 identifiers 分离 · 分阶段合并 · 点击预览</small></span><div class="doc-preview">先建一对多 identifier 子表并回填；促升/去重/角色变更逐条切到统一身份解析；每阶段独立可合并、可回滚，✓ 标记随合并累积。</div></div>
+        <div class="doc-row" role="button" tabindex="0"><span class="doc-kind">INV</span><span><strong>产品不变量 · 7 条</strong><small>seat ≠ handle · 角色变更是域操作 · 活动记录必须真实 · 点击预览</small></span><div class="doc-preview">1) 一张卡是一个 seat 不是一个 handle；2) 一人可多 handle 不生第二张卡；3) 标签与语义角色必须一致；4) 身份角色不能靠文本变成；5) 促升必须走既有成员同步；6) 每次写留真实痕迹；7) 去重不许合并真实的两个人。</div></div>
+      </div>
+      <div class="sec"><h3>relations</h3>
+        <div class="card"><ul class="kv">
+          <li><span class="k">sub_goal_of</span><span class="v">—（本 goal 是 CAT-LEADS 下的根）</span></li>
+          <li><span class="k">see also</span><span class="v">G-10 · Comms provenance（同族相邻，不吸收）</span></li>
+        </ul></div>
+      </div>
+    </section>
+
+    <!-- ============ TASK TICKET ============ -->
+    <section class="page active" data-lvl="task">
+      <div class="head">
+        <span class="crumb"><b>PRJ-CLIENT</b> ▸ <b>CAT-LEADS</b> ▸ <b>G-09</b> ▸ T-140 · task ticket</span>
+        <h1>Resolve duplicate identity conflicts during promotion</h1>
+        <div class="chips">
+          <span class="chip state" style="background:var(--ready)">OPEN / INVESTIGATED</span>
+          <span class="chip prio">P1</span><span class="chip deliv">NO BRANCH YET</span><span class="chip">OWNER · YOU</span>
+          <span class="chip mono">source · production screenshot + agent investigation</span>
+          <span class="chip mono">created 08-19 · updated 08-25</span>
+        </div>
+        <p class="outcome">促升一个 open lead 时，如果邮箱/电话与另一个 open lead 冲突，系统要在产生副作用之前发现冲突，并给出可操作的「已存在/合并」结果，而不是把错误误分类成静默失败。</p>
+        <div class="stages" aria-label="stage">
+          <span class="stage on"><i></i><span>捕获</span></span><span class="stage-line on"></span>
+          <span class="stage on"><i></i><span>调查</span></span><span class="stage-line on"></span>
+          <span class="stage cur"><i></i><span>实施</span></span><span class="stage-line"></span>
+          <span class="stage"><i></i><span>验证</span></span>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist">
+        <button type="button" class="tab" data-tab="why" aria-pressed="false">Why</button>
+        <button type="button" class="tab" data-tab="state" aria-pressed="false">State</button>
+        <button type="button" class="tab" data-tab="contract" aria-pressed="false">Contract</button>
+        <button type="button" class="tab" data-tab="how" aria-pressed="true">How</button>
+        <button type="button" class="tab" data-tab="activity" aria-pressed="false">Activity</button>
+      </nav>
+
+      <div class="tbody" data-tab="why">
+        <div class="sec"><h3>why this exists · 原始报告</h3>
+          <div class="quote">「促升这个 lead 的时候页面直接转圈然后回到原样，什么提示都没有。」<span class="pnote">— 一线报告 08-19 · 生产截图含客户身份信息，原图不入库，只转录最小证据：促升按钮可见、无错误提示、列表未变化。</span></div>
+        </div>
+        <div class="sec"><h3>source</h3>
+          <div class="card"><ul class="kv">
+            <li><span class="k">channel</span><span class="v">生产截图（一线）+ Agent 只读调查任务</span></li>
+            <li><span class="k">owner task</span><span class="v mono">investigate-promotion · session 01a0…42</span></li>
+          </ul></div>
+        </div>
+        <div class="sec"><h3>relations · 为什么它不是别的票</h3>
+          <div class="card"><ul class="kv">
+            <li><span class="k">task_of</span><span class="v">G-09 · Lead identity is trustworthy</span></li>
+            <li><span class="k">adjacent to</span><span class="v">T-141（cast 身份模型）——相邻但不吸收；若实施证明根因同源，记录证据后显式 absorb，不许先验假设</span></li>
+            <li><span class="k">depends_on</span><span class="v">—（无）</span></li>
+          </ul></div>
+        </div>
+      </div>
+
+      <div class="tbody" data-tab="state">
+        <div class="sec"><h3>verified current state · 已核实（只读）</h3>
+          <div class="casecard"><b>样本 A · 冲突邮箱促升</b>促升请求确实发出，服务端因另一 open lead 持有相同邮箱而失败；错误被 catch 后归类为一般异常，前端只回滚不提示。<small>read-only query · 08-19</small></div>
+          <div class="casecard"><b>样本 B · 冲突电话</b>同路径失败，同样静默；两个 open lead 的电话是同一诊所前台号码——真实场景，不是脏数据。<small>read-only query · 08-19</small></div>
+        </div>
+        <div class="sec"><h3>root cause</h3>
+          <ol class="numbered">
+            <li><b>促升在副作用之后才撞唯一约束。</b>写入顺序先创建关联对象，再写身份行，冲突发生时前面副作用已存在。</li>
+            <li><b>错误边界把约束冲突当成未知异常。</b>用户看不到「已存在同邮箱的 lead」这一可操作事实。</li>
+          </ol>
+        </div>
+        <div class="sec"><h3>investigation boundary · 没有做什么</h3>
+          <div class="boundary">未修改任何生产数据；未检查关闭态 lead 的历史冲突；未验证批量导入路径是否同病——超出本票，已作 INTAKE 记录。</div>
+        </div>
+      </div>
+
+      <div class="tbody" data-tab="contract">
+        <div class="sec"><h3>invariants · 必须始终成立</h3>
+          <ol class="numbered">
+            <li>促升要么完整成功，要么零副作用失败。</li>
+            <li>身份冲突必须以可操作结果呈现（打开已存在的 lead / 发起合并），不许沉默。</li>
+          </ol>
+        </div>
+        <div class="sec"><h3>scope</h3>
+          <div class="card"><div class="scope-grid">
+            <div class="sin"><h5>IN SCOPE</h5><ul><li>促升前的 email/phone 冲突 preflight 查询</li><li>把约束冲突映射为可操作错误结果</li><li>冲突时的 UI 提示与跳转</li></ul></div>
+            <div class="sout"><h5>OUT OF SCOPE</h5><ul><li>cast 身份模型重构（T-141）</li><li>历史脏数据清洗</li><li>批量导入路径（另立 INTAKE）</li></ul></div>
+          </div></div>
+        </div>
+        <div class="sec"><h3>debug first · 开工前置门 <span class="done-tag">✅ COMPLETE 08-19</span></h3>
+          <div class="pregate complete"><ul class="check">
+            <li class="ok"><span class="box">✓</span><span>复现两类冲突并留只读查询证据</span></li>
+            <li class="ok"><span class="box">✓</span><span>确认失败发生的确切写入位置与错误分类路径</span></li>
+          </ul></div>
+        </div>
+        <div class="sec"><h3>acceptance criteria</h3>
+          <ul class="check">
+            <li><span class="box"></span><span>冲突促升在任何副作用前被拦截，返回结构化「已存在」结果</span></li>
+            <li><span class="box"></span><span>UI 呈现冲突对象并提供打开/合并动作，永不静默</span></li>
+            <li><span class="box"></span><span>非冲突促升行为与现有完全一致</span></li>
+            <li><span class="box"></span><span>回归测试覆盖：冲突拦截、可操作结果、无冲突不受影响</span></li>
+            <li><span class="box"></span><span>一线用原始报告的那条 lead 复跑促升，得到明确结果</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tbody" data-tab="how">
+        <div class="sec"><h3>proposed change · 三步</h3>
+          <ol class="numbered">
+            <li><b>专用冲突查询。</b>促升入口先查 open lead 中相同 normalized email/phone 的持有者，命中即返回冲突对象。</li>
+            <li><b>preflight 前置。</b>冲突检查移到一切副作用之前；通过后才进入现有促升事务。</li>
+            <li><b>错误边界纠正。</b>把约束冲突从一般异常中分离，UI 呈现「已存在 → 打开 / 合并」。</li>
+          </ol>
+        </div>
+        <div class="sec"><h3>attached</h3>
+          <div class="doc-row" role="button" tabindex="0"><span class="doc-kind">PLAN</span><span><strong>实施计划 · 测试先行</strong><small>testing plan · rollback · effort ≈ 1.5d · 点击预览</small></span><div class="doc-preview">先写两条失败回归测试（冲突邮箱/电话），实现 preflight 后转绿；rollback = 撤 preflight 调用点，一次 revert 干净；文件参考：promotion server action · identity mutations · runbook。</div></div>
+        </div>
+        <div class="sec"><h3>delivery</h3>
+          <div class="card"><ul class="kv">
+            <li><span class="k">checkout</span><span class="v mono">TBD · 用干净主 checkout，调查用过的 worktree 不做实现</span></li>
+            <li><span class="k">branch</span><span class="v mono">work/2026-08-26_promotion_conflict_preflight（约定：日期_动词短语）</span></li>
+            <li><span class="k">parent</span><span class="v mono">main @ 实现开始时</span></li>
+            <li><span class="k">pr / tests / review</span><span class="v mono">none yet · 测试先行 · review 前不合并</span></li>
+          </ul></div>
+        </div>
+      </div>
+
+      <div class="tbody" data-tab="activity">
+        <div class="sec"><h3>activity · 含 agent 会话</h3>
+          <div class="card"><ul class="act-list">
+            <li><b>08-25</b><span>plan attached · 实施计划定稿（you）</span></li>
+            <li><b>08-19</b><span>debug-first ✅ complete · 两类冲突已复现（agent · session 01a0…42）</span></li>
+            <li><b>08-19</b><span>root cause 钉死：副作用后置 + 错误误分类（agent）</span></li>
+            <li><b>08-19</b><span>captured from production report · 进入 inbox（you）</span></li>
+          </ul></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="gatebar">
+    <span class="glabel">NEXT GATE</span>
+    <span class="gtext" id="gate-text">分配干净实现 checkout，先把两条冲突回归测试写红，再动促升行为。</span>
+    <button type="button" class="act-btn" id="gate-act">Start ▸</button>
+  </div>
+
+  <script>
+    const GATES = {
+      project: ['4 张票在等你：2 个 GATED 决定 + 2 个 needs-you review。', 'Open queue'],
+      category: ['T-142 需要你抓一次 click→request trace；T-135 等一条真实 reaction 验证。', 'Review next'],
+      goal: ['T-140 先行：加冲突回归测试后开实现；随后 T-141 身份模型。', 'Focus G-09'],
+      task: ['分配干净实现 checkout，先把两条冲突回归测试写红，再动促升行为。', 'Start ▸'],
+    }
+    const lvlButtons = [...document.querySelectorAll('.lvl button')]
+    function showLevel(name) {
+      for (const btn of lvlButtons) btn.setAttribute('aria-pressed', String(btn.dataset.lvl === name))
+      for (const page of document.querySelectorAll('.page')) page.classList.toggle('active', page.dataset.lvl === name)
+      document.getElementById('gate-text').textContent = GATES[name][0]
+      document.getElementById('gate-act').textContent = GATES[name][1]
+      window.scrollTo({ top: 0 })
+    }
+    for (const btn of lvlButtons) btn.addEventListener('click', () => showLevel(btn.dataset.lvl))
+    for (const el of document.querySelectorAll('[data-goto]')) el.addEventListener('click', () => showLevel(el.dataset.goto))
+
+    const tabs = [...document.querySelectorAll('.tab')]
+    function showTab(name) {
+      for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.tab === name))
+      for (const body of document.querySelectorAll('.tbody')) body.classList.toggle('active', body.dataset.tab === name)
+    }
+    for (const tab of tabs) tab.addEventListener('click', () => showTab(tab.dataset.tab))
+    showTab('how') // stage-aware default: this ticket is in 实施 stage
+
+    for (const doc of document.querySelectorAll('.doc-row')) {
+      const toggle = () => doc.classList.toggle('open')
+      doc.addEventListener('click', toggle)
+      doc.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggle() } })
+    }
+  </script>
+</body>
+</html>
