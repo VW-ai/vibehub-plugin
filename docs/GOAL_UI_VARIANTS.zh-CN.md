@@ -1,8 +1,8 @@
 # Personal Ticket Hub · Goal UI 五方案
 
-> 状态：Design exploration，等待选择 A / B / C / D / E
-> 日期：2026-08-24
-> 对比页：[`personal-ticket-goal-directions.html`](./demos/personal-ticket-goal-directions.html)
+> 状态：v2 已按锁定语义重切，等待选择 A / B / C / D / E
+> 日期：2026-08-24 初稿 · 2026-08-25 v2 重切
+> 对比页：[`personal-ticket-goal-directions.html`](./demos/personal-ticket-goal-directions.html)（v2：五个方案全部改画两层关系图，右侧各附「语义映射」表，说明该布局如何画分支 / 汇回 / depends_on / 换层）
 >
 > **2026-08-25 语义修正 ×2：**① 本文 §3 第 2、3 条的「蓝色 = Owner、绿色 = Agent」泳道图例已被 Owner 否决并作废——branch 只表示对象之间的关系（一个 Ticket 可以分支出 sub-tickets），谁在执行改为节点徽章。② 信息结构是两层自相似关系图：Goal 之间有关系（sub-goal 分支/汇回），Goal 里面是 Tickets，Ticket 之间也有关系；把 Goal 当文件夹、列表或时间带容器的画法一并作废。精确定义与两层交互稿见 [`GOAL_BRANCH_SEMANTICS.zh-CN.md`](./GOAL_BRANCH_SEMANTICS.zh-CN.md)。A–E 布局比较需在两个高度都成立后再选定。
 
@@ -42,6 +42,7 @@ Goals 不能只是 Ticket 的文件夹或筛选器。它需要像 Tickets 一样
 
 建议按以下顺序判断：
 
+0. **语义映射完整**：分支、汇回、depends_on、换层四个语义元素在该布局里都有明确、互不混淆的画法（v2 对比页每个方案右侧的映射表）；
 1. **5 秒扫描**：能否快速看到哪个 Goal active、哪个 Ticket 正在 implement、哪里 needs you；
 2. **Tickets 一致性**：Goal branch 与现有 Ticket branch 是否像同一套产品语言；
 3. **规模适配**：同时有 5–20 个 Goal、每个 3–30 个 Ticket 时是否仍可用；
