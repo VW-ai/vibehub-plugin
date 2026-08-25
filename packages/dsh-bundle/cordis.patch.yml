@@ -1,0 +1,5 @@
+# Production VibeHub layer, composed after dsh-base + dsh-web-app.
+# The Bundle stays out-of-tree: official Profile install only, no upstream patches.
+- insert:
+    - id: dsh-vibehub
+      name: dsh-vibehub

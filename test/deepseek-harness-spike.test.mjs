@@ -7,9 +7,9 @@ const read = path => readFile(new URL(path, root), 'utf8')
 
 test('DeepSeek Harness Spike pins one official compatibility baseline', async () => {
   const lock = JSON.parse(await read('spikes/deepseek-harness/upstream-lock.json'))
-  assert.equal(lock.commit, '99f6f02fecdb7dff40c3fbc9470f5907c29f74ca')
-  assert.equal(lock.version, '0.1.0-rc.7')
-  assert.equal(lock.package, '@deepseek-ai/dsh@0.1.0-rc.7')
+  assert.equal(lock.commit, '141eb6fef83422698aef7a981029e843e8161534')
+  assert.equal(lock.version, '0.1.0-rc.8')
+  assert.equal(lock.package, '@deepseek-ai/dsh@0.1.0-rc.8')
   assert.match(lock.node, /22\.19\.0/)
 })
 
