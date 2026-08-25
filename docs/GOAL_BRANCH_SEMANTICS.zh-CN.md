@@ -27,7 +27,13 @@
 
 > There are only **2 types of tickets**: goal tickets and task tickets. There is also a bigger category: **Project**. Project → n × goal tickets → n × task tickets.
 
-定版结构：**Project（更大范畴，非 ticket）→ n × goal tickets → n × task tickets**。只有两种 ticket 类型；goal ticket 是方向与聚合，task ticket 是可执行工作（可继续拆 sub-task，`task_of` 不变；goal ticket 之间仍可 `sub_goal_of` 分支/汇回）。契约上这**更简单了**：`personal-project` schema 已被接受、`personal_ticket` 已有 `project_refs`——所以只需给 `personal_ticket` 加一个 `type: goal | task` 字段，替代此前"新建 personal_goal 记录"的草案；本文其余各节的「Goal」读作 goal ticket，「Ticket/Task」读作 task ticket。
+定版结构：**Project（更大范畴，非 ticket）→ n × goal tickets → n × task tickets**。
+
+第五条修正（2026-08-25，读完全部真实登记簿后）：
+
+> 真实 94 条记录几乎全是 task；goal 形态的只有三四个，而且**没有一个是事先创建的**——都是任务长出 sub-tickets 后自然变成的计划（如长期综合票的 A/B/C 子票栈）。所以 **goal 不是必填的层，而是 ticket 的晋升态**。
+
+即最终模型（B · emergent goals）：**只有一种 ticket 记录**；层级为 **Project → Category → tickets**（可嵌套）。捕获永远直接落进 category，不需要 goal；当一张 ticket 长出结构或值得一句 outcome 时，**晋升**为 goal ★（`type: goal`，获得品红标识、rollup、体内展开与 goal 详情页）。ticket id 晋升后不变（真实登记簿的综合票保留原 id 长成计划，正是此路径）。project 的存在意义写在 project 记录上，不再伪装成顶层 goal。本文其余各节的「goal ticket」读作「晋升为 goal 的 ticket」。只有两种 ticket 类型；goal ticket 是方向与聚合，task ticket 是可执行工作（可继续拆 sub-task，`task_of` 不变；goal ticket 之间仍可 `sub_goal_of` 分支/汇回）。契约上这**更简单了**：`personal-project` schema 已被接受、`personal_ticket` 已有 `project_refs`——所以只需给 `personal_ticket` 加一个 `type: goal | task` 字段，替代此前"新建 personal_goal 记录"的草案；本文其余各节的「Goal」读作 goal ticket，「Ticket/Task」读作 task ticket。
 
 ## 2. Branch 语义（精确定义）
 

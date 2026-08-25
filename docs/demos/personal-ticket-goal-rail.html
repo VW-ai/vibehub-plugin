@@ -274,8 +274,8 @@
 
   <main class="main">
     <section class="intro">
-      <h1>Project 装 Goal tickets，Goal ticket 装 Task tickets。</h1>
-      <p>只有两种 ticket：<b>goal ticket</b> 与 <b>task ticket</b>；更大的范畴是 <b>Project</b>（project → n×goal tickets → n×task tickets）。Goal tickets 之间组成关系森林；进入一个 goal ticket，它的 task tickets 在体内（虚线容器）展开；task ticket 可继续拆 sub-task（task_of），完成即汇回。A 的 rail 是默认外观；按 <b class="mono">t</b> 换成 D 的深色命令队列——行、选中、折叠、换层状态完全共享，因为两种密度渲染<b>同一份 read model</b>。<b class="mono">j / k</b> 移动，<b class="mono">⏎</b> 进入 Goal 或折叠分支，<b class="mono">u</b> 回森林，<b class="mono">d</b> 在依赖两端跳转，<b class="mono">r</b> 跳下一个 needs-you。</p>
+      <h1>Ticket 就是 ticket；长出结构的那张，晋升为 goal ★。</h1>
+      <p>只有一种 ticket。层级是 <b>Project → Category → tickets</b>：捕获永远直接落进 category，不需要先有 goal。一张 ticket 拆出 sub-tasks（task_of）、长出自己的结构后，可<b>晋升为 goal ★</b>——获得 outcome、品红标识、rollup 和体内展开；这正是真实登记簿里 CRM-008 式「任务长成计划」的路径。完成即汇回。A 的 rail 是默认外观；按 <b class="mono">t</b> 换成 D 的深色命令队列——行、选中、折叠、换层状态完全共享，因为两种密度渲染<b>同一份 read model</b>。<b class="mono">j / k</b> 移动，<b class="mono">⏎</b> 进入 Goal 或折叠分支，<b class="mono">u</b> 回森林，<b class="mono">d</b> 在依赖两端跳转，<b class="mono">r</b> 跳下一个 needs-you。</p>
     </section>
 
     <div class="frame">
@@ -300,7 +300,7 @@
     // ---- the single read model both densities render ----
     const MODEL = {
       projects: [
-        { id: 'PRJ-HUB', title: 'Personal Hub', desc: '把个人工作收进一个系统：捕获、拆解、执行、回看都经过这一个 hub。', repo: 'local · vibehub-personal', repoMeta: ['data root external', 'zero-dependency CLI', 'MCP server planned'] },
+        { id: 'PRJ-HUB', title: 'Personal Hub', desc: '把个人工作收进一个系统：捕获、拆解、执行、回看都经过这一个 hub，不再散落在聊天窗口里。', repo: 'local · vibehub-personal', repoMeta: ['data root external', 'zero-dependency CLI', 'MCP server planned'] },
         { id: 'PRJ-CLIENT', title: 'Client delivery', desc: '客户项目交付线。登记簿是控制面：分支、PR、worktree、Agent 任务都不允许抹掉交付记录。', repo: 'github.com/client/app', repoMeta: ['main @a1b2c3d · clean', 'open PR #61 · draft · CI green', 'synced 2h ago'] },
       ],
       categories: [
@@ -309,16 +309,10 @@
         { id: 'CAT-SEO', project: 'PRJ-CLIENT', title: 'SEO' },
       ],
       goals: [
-        { id: 'G-02', title: 'Run my work through one personal hub', state: 'active', parent: null, project: 'PRJ-HUB', category: 'CAT-CORE',
-          outcome: '所有个人工作经过一个 hub 流转：捕获、拆解、执行、回看，都不再散落在聊天窗口里。', created: 'human · 2026-08-17' },
-        { id: 'G-03', title: 'Codify the manual registry', state: 'done', parent: 'G-02', project: 'PRJ-HUB', category: 'CAT-CORE',
-          outcome: '手工登记簿的隐性流程被写成显式约定，成为 hub 数据模型的依据。', created: 'human · 2026-08-18' },
-        { id: 'G-04', title: 'Launch a personal ticket hub', state: 'active', parent: 'G-02', project: 'PRJ-HUB', category: 'CAT-CORE',
-          outcome: 'CLI + 双宿主捕获的 MVP 每天真实使用，投影稳定后再长出 Web。', created: 'human · 2026-08-19' },
-        { id: 'G-07', title: 'Keep the client project unblocked', state: 'active', parent: null, project: 'PRJ-CLIENT', category: 'CAT-SCRAPE',
-          outcome: '客户交付线上的每个等待项都有明确的下一步和责任人。', created: 'human · 2026-08-22' },
-        { id: 'G-08', title: 'Public pages rank for core terms', state: 'active', parent: null, project: 'PRJ-CLIENT', category: 'CAT-SEO',
-          outcome: '公开页面在核心词上有稳定排名，来源可追踪。', created: 'human · 2026-08-24' },
+        { id: 'G-03', title: 'Codify the manual registry', state: 'done', parent: null, project: 'PRJ-HUB', category: 'CAT-CORE',
+          promoted: true, outcome: '手工登记簿的隐性流程被写成显式约定，成为 hub 数据模型的依据。', created: 'human · 2026-08-18' },
+        { id: 'G-04', title: 'Launch a personal ticket hub', state: 'active', parent: null, project: 'PRJ-HUB', category: 'CAT-CORE',
+          promoted: true, outcome: 'CLI + 双宿主捕获的 MVP 每天真实使用，投影稳定后再长出 Web。', created: 'human · 2026-08-19 · promoted 08-21（长出 sub-tasks 后）' },
       ],
       tickets: [
         { id: 'P-001', goal: 'G-03', title: 'Write the workflow handbook', state: 'done', owner: 'YOU', parent: null,
@@ -361,9 +355,9 @@
         { id: 'P-103', goal: 'G-04', title: 'Read-only local web UI', state: 'draft', owner: 'YOU', parent: null,
           outcome: 'CLI 投影稳定后，长出只读的本地 Web 界面。', accept: [['acceptance 待 MVP dogfood 后重写', false]],
           next: 'Blocked：等 P-102 成功关闭', source: 'design · goal-rail 融合稿', activity: [['08-25', 'design direction chosen: A+D']] },
-        { id: 'P-301', goal: 'G-08', title: 'Ship canonical sitemap routes', state: 'ready', owner: 'YOU', parent: null,
+        { id: 'P-301', goal: null, category: 'CAT-SEO', title: 'Ship canonical sitemap routes', state: 'ready', owner: 'YOU', parent: null,
           outcome: '站点地图只输出 canonical 路由。', accept: [['sitemap 无重复路由', false]], next: 'Start：生成并校验 sitemap', source: 'audit · 08-24', activity: [['08-24', 'captured']] },
-        { id: 'P-201', goal: 'G-07', title: 'Reply to the delivery blocker thread', state: 'needs', owner: 'YOU', parent: null,
+        { id: 'P-201', goal: null, category: 'CAT-SCRAPE', title: 'Reply to the delivery blocker thread', state: 'needs', owner: 'YOU', parent: null,
           outcome: '阻塞交付的问题线程得到明确答复。', accept: [['回复给出可执行的下一步', false]], next: 'Review：today', source: 'email thread', activity: [['1h前', 'thread updated · waiting on you']] },
       ],
       deps: [ { from: 'P-103', to: 'P-102' } ], // VibeHub canonical depends_on
@@ -419,9 +413,12 @@
         if (ui.foldedGroups.has(project.id)) continue
         cats.forEach((cat, ci) => {
           const roots = MODEL.goals.filter(goal => goal.parent === null && goal.category === cat.id)
-          rows.push({ kind: 'category', item: cat, depth: 1, isLast: ci === cats.length - 1, kids: roots.length, foldedKids: ui.foldedGroups.has(cat.id) })
+          const direct = MODEL.tickets.filter(t => t.parent === null && !t.goal && t.category === cat.id)
+          rows.push({ kind: 'category', item: cat, depth: 1, isLast: ci === cats.length - 1, kids: roots.length + direct.length, foldedKids: ui.foldedGroups.has(cat.id) })
           if (ui.foldedGroups.has(cat.id)) return
-          roots.forEach((goal, i) => pushGoal(goal, 2, i === roots.length - 1))
+          roots.forEach((goal, i) => pushGoal(goal, 2, i === roots.length - 1 && !direct.length))
+          // B: tickets live directly under a category — no goal required
+          direct.forEach((t, i) => rows.push({ kind: 'ticket', item: t, relDepth: 0, structDepth: 2, direct: true, isLast: i === direct.length - 1, container: null, goalDepth: 1, kids: childTickets(t.id).length, foldedKids: ui.folded.has(t.id) }))
         })
       }
       return rows
@@ -440,6 +437,15 @@
         }
       }
       const seenGroups = new Set()
+      // direct tickets (no goal) that are active join their category block
+      const directActive = MODEL.tickets.filter(t => !t.goal && t.parent === null && branchActive(t))
+      for (const t of directActive) {
+        const cat = MODEL.categories.find(c => c.id === t.category)
+        const project = MODEL.projects.find(pr => pr.id === cat.project)
+        if (!seenGroups.has(project.id)) { seenGroups.add(project.id); rows.push({ kind: 'project', item: project, depth: 0, isLast: false, kids: 0 }) }
+        if (!seenGroups.has(cat.id)) { seenGroups.add(cat.id); rows.push({ kind: 'category', item: cat, depth: 1, isLast: false, kids: 0 }) }
+        rows.push({ kind: 'ticket', item: t, relDepth: 0, structDepth: 2, direct: true, isLast: true, container: null, goalDepth: 1, kids: 0, foldedKids: false, ctx: !isActive(t) })
+      }
       for (const { goal, project, cat } of preorder) {
         if (!MODEL.tickets.some(ticket => ticket.goal === goal.id && branchActive(ticket))) continue
         if (!seenGroups.has(project.id)) { seenGroups.add(project.id); rows.push({ kind: 'project', item: project, depth: 0, isLast: false, kids: 0 }) }
@@ -495,16 +501,23 @@
     }
     // project → goal tickets → task tickets: aggregate a project across its goal tickets
     function categoryRollup(catId) {
-      return MODEL.goals.filter(goal => goal.parent === null && goal.category === catId)
+      const base = MODEL.goals.filter(goal => goal.parent === null && goal.category === catId)
         .reduce((acc, goal) => {
           const r = rollup(goal.id)
           return { total: acc.total + r.total, running: acc.running + r.running, needs: acc.needs + r.needs, done: acc.done + r.done }
         }, { total: 0, running: 0, needs: 0, done: 0 })
+      for (const t of MODEL.tickets.filter(t => !t.goal && t.parent === null && t.category === catId)) {
+        base.total += 1
+        if (t.state === 'running') base.running += 1
+        if (t.state === 'needs') base.needs += 1
+        if (t.state === 'done') base.done += 1
+      }
+      return base
     }
     function projectRollup(projectId) {
-      return MODEL.goals.filter(goal => goal.parent === null && goal.project === projectId)
-        .reduce((acc, goal) => {
-          const r = rollup(goal.id)
+      return MODEL.categories.filter(cat => cat.project === projectId)
+        .reduce((acc, cat) => {
+          const r = categoryRollup(cat.id)
           return { total: acc.total + r.total, running: acc.running + r.running, needs: acc.needs + r.needs, done: acc.done + r.done }
         }, { total: 0, running: 0, needs: 0, done: 0 })
     }
@@ -528,7 +541,7 @@
         return div
       }
       const meta = row.kind === 'goal'
-        ? `goal ticket · ${rollup(item.id).total} task tickets · ${rollup(item.id).running} running · ${rollup(item.id).needs} needs-you`
+        ? `goal ★ promoted · ${rollup(item.id).total} task tickets · ${rollup(item.id).running} running · ${rollup(item.id).needs} needs-you`
         : row.kind === 'ticket'
           ? ['task ticket', row.kids ? `${row.kids} sub-tasks${row.foldedKids ? ' · folded ▸' : ''}` : ''].filter(Boolean).join(' · ')
           : [`task ticket · task_of ${item.parent}`, row.kids ? `${row.kids} sub-tasks${row.foldedKids ? ' · folded ▸' : ''}` : '', item.state === 'done' ? 'merged back ↩' : ''].filter(Boolean).join(' · ')
@@ -583,7 +596,7 @@
         rootTickets(item.id).forEach(ticket => soft.add(ticket.id))
       } else {
         childTickets(item.id).forEach(kid => soft.add(kid.id))
-        if (row.kind === 'ticket') soft.add(item.goal)
+        if (row.kind === 'ticket') soft.add(item.goal ?? item.category)
       }
       return { soft: [...soft], dep: depOf(item.id) }
     }
@@ -613,7 +626,7 @@
         div.addEventListener('click', () => select(item.id))
         return div
       }
-      const contained = row.kind !== 'goal'
+      const contained = row.kind !== 'goal' && row.container != null
       const depth = contained ? row.relDepth : row.depth
       const indent = contained
         ? '  '.repeat(row.goalDepth + 1) + '┊ ' + '  '.repeat(depth)
@@ -714,8 +727,8 @@
         return
       }
       kicker.textContent = row.kind === 'goal'
-        ? `${item.id} · goal ticket · in ${item.project ?? ''} · ${item.created ?? ''}`
-        : `${item.id} · ${KIND_NAME[row.kind]} · in ${item.goal}${item.parent ? ` · task_of ${item.parent}` : ''}`
+        ? `${item.id} · goal ★ promoted · in ${item.category ?? item.project ?? ''} · ${item.created ?? ''}`
+        : `${item.id} · ${KIND_NAME[row.kind]} · in ${item.goal ?? item.category}${item.parent ? ` · task_of ${item.parent}` : ''}`
       heading.textContent = item.title
       const [label, color] = STATE[item.state]
       chipsEl.innerHTML = `<span class="chip state" style="background:${color}">${label}</span>` +
@@ -828,7 +841,7 @@
         }
         else if (row.kids && ui.view === 'all') { ui.folded.has(row.item.id) ? ui.folded.delete(row.item.id) : ui.folded.add(row.item.id); render() }
       }
-      else if (event.key === 'u') { const goal = row.kind === 'ticket' ? row.item.goal : (row.item.parent ?? row.item.id); ui.entered.delete(goal); ui.selected = goal; render() }
+      else if (event.key === 'u') { const goal = row.kind === 'ticket' ? (row.item.goal ?? row.item.category) : (row.item.parent ?? row.item.id); ui.entered.delete(goal); ui.selected = goal; render() }
       else if (event.key === 'd') { const dep = depOf(row.item.id); if (dep) select(dep) }
       else if (event.key === 'r') {
         const needy = rows.filter(r => r.item.state === 'needs')
@@ -917,8 +930,9 @@
       if (kind === 'category') { const c = MODEL.categories.find(x => x.id === id); return `${seg(c.project, 'project')} ▸ ${seg(id, 'category')} · CATEGORY` }
       if (kind === 'goal') { const g = MODEL.goals.find(x => x.id === id); const c = MODEL.categories.find(x => x.id === g.category) ?? MODEL.categories.find(x => x.project === g.project); return `${seg(g.project, 'project')} ▸ ${c ? seg(c.id, 'category') + ' ▸ ' : ''}${seg(id, 'goal')} · GOAL TICKET` }
       const t = MODEL.tickets.find(x => x.id === id); const g = MODEL.goals.find(x => x.id === t.goal)
-      const c = MODEL.categories.find(x => x.id === g.category)
-      return `${seg(g.project, 'project')} ▸ ${c ? seg(c.id, 'category') + ' ▸ ' : ''}${seg(g.id, 'goal')} ▸ ${seg(id, 'task')} · TASK TICKET`
+      const c = MODEL.categories.find(x => x.id === (g ? g.category : t.category))
+      const proj = g ? g.project : c?.project
+      return `${seg(proj, 'project')} ▸ ${c ? seg(c.id, 'category') + ' ▸ ' : ''}${g ? seg(g.id, 'goal') + ' ▸ ' : ''}${seg(id, 'task')} · TICKET`
     }
     const gateFor = item => item.next ?? '无待办 gate。'
 
@@ -960,13 +974,17 @@
       if (kind === 'category') {
         const c = MODEL.categories.find(x => x.id === id)
         const roots = MODEL.goals.filter(g => g.parent === null && g.category === id)
+        const direct = MODEL.tickets.filter(t => t.parent === null && !t.goal && t.category === id)
         const rows = []
         roots.forEach((g, i) => {
           const subs = childGoals(g.id)
           const gr = rollup(g.id)
-          rows.push(`<div class="brow" data-open="${g.id}">${dbg('goal', g.state, { child: true, last: i === roots.length - 1 && !subs.length, kids: subs.length, merged: g.state === 'done' })}<div class="bt"><strong><em class="lid goal">${g.id}</em> · ${g.title}</strong><small>${subs.length ? subs.length + ' sub-goals · ' : ''}${gr.total} tasks · ${gr.running} running · ${gr.needs} needs-you</small></div><div class="bend"><span class="st ${g.state}">${STATE[g.state][0]}</span></div></div>`)
+          const isLast = i === roots.length - 1 && !subs.length && !direct.length
+          rows.push(`<div class="brow" data-open="${g.id}">${dbg('goal', g.state, { child: true, last: isLast, kids: subs.length, merged: g.state === 'done' })}<div class="bt"><strong><em class="lid goal">${g.id}</em> · ${g.title}</strong><small>goal ★ promoted · ${subs.length ? subs.length + ' sub-goals · ' : ''}${gr.total} tasks · ${gr.running} running · ${gr.needs} needs-you</small></div><div class="bend"><span class="st ${g.state}">${STATE[g.state][0]}</span></div></div>`)
           subs.forEach((sub, si) => rows.push(`<div class="brow" data-open="${sub.id}">${dbg('goal', sub.state, { child: true, depth: 2, last: si === subs.length - 1, merged: sub.state === 'done' })}<div class="bt"><strong><em class="lid goal">${sub.id}</em> · ${sub.title}</strong><small>sub_goal_of ${g.id}${sub.state === 'done' ? ' · merged back ↩' : ''}</small></div><div class="bend"><span class="st ${sub.state}">${STATE[sub.state][0]}</span></div></div>`))
         })
+        // B: plain tickets branch straight off the category — no goal wrapper needed
+        direct.forEach((t, i) => rows.push(`<div class="brow" data-open="${t.id}">${dbg('task', t.state, { child: true, last: i === direct.length - 1, merged: t.state === 'done' })}<div class="bt"><strong><em class="lid task">${t.id}</em> · ${t.title}</strong><small>ticket · 直属 category${t.next ? ' · ▸ ' + t.next : ''}</small></div><div class="bend"><span class="st ${t.state}">${STATE[t.state][0]}</span></div></div>`))
         const cr = categoryRollup(id)
         return `${back}<div style="--lvcol:var(--lv-category)"><div class="hcard">
           <span class="crumb">${crumbFor(id)}</span><h1>${c.title}</h1>
@@ -991,7 +1009,7 @@
           <span class="crumb">${crumbFor(id)}</span><h1>${g.title}</h1>
           <div class="chips"><span class="st ${g.state}">${STATE[g.state][0]}</span><span class="chip">${gr.total} TASK TICKETS</span><span class="chip">${gr.done} MERGED</span>${gr.needs ? `<span class="st needs">${gr.needs} NEEDS YOU</span>` : ''}</div>
           <p class="lede">${g.outcome ?? ''}</p></div>
-        <div class="bcard"><div class="bhead">task tickets · 从 goal 分出，完成即汇回<small>点行进入 task</small></div>
+        <div class="bcard"><div class="bhead">task tickets · 从这张 goal ★ 分出，完成即汇回<small>点行进入</small></div>
           <div class="brow">${dbg('goal', g.state, { headTop: true })}<div class="bt"><strong><em class="lid goal">${id}</em> · ${g.title}</strong><small>goal trunk</small></div><div class="bend"></div></div>
           ${rows.join('')}
         </div>

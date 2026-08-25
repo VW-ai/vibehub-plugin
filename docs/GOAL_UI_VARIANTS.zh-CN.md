@@ -61,7 +61,7 @@ Goals 不能只是 Ticket 的文件夹或筛选器。它需要像 Tickets 一样
 
 ### 6.1 信息结构
 
-**Project → n × categories → n × goal tickets → n × task tickets。** 只有两种 ticket 类型（`type: goal | task`）；category 是 project 内分组（对应真实登记簿的 catalog 家族，如 scraping / seo）；goal 与 task 都可再嵌套（`sub_goal_of` / `task_of`），完成即汇回父线。层级色：project 深绿 `#184d40` · category 青 `#0e7490` · goal 品红 `#b83280` · task 石板 `#55605d`——只落在结构面（ID、面包屑、tag、行底色），**节点颜色永远是状态**。
+**Project → n × categories → n × tickets（可嵌套）。** 只有一种 ticket 记录；category 是 project 内分组（对应真实登记簿的 catalog 家族，如 scraping / seo）。**goal 是晋升态而非层级**（B · emergent，2026-08-25 定版）：捕获永远直接进 category；ticket 长出 sub-tasks / 值得一句 outcome 时晋升为 goal ★（获得品红标识、rollup、体内展开、goal 详情页），id 不变。嵌套（`task_of`，晋升者间可 `sub_goal_of`）完成即汇回父线。层级色：project 深绿 `#184d40` · category 青 `#0e7490` · goal 品红 `#b83280` · task 石板 `#55605d`——只落在结构面（ID、面包屑、tag、行底色），**节点颜色永远是状态**。
 
 ### 6.2 主视图 · A+D Rail
 
@@ -79,7 +79,7 @@ Goals 不能只是 Ticket 的文件夹或筛选器。它需要像 Tickets 一样
 | 层 | 详情页内容 |
 |---|---|
 | **Project** | 这个 project 是什么（desc）+ **连接的 repo 卡**（repo、baseline sha、在途 PR、同步时间）+ categories 从 project 干线分出的分支行（带 rollup 与注意力 chip）+ attention 汇总 gate 行 |
-| **Category** | goal tickets 从 category 干线分支；**goal 内可再嵌 sub-goals**（第二层 fork，proven 者绿色汇回父线）|
+| **Category** | tickets 从 category 干线分支——晋升的 goal ★ 与普通 ticket 并列（普通 ticket 无需 goal 包装）；goal 内可再嵌 sub-goals，proven 者绿色汇回父线 |
 | **Goal** | outcome + task tickets 分支行（状态节点、next-gate 副行、**task 内可再嵌 sub-tasks**、done 者汇回）+ NEXT GATE 行 |
 | **Task** | 头卡（状态/优先级/交付/owner chips + outcome + 🔒 锁声明）+ **文件分支**：`ticket.md` 是干线起点（由结构化字段生成的起始文档），后续文档（PLAN / FINDINGS / EXPERIMENT…）按时间 fork，点文件切换下方 Markdown 正文 + NEXT GATE 行 |
 
