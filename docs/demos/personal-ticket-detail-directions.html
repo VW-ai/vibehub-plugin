@@ -380,8 +380,9 @@
       // ancestor tracks run straight through
       for (let i = 0; i < depth - 1; i++) parts.push(`M${16 + i * 18} 0 V48`)
       const px = x - 18
-      // parent track: stops at the fork when this is the last sibling
-      parts.push(opts.last ? `M${px} 0 V${mid - 14}` : `M${px} 0 V48`)
+      // parent track: stops at the fork for a last sibling — unless a merge-back
+      // rejoins it below, in which case the track must continue to receive it
+      parts.push(opts.last && !opts.merged ? `M${px} 0 V${mid - 14}` : `M${px} 0 V48`)
       parts.push(`M${px} ${mid - 14} C${px} ${mid - 5} ${px + 6} ${mid} ${px + 14} ${mid}`)
       // this node's own track continues while it has visible children
       if (opts.kids) parts.push(`M${x} ${mid} V48`)
