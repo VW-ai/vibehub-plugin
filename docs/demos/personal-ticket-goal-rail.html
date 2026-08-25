@@ -145,6 +145,40 @@
     .act li b { color: #98a29e; font: 700 8.5px "SFMono-Regular", monospace; }
     .i-src { color: #55605d; font-size: 10.5px; }
     .i-src .mono { color: #7a8581; font-size: 9px; }
+    .i-quote { margin: 2px 0 10px; padding: 8px 12px; border-left: 3px solid #d8dedb; background: #f8faf9; color: #55605d; font-size: 10.5px; line-height: 1.6; border-radius: 0 8px 8px 0; }
+    .itabs { display: flex; gap: 4px; margin: 14px 0 6px; padding: 4px; border-radius: 10px; background: #edf1ef; width: max-content; }
+    .itab { border: 0; border-radius: 7px; padding: 6px 12px; background: transparent; color: var(--muted); font-size: 10px; font-weight: 700; transition: 160ms var(--ease); }
+    .itab[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 2px 8px rgb(21 48 40 / .08); }
+    .itab:disabled { opacity: .35; cursor: default; }
+    .doc-row { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: baseline; padding: 9px 11px; border: 1px solid #e4e8e6; border-radius: 10px; margin-bottom: 6px; cursor: pointer; transition: background 140ms var(--ease); }
+    .doc-row:hover { background: #f7f9f8; }
+    .doc-kind { padding: 2px 6px; border-radius: 5px; background: #17201e; color: #fff; font: 700 7.5px "SFMono-Regular", monospace; }
+    .doc-row strong { font-size: 11px; }
+    .doc-row small { display: block; margin-top: 2px; color: #7a8581; font: 8px "SFMono-Regular", monospace; }
+    .doc-preview { grid-column: 1 / -1; display: none; margin-top: 4px; padding: 8px 10px; border-left: 2px solid #cdd6d2; color: #55605d; font-size: 10.5px; line-height: 1.55; }
+    .doc-row.open .doc-preview { display: block; }
+    .stepper { display: flex; align-items: center; margin: 8px 0 4px; }
+    .step { display: flex; align-items: center; gap: 6px; }
+    .step i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #c3cbc7; background: #fff; }
+    .step.on i { border-color: var(--done); background: var(--done); }
+    .step.cur i { border-color: var(--ready); box-shadow: 0 0 0 3px rgb(47 102 212 / .15); }
+    .step span { color: #7a8581; font: 700 7.5px "SFMono-Regular", monospace; letter-spacing: .04em; }
+    .step-line { flex: 1; min-width: 18px; height: 2px; background: #e0e5e2; margin: 0 7px; }
+    .step-line.on { background: var(--done); }
+    .kv { margin: 0; padding: 0; list-style: none; }
+    .kv li { display: grid; grid-template-columns: 84px 1fr; gap: 10px; padding: 7px 0; border-bottom: 1px solid #eef1ef; font-size: 10.5px; }
+    .kv .k { color: #7a8581; font: 700 8px "SFMono-Regular", monospace; text-transform: uppercase; letter-spacing: .05em; }
+    .kv .v { font-family: "SFMono-Regular", Menlo, monospace; font-size: 10px; }
+    .scope-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .scope-grid h5 { margin: 0 0 6px; font: 700 8px "SFMono-Regular", monospace; letter-spacing: .06em; }
+    .scope-grid .sin h5 { color: var(--done); }
+    .scope-grid .sout h5 { color: var(--needs); }
+    .scope-grid ul { margin: 0; padding-left: 14px; color: #46514d; font-size: 10.5px; line-height: 1.7; }
+    .pregate { padding: 10px 12px; border: 1px solid #ecd9b0; border-radius: 10px; background: #fdf8ec; }
+    .pregate .check li { border-bottom-color: #f2e8cf; }
+    .lock-note { margin-top: 10px; padding: 8px 11px; border-radius: 8px; background: #f4f6f5; color: #55605d; font: 9px "SFMono-Regular", monospace; }
+    .chip.deliv { border-color: #cfd8d4; background: #f4f6f5; color: #46514d; }
+    .chip.prio { border-color: #e7c9c4; background: #fdf1ef; color: #a03d33; }
 
     @media (max-width: 940px) {
       .frame { grid-template-columns: 1fr; }
@@ -210,17 +244,33 @@
         { id: 'P-002', goal: 'G-03', title: 'Record the branch conventions', state: 'done', owner: 'YOU', parent: null,
           outcome: '分支命名与恢复约定成文。', accept: [['恢复路径可从文档独立复现', true]], source: 'registry · BRANCHES 篇', activity: [['08-20', 'accepted']] },
         { id: 'P-101', goal: 'G-04', title: 'Ship the dual-host capture MVP', state: 'done', owner: 'YOU', parent: null,
-          outcome: '在两个 Agent 宿主里都能一句话捕获一张 Personal Ticket。', accept: [['Claude Code 捕获路径可复现', true], ['Codex 捕获路径可复现', true]], source: 'chat · 2026-08-19', activity: [['08-20', 'evidence accepted · 12 checks'], ['08-19', 'run completed']] },
+          deliveryState: 'PROVEN',
+          outcome: '在两个 Agent 宿主里都能一句话捕获一张 Personal Ticket。',
+          delivery: { branch: 'work/2026-08-19_dual_capture', parent: 'main', pr: '#12 · merged', commits: '5', tests: '12 checks · green', review: '0/0/0 · accepted' },
+          accept: [['Claude Code 捕获路径可复现', true], ['Codex 捕获路径可复现', true]], source: 'chat · 2026-08-19', activity: [['08-20', 'proven · evidence accepted · 12 checks'], ['08-19', 'run completed']] },
         { id: 'P-102', goal: 'G-04', title: 'Import five pilot registry records', state: 'ready', owner: 'YOU', parent: null,
+          priority: 'P1', deliveryState: 'LOCAL',
           outcome: '五条代表性登记记录无损、幂等地进入新数据模型，证明模型可用后再谈全量迁移。',
+          quote: '「先拿五条真实记录证明模型能用，再谈全量迁移。」— 捕获自 08-24 对话；登记簿截图含隐私内容，只转录了最小证据。',
+          docs: [
+            ['PLAN', 'Dry-run 导入计划', '12 节 · 选点、映射表、回滚 · updated 2h ago', '计划先用只读 dry-run 生成逐条 diff receipts，人工确认后才真正落库；映射表覆盖五种状态的字段对应与冲突规则。'],
+            ['SPEC', '五条试点记录选择说明', '每状态一条 · 选择理由 · yesterday', '每个生命周期状态选一条最有代表性的记录，并写明为什么是它（边界条件、历史包袱、隐私敏感度）。'],
+          ],
+          scopeIn: ['五条记录的映射与导入', 'dry-run + diff receipts 流程', '导入后的派生视图核对'],
+          scopeOut: ['全量迁移（另立决定）', '修改登记簿原始文件', '任何生产系统写入'],
+          debugFirst: [['跑一次完整 dry-run，确认零真实写入', true], ['五条记录的 diff receipts 逐条可读', false], ['冲突规则在 gated 状态样本上验证', false]],
+          delivery: { branch: 'work/2026-08-25_pilot_import', parent: 'main', pr: '—（未出 PR）', commits: '2 · dry-run scaffold', tests: '8 focused · green', review: 'pending' },
           accept: [['五种状态各选一条代表记录', true], ['dry-run 先行且可重复执行', false], ['隐私边界：源内容不进应用仓库', false], ['派生视图与登记簿预期一致', false]],
           next: 'Start：派发 dry-run 导入（P-102b 已在跑，等 diff receipts）', source: 'registry · 5 条试点记录', project: 'personal data root',
-          activity: [['2h前', 'P-102b run started · codex'], ['昨天', 'P-102a merged back ↩'], ['08-24', 'ticket ready · acceptance 定稿']] },
+          activity: [['2h前', 'P-102b run started · codex · session 01a0…f3'], ['昨天', 'P-102a merged back ↩'], ['08-24', 'ticket ready · acceptance 定稿'], ['08-24', 'captured from conversation · claude']] },
         { id: 'P-102a', goal: 'G-04', title: 'Select five representative records', state: 'done', owner: 'YOU', parent: 'P-102',
           outcome: '每个生命周期状态一条代表记录，选择理由成文。', accept: [['五条记录覆盖五种状态', true]], source: 'task_of P-102', activity: [['昨天', 'merged back ↩ into P-102']] },
         { id: 'P-102b', goal: 'G-04', title: 'Dry-run import and diff receipts', state: 'running', owner: 'CODEX', parent: 'P-102',
+          deliveryState: 'LOCAL',
           outcome: '导入前先产出可读 diff receipts，人工确认后才真正落库。', accept: [['dry-run 不写任何真实记录', false], ['receipts 列出每条差异', false]],
-          next: '等待 Codex 产出 receipts；预计还需一次往返', source: 'task_of P-102', activity: [['2h前', 'run started · codex'], ['2h前', 'context attached: 5 records']] },
+          delivery: { branch: 'work/2026-08-25_pilot_import', parent: 'main', pr: '—', commits: '2 · WIP', tests: '—', review: '—' },
+          lock: 'checkout 已被 codex · session 01a0…f3 声明（work/2026-08-25_pilot_import）',
+          next: '等待 Codex 产出 receipts；预计还需一次往返', source: 'task_of P-102', activity: [['2h前', 'run started · codex · session 01a0…f3'], ['2h前', 'context attached: 5 records']] },
         { id: 'P-102b1', goal: 'G-04', title: 'Synthetic fixture for gated state', state: 'draft', owner: 'YOU', parent: 'P-102b',
           outcome: 'gated 状态用合成 fixture 验证，不动真实记录。', accept: [['fixture 不含真实源内容', false]], source: 'task_of P-102b', activity: [['08-24', 'drafted']] },
         { id: 'P-102c', goal: 'G-04', title: 'Privacy boundary review', state: 'needs', owner: 'YOU', parent: 'P-102',
@@ -343,6 +393,8 @@
           : [`task of ${item.parent}`, row.kids ? `${row.kids} sub-tasks${row.foldedKids ? ' · folded ▸' : ''}` : '', item.state === 'done' ? 'merged back ↩' : ''].filter(Boolean).join(' · ')
       const chips = []
       if (row.kind !== 'goal') chips.push(`<span class="chip ${item.owner === 'YOU' ? 'you' : 'agent'}">${item.owner}</span>`)
+      if (item.priority) chips.push(`<span class="chip prio">${item.priority}</span>`)
+      if (item.deliveryState && item.deliveryState !== 'PROVEN') chips.push(`<span class="chip deliv">${item.deliveryState}</span>`)
       const dep = depOf(item.id)
       if (dep) chips.push(`<span class="chip dep">${MODEL.deps.some(d => d.from === item.id) ? `DEPENDS_ON ${dep} ▸` : `◂ DEP BY ${dep}`}</span>`)
       if (item.state === 'done' && item.parent) chips.push('<span class="chip merge">MERGED ↩</span>')
@@ -467,7 +519,17 @@
       ready: ['Start ▸', 'ready'], running: ['Open run ⚡', 'running'], needs: ['Review now', 'needs'],
       draft: ['Refine acceptance ▸', 'draft'], done: ['View evidence', 'done'], active: ['Focus this goal', 'active'],
     }
+    let lastRow = null
+    ui.itab = 'overview'
+    const DELIVERY_STEPS = ['LOCAL', 'PR', 'VERIFY', 'PROVEN']
+    function stepper(state) {
+      const at = DELIVERY_STEPS.indexOf(state)
+      return `<div class="stepper">${DELIVERY_STEPS.map((step, i) => `
+        ${i > 0 ? `<span class="step-line${i <= at ? ' on' : ''}"></span>` : ''}
+        <span class="step${i < at ? ' on' : i === at ? (state === 'PROVEN' ? ' on' : ' cur') : ''}"><i></i><span>${step}</span></span>`).join('')}</div>`
+    }
     function inspect(row) {
+      lastRow = row
       const { item } = row
       kicker.textContent = row.kind === 'goal'
         ? `${item.id} · goal · ${item.created ?? ''}`
@@ -476,53 +538,87 @@
       const [label, color] = STATE[item.state]
       chipsEl.innerHTML = `<span class="chip state" style="background:${color}">${label}</span>` +
         (row.kind !== 'goal' ? `<span class="chip">${item.owner === 'YOU' ? 'OWNER · YOU' : 'EXECUTOR · ' + item.owner}</span>` : '') +
+        (item.priority ? `<span class="chip prio">${item.priority}</span>` : '') +
+        (item.deliveryState ? `<span class="chip deliv">${item.deliveryState}</span>` : '') +
         (row.kind === 'goal' ? `<span class="chip">${rollup(item.id).total} TICKETS</span>` : '')
 
+      // tabbed detail: everything associated with the record, one tab per concern
+      const hasContract = !!(item.scopeIn || item.debugFirst || item.accept?.length)
+      const hasDelivery = !!item.delivery
+      const hasActivity = !!item.activity?.length
+      const TABS = [['overview', 'Overview', true], ['contract', 'Contract', hasContract], ['delivery', 'Delivery', hasDelivery], ['activity', 'Activity', hasActivity]]
+      if (!TABS.some(([id, , on]) => id === ui.itab && on)) ui.itab = 'overview'
+
       const parts = []
-      if (item.outcome) parts.push(`<p class="i-outcome">${item.outcome}</p>`)
+      parts.push(`<div class="itabs" role="tablist">${TABS.map(([id, name, on]) =>
+        `<button type="button" class="itab" data-itab="${id}" aria-pressed="${ui.itab === id}"${on ? '' : ' disabled'}>${name}</button>`).join('')}</div>`)
 
-      // recommended next action, like the workbench: one primary verb + why
-      if (item.state !== 'done') {
-        const [verb, tone] = ACTION[item.state]
-        parts.push(`<button type="button" class="i-action" data-state="${tone}">${verb}</button>`)
-        if (item.next) parts.push(`<div class="i-sec" style="margin-top:8px"><span class="i-src">${item.next}</span></div>`)
+      if (ui.itab === 'overview') {
+        if (item.outcome) parts.push(`<p class="i-outcome">${item.outcome}</p>`)
+        if (item.quote) parts.push(`<div class="i-quote">${item.quote}</div>`)
+        if (item.state !== 'done') {
+          const [verb, tone] = ACTION[item.state]
+          parts.push(`<button type="button" class="i-action" data-state="${tone}">${verb}</button>`)
+          if (item.next) parts.push(`<div class="i-sec" style="margin-top:8px"><span class="i-src">${item.next}</span></div>`)
+        }
+        if (row.kind === 'goal') {
+          const r = rollup(item.id)
+          const pct = r.total ? Math.round(r.done / r.total * 100) : 0
+          parts.push(`<div class="i-sec"><h4>progress · tickets merged</h4><div class="i-progress"><div class="track"><div class="fill" style="width:${pct}%"></div></div><span class="num">${r.done}/${r.total}</span></div></div>`)
+        } else if (row.kids) {
+          const kids = childTickets(item.id)
+          const doneKids = kids.filter(kid => kid.state === 'done').length
+          const pct = kids.length ? Math.round(doneKids / kids.length * 100) : 0
+          parts.push(`<div class="i-sec"><h4>progress · tasks merged back</h4><div class="i-progress"><div class="track"><div class="fill" style="width:${pct}%"></div></div><span class="num">${doneKids}/${kids.length}</span></div></div>`)
+        }
+        if (item.docs?.length) {
+          parts.push(`<div class="i-sec"><h4>attached · plans &amp; docs</h4>${item.docs.map(([kind, title, meta, preview]) =>
+            `<div class="doc-row" role="button" tabindex="0"><span class="doc-kind">${kind}</span><span><strong>${title}</strong><small>${meta} · 点击预览</small></span><div class="doc-preview">${preview}</div></div>`).join('')}</div>`)
+        }
+      } else if (ui.itab === 'contract') {
+        if (item.scopeIn || item.scopeOut) {
+          parts.push(`<div class="i-sec"><h4>scope</h4><div class="scope-grid"><div class="sin"><h5>IN SCOPE</h5><ul>${(item.scopeIn ?? []).map(s => `<li>${s}</li>`).join('')}</ul></div><div class="sout"><h5>OUT OF SCOPE</h5><ul>${(item.scopeOut ?? []).map(s => `<li>${s}</li>`).join('')}</ul></div></div></div>`)
+        }
+        if (item.debugFirst?.length) {
+          parts.push(`<div class="i-sec"><h4>debug first · 开工前置门</h4><div class="pregate"><ul class="check">${item.debugFirst.map(([text, ok]) =>
+            `<li${ok ? ' class="ok"' : ''}><span class="box">${ok ? '✓' : ''}</span><span>${text}</span></li>`).join('')}</ul></div></div>`)
+        }
+        if (item.accept?.length) {
+          parts.push(`<div class="i-sec"><h4>acceptance</h4><ul class="check">${item.accept.map(([text, ok]) =>
+            `<li${ok ? ' class="ok"' : ''}><span class="box">${ok ? '✓' : ''}</span><span>${text}</span></li>`).join('')}</ul></div>`)
+        }
+      } else if (ui.itab === 'delivery') {
+        parts.push(`<div class="i-sec"><h4>delivery · merged ≠ proven</h4>${stepper(item.deliveryState ?? 'LOCAL')}</div>`)
+        parts.push(`<div class="i-sec"><ul class="kv">${Object.entries(item.delivery).map(([key, value]) =>
+          `<li><span class="k">${key}</span><span class="v">${value}</span></li>`).join('')}</ul></div>`)
+        if (item.lock) parts.push(`<div class="lock-note">🔒 ${item.lock}</div>`)
+      } else if (ui.itab === 'activity') {
+        parts.push(`<div class="i-sec"><h4>recent activity · agent sessions included</h4><ul class="act">${item.activity.map(([time, text]) => `<li><b>${time}</b><span>${text}</span></li>`).join('')}</ul></div>`)
       }
 
-      // progress: goals roll up tickets; tickets roll up merged tasks
-      if (row.kind === 'goal') {
-        const r = rollup(item.id)
-        const pct = r.total ? Math.round(r.done / r.total * 100) : 0
-        parts.push(`<div class="i-sec"><h4>progress · tickets merged</h4><div class="i-progress"><div class="track"><div class="fill" style="width:${pct}%"></div></div><span class="num">${r.done}/${r.total}</span></div></div>`)
-      } else if (row.kids) {
-        const kids = childTickets(item.id)
-        const doneKids = kids.filter(kid => kid.state === 'done').length
-        const pct = kids.length ? Math.round(doneKids / kids.length * 100) : 0
-        parts.push(`<div class="i-sec"><h4>progress · tasks merged back</h4><div class="i-progress"><div class="track"><div class="fill" style="width:${pct}%"></div></div><span class="num">${doneKids}/${kids.length}</span></div></div>`)
+      if (ui.itab === 'overview') {
+        const rels = []
+        if (item.parent) rels.push([row.kind === 'goal' ? 'sub_goal_of' : 'task_of', item.parent])
+        if (row.kind === 'goal') { const r = rollup(item.id); rels.push(['contains', `${r.total} tickets · ${r.running} running · ${r.needs} needs-you（点行展开）`]) }
+        if (row.kids) rels.push(['branches into', `${row.kids} ${row.kind === 'goal' ? 'sub-goals' : row.kind === 'ticket' ? 'tasks' : 'sub-tasks'}${row.foldedKids ? '（已折叠，⏎ 展开）' : ''}`])
+        if (item.state === 'done' && item.parent) rels.push(['merge-back', 'state=done ⇒ 汇回父线'])
+        const dep = depOf(item.id)
+        if (dep) rels.push(['depends_on', `${MODEL.deps.some(d => d.from === item.id) ? `${item.id} depends_on ${dep}` : `${dep} depends_on ${item.id}`}（VibeHub canonical · d 跳转）`])
+        if (rels.length) parts.push(`<div class="i-sec"><h4>relations</h4><ul class="rels">${rels.map(([key, value]) => `<li><span class="k">${key}</span><span class="v">${value}</span></li>`).join('')}</ul></div>`)
+
+        if (item.source || item.project) {
+          parts.push(`<div class="i-sec"><h4>source</h4><div class="i-src">${[item.source, item.project].filter(Boolean).join(' · ')}<div class="mono">canonical truth stays in checked-in files; this panel is a projection</div></div></div>`)
+        }
       }
 
-      if (item.accept?.length) {
-        parts.push(`<div class="i-sec"><h4>acceptance</h4><ul class="check">${item.accept.map(([text, ok]) =>
-          `<li${ok ? ' class="ok"' : ''}><span class="box">${ok ? '✓' : ''}</span><span>${text}</span></li>`).join('')}</ul></div>`)
-      }
-
-      const rels = []
-      if (item.parent) rels.push([row.kind === 'goal' ? 'sub_goal_of' : 'task_of', item.parent])
-      if (row.kind === 'goal') { const r = rollup(item.id); rels.push(['contains', `${r.total} tickets · ${r.running} running · ${r.needs} needs-you（点行展开）`]) }
-      if (row.kids) rels.push(['branches into', `${row.kids} ${row.kind === 'goal' ? 'sub-goals' : row.kind === 'ticket' ? 'tasks' : 'sub-tasks'}${row.foldedKids ? '（已折叠，⏎ 展开）' : ''}`])
-      if (item.state === 'done' && item.parent) rels.push(['merge-back', 'state=done ⇒ 汇回父线'])
-      const dep = depOf(item.id)
-      if (dep) rels.push(['depends_on', `${MODEL.deps.some(d => d.from === item.id) ? `${item.id} depends_on ${dep}` : `${dep} depends_on ${item.id}`}（VibeHub canonical · d 跳转）`])
-      if (rels.length) parts.push(`<div class="i-sec"><h4>relations</h4><ul class="rels">${rels.map(([key, value]) => `<li><span class="k">${key}</span><span class="v">${value}</span></li>`).join('')}</ul></div>`)
-
-      if (item.source || item.project) {
-        parts.push(`<div class="i-sec"><h4>source</h4><div class="i-src">${[item.source, item.project].filter(Boolean).join(' · ')}<div class="mono">canonical truth stays in checked-in files; this panel is a projection</div></div></div>`)
-      }
-
-      if (item.activity?.length) {
-        parts.push(`<div class="i-sec"><h4>recent activity</h4><ul class="act">${item.activity.map(([time, text]) => `<li><b>${time}</b><span>${text}</span></li>`).join('')}</ul></div>`)
-      }
-
-      document.getElementById('i-body').innerHTML = parts.join('')
+      const body = document.getElementById('i-body')
+      body.innerHTML = parts.join('')
+      body.querySelectorAll('.itab').forEach(btn => btn.addEventListener('click', () => { ui.itab = btn.dataset.itab; inspect(lastRow) }))
+      body.querySelectorAll('.doc-row').forEach(doc => {
+        const toggle = () => doc.classList.toggle('open')
+        doc.addEventListener('click', toggle)
+        doc.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggle() } })
+      })
     }
 
     function select(id) { ui.selected = id; render() }
