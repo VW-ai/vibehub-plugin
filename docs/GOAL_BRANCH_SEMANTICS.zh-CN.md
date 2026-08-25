@@ -11,7 +11,11 @@
 
 > branch 不表示优先级或谁在干活；branch 表示 **Ticket 之间的关系**——一个 Ticket 可以分支出 sub-tickets。
 
-因此本轮把 branch 几何重新定义为 **Ticket 关系图**，把「谁负责 / 谁在执行」降级为节点上的徽章，不再占用几何。
+随后 Owner 给出第二条修正，确立整个信息结构是**两层自相似的关系图**：
+
+> Goals are goals，Goal 之间有关系；Goal 里面是 Tickets，Ticket 之间也有关系。
+
+因此本轮把 branch 几何重新定义为**关系图语法**，同一套语法用在两个高度：Goal 层是 Goal 关系图，进入一个 Goal 之后是它的 Ticket 关系图。「谁负责 / 谁在执行」降级为节点上的徽章，不再占用几何。五方案里把 Goal 当成文件夹、列表或时间带容器的画法一并作废。
 
 ## 2. Branch 语义（精确定义）
 
@@ -32,6 +36,20 @@
 3. **合并是状态，不是操作。** sub-ticket 到达 done/archived 时，渲染层把它画成汇回父线；数据里没有第二条「merge 边」。
 4. **深度有限。** 分支可以嵌套（sub-ticket 再分支），但 UI 按两层优化；更深层级折叠进父节点计数，点开才展开。
 
+## 2b. 两个高度，同一套语法
+
+| 高度 | 节点 | 分支边（fork） | 合并边（merge-back） | 进入 |
+|---|---|---|---|---|
+| **Goal 层** | Goal | 一个 Goal 分出 sub-goal（`sub_goal_of`） | sub-goal 完成后汇回父 Goal | 点开一个 Goal ⇒ 切换到它的 Ticket 层 |
+| **Ticket 层** | Ticket | 一个 Ticket 拆出 sub-ticket（`sub_ticket_of`） | sub-ticket 完成后汇回父 Ticket | Inspector 展开 Evidence / Run 详情 |
+
+规则：
+
+1. **包含不是边。**「Goal 里面是 Tickets」通过**换层**表达（进入 Goal 才看到它的 Ticket 图），不在同一张图里把 Goal→Ticket 画成分支；Goal lens 虚线只在需要跨层提示时出现。
+2. **没有父 Goal 的 Goal 是独立树干**，Goal 层是森林，不强造一个全局根。
+3. **Goal 节点携带它内部 Ticket 图的状态摘要**（N tickets · running · needs-you），让 Goal 层一屏回答「哪个 Goal 卡住」而不必逐个进入。
+4. **Goal 层的依赖边本轮不发明。**Ticket 层的 `depends_on` 来自 VibeHub 仓库事实；Goal 之间是否需要个人层面的「先后」关系，留给 Owner 决定（见 §4 开放问题）。
+
 ## 3. 一屏要回答的问题（继承并修正）
 
 - 这个 Goal 下的工作是怎么**拆**开的（分支结构）；
@@ -41,7 +59,7 @@
 
 ## 4. 数据契约影响（需要一次显式修订）
 
-已接受的 `personal-ticket.schema.json`（v1）**没有任何 Ticket 间关系字段**——这是分支语义目前无法落库的唯一缺口。建议的最小扩展：
+已接受的合同里有两个缺口：`personal-ticket.schema.json`（v1）**没有任何 Ticket 间关系字段**；而 **Goal 根本不在已接受的合同里**（目前只有 project / ticket / config / store 四个 schema——Goal 至今只是设计概念）。建议的最小扩展：
 
 ```yaml
 relations:
@@ -56,7 +74,27 @@ relations:
 - `sub_ticket_of` 是唯一存储的关系；merge-back 由状态推导；
 - 不新增 `parent` 字段进 VibeHub Ticket v2 —— VibeHub 侧维持扁平 `depends_on` 图不变。
 
-注意：v1 contracts/fixtures 已绑定在成功关闭的 `ticket-personal-hub-contract-and-fixtures` 的证据链上。这个扩展应作为一次显式 schema 修订（新 fixtures + 迁移说明）进入 `ticket-personal-hub-local-web` 的 REFINE 或一张独立的小 Ticket，而不是静默改已接受的文件。
+Goal 需要一份新的记录草案（本轮只定关系形状，字段细节等布局选定后再收敛）：
+
+```yaml
+kind: personal_goal
+personal_goal_id: <immutable-id>
+title: ...
+state: active | done | archived        # 草案；Goal 生命周期是开放问题
+relations:
+  - type: sub_goal_of                  # Goal 层唯一的存储关系，与 Ticket 层同构
+    target_personal_goal_id: <immutable-id>
+ticket_refs:                            # 包含关系，不是边；进入 Goal 时换层展开
+  - <personal-ticket-id>
+```
+
+开放问题（需要 Owner 决定）：
+
+1. Goal 的生命周期状态集（是否与 Ticket 的 inbox/draft/ready/archived 对齐）；
+2. Goal 层要不要个人层面的先后/依赖边，还是分支 + 汇回已经足够；
+3. 一个 Ticket 能否同时属于两个 Goal（`ticket_refs` 是否允许重叠）。
+
+注意：v1 contracts/fixtures 已绑定在成功关闭的 `ticket-personal-hub-contract-and-fixtures` 的证据链上。这些扩展应作为一次显式 schema 修订（新 fixtures + 迁移说明）进入 `ticket-personal-hub-local-web` 的 REFINE 或一张独立的小 Ticket，而不是静默改已接受的文件。
 
 ## 5. 对五方案的影响
 
@@ -64,4 +102,4 @@ A–E 比较的是**布局**（rail / 层级 / 聚焦 / 队列 / 时间带），
 
 ## 6. 本轮交互稿范围
 
-[`personal-ticket-branch-semantics.html`](./demos/personal-ticket-branch-semantics.html) 只演示一个 Goal 的关系图：两层分支、一个已合并的 sub-ticket、一条真实 depends_on、一个 running 徽章和一个 needs-you 节点，以及点选节点后 inspector 里的关系清单。它不读真实数据，不修改 Personal Hub 或 VibeHub 文件；选定布局方向后，这套边语义迁移进主 Demo 与统一 read model。
+[`personal-ticket-branch-semantics.html`](./demos/personal-ticket-branch-semantics.html) 演示两个高度：**Goal 层**是一小片 Goal 森林（含 sub-goal 分支、一个已汇回的 sub-goal、每个 Goal 的 Ticket 状态摘要），点开 Goal G-04 换层进入**Ticket 层**（嵌套分支、一个已合并的 sub-ticket、一条真实 depends_on、running 徽章和 needs-you 节点），两层共用同一套边语法与图例，inspector 展示所选节点的关系清单。它不读真实数据，不修改 Personal Hub 或 VibeHub 文件；选定布局方向后，这套边语义迁移进主 Demo 与统一 read model。
