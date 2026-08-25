@@ -156,6 +156,41 @@
     .gatebar .gtext { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; }
     .gatebar .act-btn { margin-left: auto; flex: none; }
 
+
+    /* markdown document */
+    .doc-grid { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 30px; margin-top: 18px; }
+    .outline { position: sticky; top: 76px; align-self: start; }
+    .outline h6 { margin: 0 0 8px; color: #98a29e; font: 700 8px "SFMono-Regular", monospace; letter-spacing: .07em; text-transform: uppercase; }
+    .outline a { display: block; padding: 5px 0 5px 10px; border-left: 2px solid #e0e5e2; color: #697370; font-size: 10.5px; text-decoration: none; transition: 140ms var(--ease); }
+    .outline a:hover { color: var(--ink); border-left-color: var(--lv-task); }
+    .md { max-width: 74ch; color: #2a332f; font-size: 13px; line-height: 1.8; }
+    .md h2 { margin: 30px 0 12px; padding-bottom: 7px; border-bottom: 1px solid #e6eae8; font-size: 16.5px; letter-spacing: -.02em; }
+    .md h2:first-child { margin-top: 4px; }
+    .md h3 { margin: 20px 0 8px; font-size: 13.5px; letter-spacing: -.015em; }
+    .md p { margin: 0 0 12px; }
+    .md blockquote { margin: 0 0 14px; padding: 10px 16px; border-left: 3px solid #cdd6d2; border-radius: 0 8px 8px 0; background: #f6f8f7; color: #55605d; font-size: 12px; }
+    .md blockquote p { margin: 0 0 4px; } .md blockquote p:last-child { margin: 0; }
+    .md ul, .md ol { margin: 0 0 14px; padding-left: 22px; }
+    .md li { margin: 4px 0; }
+    .md li.task { list-style: none; margin-left: -22px; padding-left: 0; display: flex; gap: 9px; align-items: baseline; }
+    .md li.task .box { flex: none; width: 14px; height: 14px; transform: translateY(2px); border: 1.5px solid #b6c0bb; border-radius: 4px; display: grid; place-items: center; color: #fff; font-size: 9px; }
+    .md li.task.ok .box { border-color: var(--done); background: var(--done); }
+    .md li.task.ok { color: #7a8581; }
+    .md code { padding: 1px 5px; border-radius: 5px; background: #eef1ef; font-family: "SFMono-Regular", Menlo, monospace; font-size: 11px; color: #37413d; }
+    .md table { width: 100%; margin: 0 0 16px; border-collapse: collapse; font-size: 11.5px; }
+    .md th { padding: 6px 10px; border-bottom: 1.5px solid #dfe4e2; text-align: left; color: #7a8581; font: 700 8.5px "SFMono-Regular", monospace; text-transform: uppercase; letter-spacing: .05em; }
+    .md td { padding: 8px 10px; border-bottom: 1px solid #eef1ef; }
+    .md hr { margin: 22px 0; border: 0; border-top: 1px solid #e6eae8; }
+    .md strong { color: var(--ink); }
+    .tpl-btn { border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; background: #fff; color: #55605d; font-size: 10px; font-weight: 700; }
+    .tpl-btn[aria-pressed="true"] { border-color: var(--lv-task); color: var(--ink); }
+    .tpl { display: none; margin: 14px 0 4px; padding: 16px 20px; border: 1.5px dashed #c9d1cd; border-radius: 12px; background: #fbfcfb; }
+    .tpl.open { display: block; animation: enter 200ms var(--ease) both; }
+    .tpl .tpl-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+    .tpl .tpl-head b { font-size: 11.5px; }
+    .tpl .tpl-head small { color: #7a8581; font: 8.5px "SFMono-Regular", monospace; }
+    .md .tpl-note { color: #7a8581; font-size: 11px; }
+    @media (max-width: 800px) { .doc-grid { grid-template-columns: 1fr; } .outline { display: none; } }
     @media (max-width: 760px) { .buckets { grid-template-columns: repeat(2, 1fr); } .scope-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
@@ -307,109 +342,19 @@
         </div>
       </div>
 
-      <nav class="tabs" role="tablist">
-        <button type="button" class="tab" data-tab="why" aria-pressed="false">Why</button>
-        <button type="button" class="tab" data-tab="state" aria-pressed="false">State</button>
-        <button type="button" class="tab" data-tab="contract" aria-pressed="false">Contract</button>
-        <button type="button" class="tab" data-tab="how" aria-pressed="true">How</button>
-        <button type="button" class="tab" data-tab="activity" aria-pressed="false">Activity</button>
-      </nav>
-
-      <div class="tbody" data-tab="why">
-        <div class="sec"><h3>why this exists · 原始报告</h3>
-          <div class="quote">「促升这个 lead 的时候页面直接转圈然后回到原样，什么提示都没有。」<span class="pnote">— 一线报告 08-19 · 生产截图含客户身份信息，原图不入库，只转录最小证据：促升按钮可见、无错误提示、列表未变化。</span></div>
-        </div>
-        <div class="sec"><h3>source</h3>
-          <div class="card"><ul class="kv">
-            <li><span class="k">channel</span><span class="v">生产截图（一线）+ Agent 只读调查任务</span></li>
-            <li><span class="k">owner task</span><span class="v mono">investigate-promotion · session 01a0…42</span></li>
-          </ul></div>
-        </div>
-        <div class="sec"><h3>relations · 为什么它不是别的票</h3>
-          <div class="card"><ul class="kv">
-            <li><span class="k">task_of</span><span class="v">G-09 · Lead identity is trustworthy</span></li>
-            <li><span class="k">adjacent to</span><span class="v">T-141（cast 身份模型）——相邻但不吸收；若实施证明根因同源，记录证据后显式 absorb，不许先验假设</span></li>
-            <li><span class="k">depends_on</span><span class="v">—（无）</span></li>
-          </ul></div>
-        </div>
+      <div class="head-act" style="margin-top:14px">
+        <button type="button" class="tpl-btn" id="tpl-toggle" aria-pressed="false">📄 模板 · task-ticket.md</button>
+        <span class="act-why">正文是 Agent 写的 Markdown——渲染器不关心节名；模板只是创建时的起草骨架，用户可改。</span>
       </div>
 
-      <div class="tbody" data-tab="state">
-        <div class="sec"><h3>verified current state · 已核实（只读）</h3>
-          <div class="casecard"><b>样本 A · 冲突邮箱促升</b>促升请求确实发出，服务端因另一 open lead 持有相同邮箱而失败；错误被 catch 后归类为一般异常，前端只回滚不提示。<small>read-only query · 08-19</small></div>
-          <div class="casecard"><b>样本 B · 冲突电话</b>同路径失败，同样静默；两个 open lead 的电话是同一诊所前台号码——真实场景，不是脏数据。<small>read-only query · 08-19</small></div>
-        </div>
-        <div class="sec"><h3>root cause</h3>
-          <ol class="numbered">
-            <li><b>促升在副作用之后才撞唯一约束。</b>写入顺序先创建关联对象，再写身份行，冲突发生时前面副作用已存在。</li>
-            <li><b>错误边界把约束冲突当成未知异常。</b>用户看不到「已存在同邮箱的 lead」这一可操作事实。</li>
-          </ol>
-        </div>
-        <div class="sec"><h3>investigation boundary · 没有做什么</h3>
-          <div class="boundary">未修改任何生产数据；未检查关闭态 lead 的历史冲突；未验证批量导入路径是否同病——超出本票，已作 INTAKE 记录。</div>
-        </div>
+      <div class="tpl" id="tpl-drawer">
+        <div class="tpl-head"><b>用户模板 · task-ticket.md</b><small>data root · 可自由增删节 · agent 创建 ticket 时以此起草</small></div>
+        <div class="md" id="tpl-md"></div>
       </div>
 
-      <div class="tbody" data-tab="contract">
-        <div class="sec"><h3>invariants · 必须始终成立</h3>
-          <ol class="numbered">
-            <li>促升要么完整成功，要么零副作用失败。</li>
-            <li>身份冲突必须以可操作结果呈现（打开已存在的 lead / 发起合并），不许沉默。</li>
-          </ol>
-        </div>
-        <div class="sec"><h3>scope</h3>
-          <div class="card"><div class="scope-grid">
-            <div class="sin"><h5>IN SCOPE</h5><ul><li>促升前的 email/phone 冲突 preflight 查询</li><li>把约束冲突映射为可操作错误结果</li><li>冲突时的 UI 提示与跳转</li></ul></div>
-            <div class="sout"><h5>OUT OF SCOPE</h5><ul><li>cast 身份模型重构（T-141）</li><li>历史脏数据清洗</li><li>批量导入路径（另立 INTAKE）</li></ul></div>
-          </div></div>
-        </div>
-        <div class="sec"><h3>debug first · 开工前置门 <span class="done-tag">✅ COMPLETE 08-19</span></h3>
-          <div class="pregate complete"><ul class="check">
-            <li class="ok"><span class="box">✓</span><span>复现两类冲突并留只读查询证据</span></li>
-            <li class="ok"><span class="box">✓</span><span>确认失败发生的确切写入位置与错误分类路径</span></li>
-          </ul></div>
-        </div>
-        <div class="sec"><h3>acceptance criteria</h3>
-          <ul class="check">
-            <li><span class="box"></span><span>冲突促升在任何副作用前被拦截，返回结构化「已存在」结果</span></li>
-            <li><span class="box"></span><span>UI 呈现冲突对象并提供打开/合并动作，永不静默</span></li>
-            <li><span class="box"></span><span>非冲突促升行为与现有完全一致</span></li>
-            <li><span class="box"></span><span>回归测试覆盖：冲突拦截、可操作结果、无冲突不受影响</span></li>
-            <li><span class="box"></span><span>一线用原始报告的那条 lead 复跑促升，得到明确结果</span></li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="tbody" data-tab="how">
-        <div class="sec"><h3>proposed change · 三步</h3>
-          <ol class="numbered">
-            <li><b>专用冲突查询。</b>促升入口先查 open lead 中相同 normalized email/phone 的持有者，命中即返回冲突对象。</li>
-            <li><b>preflight 前置。</b>冲突检查移到一切副作用之前；通过后才进入现有促升事务。</li>
-            <li><b>错误边界纠正。</b>把约束冲突从一般异常中分离，UI 呈现「已存在 → 打开 / 合并」。</li>
-          </ol>
-        </div>
-        <div class="sec"><h3>attached</h3>
-          <div class="doc-row" role="button" tabindex="0"><span class="doc-kind">PLAN</span><span><strong>实施计划 · 测试先行</strong><small>testing plan · rollback · effort ≈ 1.5d · 点击预览</small></span><div class="doc-preview">先写两条失败回归测试（冲突邮箱/电话），实现 preflight 后转绿；rollback = 撤 preflight 调用点，一次 revert 干净；文件参考：promotion server action · identity mutations · runbook。</div></div>
-        </div>
-        <div class="sec"><h3>delivery</h3>
-          <div class="card"><ul class="kv">
-            <li><span class="k">checkout</span><span class="v mono">TBD · 用干净主 checkout，调查用过的 worktree 不做实现</span></li>
-            <li><span class="k">branch</span><span class="v mono">work/2026-08-26_promotion_conflict_preflight（约定：日期_动词短语）</span></li>
-            <li><span class="k">parent</span><span class="v mono">main @ 实现开始时</span></li>
-            <li><span class="k">pr / tests / review</span><span class="v mono">none yet · 测试先行 · review 前不合并</span></li>
-          </ul></div>
-        </div>
-      </div>
-
-      <div class="tbody" data-tab="activity">
-        <div class="sec"><h3>activity · 含 agent 会话</h3>
-          <div class="card"><ul class="act-list">
-            <li><b>08-25</b><span>plan attached · 实施计划定稿（you）</span></li>
-            <li><b>08-19</b><span>debug-first ✅ complete · 两类冲突已复现（agent · session 01a0…42）</span></li>
-            <li><b>08-19</b><span>root cause 钉死：副作用后置 + 错误误分类（agent）</span></li>
-            <li><b>08-19</b><span>captured from production report · 进入 inbox（you）</span></li>
-          </ul></div>
-        </div>
+      <div class="doc-grid">
+        <nav class="outline" id="outline" aria-label="文档大纲"><h6>Outline</h6></nav>
+        <article class="md" id="ticket-body"></article>
       </div>
     </section>
   </main>
@@ -444,7 +389,151 @@
       for (const body of document.querySelectorAll('.tbody')) body.classList.toggle('active', body.dataset.tab === name)
     }
     for (const tab of tabs) tab.addEventListener('click', () => showTab(tab.dataset.tab))
-    showTab('how') // stage-aware default: this ticket is in 实施 stage
+
+
+    // ---- ticket body: agent-authored markdown (follows the user template, not enforced) ----
+    const TICKET_MD = `## 为什么存在
+
+> 「促升这个 lead 的时候页面直接转圈然后回到原样，什么提示都没有。」
+> — 一线报告 08-19 · 原始截图含客户身份信息，不入库，仅转录最小证据
+
+截图证明：促升入口可见、无任何错误提示、列表状态未变。这是每天都在发生的真实路径，不是脏数据边角。
+
+**来源**：生产截图（一线）+ Agent 只读调查 · session \`01a0…42\`
+**关系**：task_of **G-09** · 与 **T-141**（cast 身份模型）相邻但不吸收——若实施证明根因同源，记录证据后显式 absorb，不先验假设。
+
+## 现状与证据
+
+只读核实，未修改任何生产数据：
+
+- **样本 A · 冲突邮箱**：促升请求确实发出，服务端因另一 open lead 持有相同邮箱而失败；错误被 catch 后归类为一般异常，前端只回滚不提示。
+- **样本 B · 冲突电话**：同路径失败；两个 open lead 的电话是同一诊所前台号码——真实业务场景。
+
+### 根因
+
+1. **副作用先于唯一约束**：写入顺序先创建关联对象，再写身份行，冲突发生时副作用已存在。
+2. **错误边界误分类**：约束冲突被当成未知异常，用户看不到「已存在同邮箱 lead」这一可操作事实。
+
+### 调查边界
+
+未检查关闭态 lead 的历史冲突；未验证批量导入路径是否同病——超出本票，已另记 INTAKE。
+
+## 范围
+
+**做**：促升前 email/phone 冲突 preflight 查询；把约束冲突映射为可操作结果（打开已存在 / 发起合并）；冲突时的 UI 提示与跳转。
+
+**不做**：cast 身份模型重构（T-141）；历史脏数据清洗；批量导入路径（另立 INTAKE）。
+
+## Debug first ✅
+
+- [x] 复现两类冲突并留只读查询证据
+- [x] 确认失败发生的确切写入位置与错误分类路径
+
+## 方案
+
+1. **专用冲突查询。** 促升入口先查 open lead 中相同 normalized email/phone 的持有者，命中即返回冲突对象。
+2. **preflight 前置。** 冲突检查移到一切副作用之前；通过后才进入现有促升事务。
+3. **错误边界纠正。** 把约束冲突从一般异常分离，UI 呈现「已存在 → 打开 / 合并」。
+
+测试先行：先写两条失败回归（冲突邮箱 / 电话），实现后转绿。rollback = 撤 preflight 调用点，一次 revert 干净。预估 **1.5d**。
+
+## 验收
+
+- [ ] 冲突促升在任何副作用前被拦截，返回结构化「已存在」结果
+- [ ] UI 呈现冲突对象并提供打开 / 合并动作，永不静默
+- [ ] 非冲突促升行为与现有完全一致
+- [ ] 回归测试覆盖：冲突拦截、可操作结果、无冲突不受影响
+- [ ] 一线用原始报告那条 lead 复跑促升，得到明确结果
+
+## 交付
+
+| 项 | 值 |
+| --- | --- |
+| checkout | TBD · 干净主 checkout，调查用过的 worktree 不做实现 |
+| branch | \`work/2026-08-26_promotion_conflict_preflight\` |
+| parent | \`main\` @ 实现开始时 |
+| pr / tests / review | none yet · 测试先行 · review 前不合并 |
+
+## 下一道门
+
+分配干净实现 checkout，先把两条冲突回归测试写红，再动促升行为。`
+
+    const TEMPLATE_MD = `**约定**：以下节是起草骨架；按票的类型自由增删（调查票重「现状与证据」，实现票重「方案 / 交付」）。渲染器只渲染 Markdown，不校验节名。
+
+## 为什么存在
+> 原话引用 · 来源渠道 · 隐私说明（截图含敏感内容只转录最小证据）
+
+## 现状与证据
+只读核实的事实 · 根因 · 调查边界（明确没查什么）
+
+## 范围
+**做**： · **不做**：
+
+## Debug first
+- [ ] 开工前必须拿到的证据（完成后标 ✅）
+
+## 方案
+编号步骤 · 测试先行 · rollback · 预估
+
+## 验收
+- [ ] 可独立检验的条款
+
+## 交付
+checkout · branch · parent · pr · tests · review
+
+## 下一道门
+一句话，永远存在。`
+
+    // ---- tiny safe markdown renderer (headings, lists, tasks, quotes, tables, inline) ----
+    function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }
+    function inline(t) {
+      return esc(t)
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+        .replace(/\`([^\`]+)\`/g, '<code>$1</code>')
+    }
+    function renderMd(md, target, outline) {
+      const lines = md.split('\n')
+      const out = []
+      let list = null, quote = [], table = null
+      const flushList = () => { if (list) { out.push(`<${list.tag}>${list.items.join('')}</${list.tag}>`); list = null } }
+      const flushQuote = () => { if (quote.length) { out.push(`<blockquote>${quote.map(q => `<p>${inline(q)}</p>`).join('')}</blockquote>`); quote = [] } }
+      const flushTable = () => { if (table) { out.push(`<table>${table.head ? `<tr>${table.head.map(c => `<th>${inline(c)}</th>`).join('')}</tr>` : ''}${table.rows.map(r => `<tr>${r.map(c => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</table>`); table = null } }
+      let hi = 0
+      const anchors = []
+      for (const raw of lines) {
+        const line = raw
+        if (/^## /.test(line)) { flushList(); flushQuote(); flushTable(); const id = `sec-${++hi}`; const text = line.slice(3); anchors.push([id, text.replace(/[*\`#]/g, '')]); out.push(`<h2 id="${id}">${inline(text)}</h2>`); continue }
+        if (/^### /.test(line)) { flushList(); flushQuote(); flushTable(); out.push(`<h3>${inline(line.slice(4))}</h3>`); continue }
+        if (/^> ?/.test(line)) { flushList(); flushTable(); quote.push(line.replace(/^> ?/, '')); continue }
+        if (/^\| ?[-: |]+\|?$/.test(line)) { continue }
+        if (/^\|/.test(line)) { flushList(); flushQuote(); const cells = line.replace(/^\||\|$/g, '').split('|').map(c => c.trim()); if (!table) table = { head: cells, rows: [] }; else table.rows.push(cells); continue }
+        if (/^- \[( |x)\] /.test(line)) { flushQuote(); flushTable(); if (!list || list.tag !== 'ul') { flushList(); list = { tag: 'ul', items: [] } } const ok = /^- \[x\]/.test(line); list.items.push(`<li class="task${ok ? ' ok' : ''}"><span class="box">${ok ? '✓' : ''}</span><span>${inline(line.slice(6))}</span></li>`); continue }
+        if (/^[-*] /.test(line)) { flushQuote(); flushTable(); if (!list || list.tag !== 'ul') { flushList(); list = { tag: 'ul', items: [] } } list.items.push(`<li>${inline(line.slice(2))}</li>`); continue }
+        if (/^\d+\. /.test(line)) { flushQuote(); flushTable(); if (!list || list.tag !== 'ol') { flushList(); list = { tag: 'ol', items: [] } } list.items.push(`<li>${inline(line.replace(/^\d+\. /, ''))}</li>`); continue }
+        if (/^---+$/.test(line)) { flushList(); flushQuote(); flushTable(); out.push('<hr>'); continue }
+        if (line.trim() === '') { flushList(); flushQuote(); flushTable(); continue }
+        flushList(); flushQuote(); flushTable(); out.push(`<p>${inline(line)}</p>`)
+      }
+      flushList(); flushQuote(); flushTable()
+      target.innerHTML = out.join('')
+      if (outline) {
+        for (const [id, text] of anchors) {
+          const a = document.createElement('a')
+          a.href = `#${id}`
+          a.textContent = text
+          a.addEventListener('click', event => { event.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) })
+          outline.appendChild(a)
+        }
+      }
+    }
+    renderMd(TICKET_MD, document.getElementById('ticket-body'), document.getElementById('outline'))
+    renderMd(TEMPLATE_MD, document.getElementById('tpl-md'), null)
+    const tplBtn = document.getElementById('tpl-toggle')
+    tplBtn.addEventListener('click', () => {
+      const open = document.getElementById('tpl-drawer').classList.toggle('open')
+      tplBtn.setAttribute('aria-pressed', String(open))
+    })
 
     for (const doc of document.querySelectorAll('.doc-row')) {
       const toggle = () => doc.classList.toggle('open')

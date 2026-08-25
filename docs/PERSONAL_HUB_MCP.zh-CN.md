@@ -33,7 +33,9 @@ Codex ────────┼─► MCP server（stdio, local）─► vh-pe
 
 命名统一 `hub_` 前缀，snake_case；每个工具有 JSON Schema 的 input/output 契约（进 contracts/，配 fixtures）。**动词即生命周期**：工具不发明 CLI 没有的能力。
 
-名词对齐（2026-08-25 定版）：**Project → n × goal tickets → n × task tickets**；只有两种 ticket 类型（`type: goal | task`），Project 用已接受的 `personal-project` schema。因此 `hub_goals` 按 project 分组返回 goal tickets；`hub_capture` 默认捕获 task ticket（可指定 `type: goal` 与 project）；原 `hub_goal_add` / `hub_goal_link` 即「建 goal ticket / 挂 project_refs 与 sub_goal_of」。
+名词对齐（2026-08-25 定版）：**Project → n × categories → n × goal tickets → n × task tickets**；只有两种 ticket 类型（`type: goal | task`），Project 用已接受的 `personal-project` schema，category 是 project 内的分组字段。因此 `hub_goals` 按 project/category 分组返回 goal tickets；`hub_capture` 默认捕获 task ticket（可指定 `type: goal`、project 与 category）；原 `hub_goal_add` / `hub_goal_link` 即「建 goal ticket / 挂 project_refs 与 sub_goal_of」。
+
+**Ticket 正文 = Markdown（2026-08-25 定版）**：结构化字段只保留头部（id、type、state、priority、owner、source_ref、relations、next_gate…）；详情正文是 **Agent 写的自由 Markdown**，detail 页做优质渲染 + 从标题自动生成大纲，不硬编码节名。data root 里有**用户可改的模板**（如 `templates/task-ticket.md`）：`hub_capture` / 创建时 Agent 以模板起草正文，之后自由增删节。工具面因此增加：`hub_template`（读模板）与 `hub_update` 的 `body_md` 字段；正文与头部同走 revision 守卫。
 
 ### v1 · 读 + 捕获（先让 Agent 用起来，风险最低）
 
