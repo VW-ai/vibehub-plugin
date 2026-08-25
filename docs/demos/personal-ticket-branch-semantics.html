@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Branch semantics v2: branches are ticket relationships, not responsibility lanes">
+  <title>Personal Ticket Hub · Branch 语义修正稿</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17201e;
+      --muted: #6d7774;
+      --line: #dce2df;
+      --bg: #eef1ef;
+      --surface: #fff;
+      --accent: #184d40;
+      --done: #1f8a5d;
+      --running: #d98a1f;
+      --needs: #c8453a;
+      --ready: #2f66c4;
+      --draft: #8a948f;
+      --ease: cubic-bezier(.2,.8,.2,1);
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); }
+    body { margin: 0; min-width: 320px; color: var(--ink); background: var(--bg); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .mono { font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    :focus-visible { outline: 2px solid #4774c9; outline-offset: 3px; }
+
+    .top {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+      min-height: 62px; padding: 10px 20px;
+      border-bottom: 1px solid var(--line);
+      background: rgb(255 255 255 / .94); backdrop-filter: blur(18px);
+    }
+    .mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: var(--accent); color: #fff; font: 700 10px "SFMono-Regular", monospace; }
+    .top strong { font-size: 13px; letter-spacing: -.02em; }
+    .top .sub { display: block; margin-top: 2px; color: var(--muted); font: 8px "SFMono-Regular", monospace; letter-spacing: .05em; text-transform: uppercase; }
+    .correction { margin-left: auto; max-width: 460px; padding: 8px 12px; border: 1px solid #e6d9b8; border-radius: 9px; background: #fbf6e7; color: #5c5233; font-size: 10px; line-height: 1.45; }
+    .correction b { color: #3f3822; }
+
+    .main { max-width: 1360px; margin: 0 auto; padding: 26px 22px 60px; }
+    .intro h1 { max-width: 780px; margin: 0 0 8px; font-size: clamp(26px, 3.6vw, 46px); line-height: .98; letter-spacing: -.05em; text-wrap: balance; }
+    .intro p { max-width: 78ch; margin: 0 0 22px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .intro b { color: var(--ink); }
+
+    .frame {
+      display: grid; grid-template-columns: minmax(360px, 640px) minmax(0, 1fr);
+      overflow: hidden; border: 1px solid #d8ddda; border-radius: 20px; background: var(--surface);
+      box-shadow: 0 24px 70px rgb(24 45 39 / .12);
+    }
+    .canvas { min-width: 0; padding: 22px 8px 18px 18px; border-right: 1px solid rgba(100,110,106,.18); }
+    .canvas-kicker { display: block; padding: 0 0 4px 6px; color: #7d8784; font: 8px "SFMono-Regular", monospace; letter-spacing: .08em; text-transform: uppercase; }
+    svg { width: 100%; height: auto; display: block; }
+    svg text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .edge { fill: none; stroke: #b9c3be; stroke-width: 2.5; stroke-linecap: round; }
+    .edge.trunk { stroke: #a9b5b0; stroke-width: 3; }
+    .edge.merged { stroke: var(--done); }
+    .edge.dep { stroke: #8858c9; stroke-dasharray: none; stroke-width: 2; }
+    .lens { fill: none; stroke: #c3cbc7; stroke-width: 1.5; stroke-dasharray: 4 5; }
+    .node { cursor: pointer; }
+    .node circle.core { stroke-width: 3; fill: #fff; transition: 160ms var(--ease); }
+    .node[data-state="done"] circle.core { stroke: var(--done); fill: var(--done); }
+    .node[data-state="running"] circle.core { stroke: var(--running); }
+    .node[data-state="needs-you"] circle.core { stroke: var(--needs); }
+    .node[data-state="ready"] circle.core { stroke: var(--ready); }
+    .node[data-state="draft"] circle.core { stroke: var(--draft); stroke-dasharray: 3 3; }
+    .node[data-state="goal"] circle.core { stroke: var(--accent); fill: var(--accent); }
+    .node .halo { fill: none; stroke: transparent; stroke-width: 8; transition: 160ms var(--ease); }
+    .node.selected .halo, .node:hover .halo { stroke: rgb(24 77 64 / .14); }
+    .node.selected circle.core { stroke-width: 4; }
+    .pulse { animation: pulse 1.6s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+    @keyframes pulse { 0%,100% { opacity: .25; } 50% { opacity: .7; } }
+    .n-title { font-size: 11.5px; font-weight: 650; letter-spacing: -.015em; fill: var(--ink); }
+    .n-meta { font-family: "SFMono-Regular", Menlo, monospace; font-size: 8px; fill: #7a8581; }
+    .badge-box { rx: 6px; }
+    .b-you { fill: #eef2fb; stroke: #c6d3ef; }
+    .b-agent { fill: #e9f5ef; stroke: #bfe0d0; }
+    .badge-text { font: 700 7.5px "SFMono-Regular", Menlo, monospace; }
+    .b-you + .badge-text, .badge-text.you { fill: #2f5296; }
+    .badge-text.agent { fill: #1f6e4c; }
+    .edge-label { font: 700 7.5px "SFMono-Regular", Menlo, monospace; fill: #8858c9; letter-spacing: .04em; }
+    .merge-label { font: 700 7.5px "SFMono-Regular", Menlo, monospace; fill: var(--done); letter-spacing: .04em; }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 10px 0 0 6px; padding-top: 12px; border-top: 1px solid #e4e8e6; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; color: #55605d; font: 9px "SFMono-Regular", monospace; }
+    .legend svg { width: 34px; height: 12px; }
+
+    .inspector { min-width: 0; padding: 26px 28px 30px; }
+    .i-kicker { color: #7d8784; font: 8px "SFMono-Regular", monospace; text-transform: uppercase; letter-spacing: .08em; }
+    .inspector h3 { max-width: 620px; margin: 10px 0 8px; font-size: clamp(22px, 2.6vw, 34px); line-height: 1.02; letter-spacing: -.045em; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 18px; }
+    .chip { padding: 6px 9px; border: 1px solid var(--line); border-radius: 7px; background: #fff; font: 700 8.5px "SFMono-Regular", monospace; color: #55605d; }
+    .chip[data-k="state"] { color: #fff; border-color: transparent; }
+    .rels { margin: 0; padding: 0; list-style: none; border-top: 1px solid #dfe4e2; }
+    .rels li { display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: baseline; padding: 11px 0; border-bottom: 1px solid #e4e8e6; }
+    .rels .k { color: #7a8581; font: 700 8px "SFMono-Regular", monospace; text-transform: uppercase; letter-spacing: .06em; }
+    .rels .v { font-size: 11px; line-height: 1.5; }
+    .rels .v small { display: block; margin-top: 2px; color: #7a8581; font: 8px "SFMono-Regular", monospace; }
+    .rule { margin-top: 20px; padding: 13px 15px; border-left: 3px solid var(--accent); border-radius: 0 10px 10px 0; background: #f2f5f3; color: #46514d; font-size: 10.5px; line-height: 1.6; }
+    .rule b { color: var(--ink); }
+
+    @media (max-width: 900px) {
+      .frame { grid-template-columns: 1fr; }
+      .canvas { border-right: 0; border-bottom: 1px solid rgba(100,110,106,.18); }
+      .correction { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="mark">PTH</div>
+    <div><strong>Branch 语义修正稿</strong><span class="sub">branches are ticket relationships</span></div>
+    <p class="correction"><b>本轮修正：</b>branch 不表示优先级、不表示谁负责。branch 只表示 Ticket 之间的关系——一个 Ticket 可以分支出 sub-tickets，完成后汇回。谁在执行是节点徽章，不是几何。</p>
+  </header>
+
+  <main class="main">
+    <section class="intro">
+      <h1>几何表示关系，颜色表示状态，徽章表示人。</h1>
+      <p>三种边永远可区分：<b>曲线分支</b>是「从这张 Ticket 拆出来」，<b>汇回端点</b>是「拆出去的工作完成回流」，<b>直线箭头</b>是 VibeHub 的真实 <span class="mono">depends_on</span>。虚线仍然只属于 Goal lens。点任意节点看它的关系清单。</p>
+    </section>
+
+    <div class="frame">
+      <section class="canvas" aria-label="Goal G-04 的 Ticket 关系图">
+        <span class="canvas-kicker">Goal G-04 · Launch a personal ticket hub · 关系图</span>
+        <svg viewBox="0 0 620 648" role="group" aria-label="Ticket branch graph">
+          <!-- goal lens (dashed grouping, unchanged semantics) -->
+          <rect class="lens" x="14" y="14" width="592" height="620" rx="16"/>
+
+          <!-- trunk: the Goal's main line -->
+          <path class="edge trunk" d="M70 56 V600"/>
+
+          <!-- fork edges from T102 into its sub-tickets -->
+          <path class="edge" d="M70 218 C70 252 118 260 168 260 H210"/>
+          <path class="edge" d="M70 218 C70 300 118 344 168 344 H210"/>
+          <path class="edge" d="M70 218 C70 384 118 470 168 470 H210"/>
+          <!-- nested fork from T102b -->
+          <path class="edge" d="M222 344 C222 378 268 386 316 386 H352"/>
+          <!-- merge-back: completed sub-ticket flows back to the parent line -->
+          <path class="edge merged" d="M210 264 C150 272 94 276 72 294"/>
+          <text class="merge-label" x="118" y="292">merged back ↩</text>
+
+          <!-- depends_on: straight arrow, VibeHub canonical -->
+          <defs>
+            <marker id="dep-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M0 0L8 4L0 8z" fill="#8858c9"/>
+            </marker>
+          </defs>
+          <path class="edge dep" d="M52 560 H34 V236 H52" marker-end="url(#dep-arrow)"/>
+          <text class="edge-label" x="30" y="404" transform="rotate(-90 30 404)" text-anchor="middle">depends_on</text>
+        </svg>
+        <div class="legend">
+          <span><svg viewBox="0 0 34 12"><path d="M2 10 C10 10 16 2 32 2" fill="none" stroke="#b9c3be" stroke-width="2.5"/></svg>分支（拆出 sub-ticket）</span>
+          <span><svg viewBox="0 0 34 12"><path d="M2 2 C18 2 24 10 32 10" fill="none" stroke="#1f8a5d" stroke-width="2.5"/></svg>汇回（sub-ticket 完成）</span>
+          <span><svg viewBox="0 0 34 12"><path d="M2 6 H28" stroke="#8858c9" stroke-width="2"/><path d="M26 2 L32 6 L26 10z" fill="#8858c9"/></svg>depends_on（VibeHub）</span>
+          <span><svg viewBox="0 0 34 12"><path d="M2 6 H32" stroke="#c3cbc7" stroke-width="1.5" stroke-dasharray="4 5"/></svg>Goal lens（仅聚合）</span>
+        </div>
+      </section>
+
+      <aside class="inspector" aria-live="polite">
+        <span class="i-kicker" id="i-kicker">选择一个节点</span>
+        <h3 id="i-title">点左侧任意 Ticket 节点</h3>
+        <div class="chips" id="i-chips"></div>
+        <ul class="rels" id="i-rels"></ul>
+        <div class="rule" id="i-rule"></div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    const STATE_LABEL = {
+      goal: ['GOAL', '#184d40'], done: ['DONE', '#1f8a5d'], running: ['RUNNING', '#d98a1f'],
+      'needs-you': ['NEEDS YOU', '#c8453a'], ready: ['READY', '#2f66c4'], draft: ['DRAFT', '#8a948f'],
+    }
+    const NODES = [
+      { id: 'G-04', x: 70, y: 44, state: 'goal', title: 'Launch a personal ticket hub', meta: 'goal · human created',
+        rels: [['goal lens', '虚线聚合下方全部 Tickets（不表示执行关系）']],
+        rule: '<b>Goal 是树干起点。</b>它聚合工作，但从不成为 VibeHub schema 里的 parent 字段。' },
+      { id: 'VH-P-101', x: 70, y: 132, state: 'done', title: 'Ship the dual-host capture MVP', meta: 'trunk · done', badge: ['YOU', 'you'],
+        rels: [['position', 'Goal 主线上的已完成节点'], ['sub-tickets', '无']],
+        rule: '<b>颜色只表示状态。</b>done 实心填充；它在主线上，没有分支，也就没有分支边。' },
+      { id: 'VH-P-102', x: 70, y: 218, state: 'ready', title: 'Import five pilot registry records', meta: 'trunk · 3 sub-tickets · 1 merged', badge: ['YOU', 'you'],
+        rels: [['branches into', 'VH-P-102a · 102b · 102c（三条曲线分支边）'], ['merged back', 'VH-P-102a 已完成并汇回本节点'], ['depended on by', 'VH-P-103 通过 VibeHub depends_on 指向它（直线箭头）']],
+        rule: '<b>一个 Ticket 可以分支出 sub-tickets。</b>分支表达「拆解」，与谁执行无关；汇回由 sub-ticket 状态推导。' },
+      { id: 'VH-P-102a', x: 222, y: 260, state: 'done', title: 'Select five representative records', meta: 'sub-ticket · merged back', badge: ['YOU', 'you'],
+        rels: [['branched from', 'VH-P-102（sub_ticket_of）'], ['merge-back', 'state=done ⇒ 渲染为汇回父线；数据中没有第二条边']],
+        rule: '<b>合并是状态，不是操作。</b>sub-ticket 完成后自动画成汇回，交付回流到父 Ticket。' },
+      { id: 'VH-P-102b', x: 222, y: 344, state: 'running', title: 'Dry-run import and diff receipts', meta: 'sub-ticket · agent implementing', badge: ['CODEX', 'agent'],
+        rels: [['branched from', 'VH-P-102（sub_ticket_of）'], ['branches into', 'VH-P-102b1（嵌套分支，第二层）'], ['executor', 'Codex 正在执行——徽章表达，不改变几何']],
+        rule: '<b>谁在执行是徽章。</b>把 Codex 换成 Claude 或你自己，这张图的形状完全不变。' },
+      { id: 'VH-P-102b1', x: 364, y: 386, state: 'draft', title: 'Synthetic fixture for GATED state', meta: 'sub-sub-ticket · depth 2', badge: ['YOU', 'you'],
+        rels: [['branched from', 'VH-P-102b（sub-ticket 可以继续分支）'], ['depth', '第二层；更深层级默认折叠进父节点计数']],
+        rule: '<b>分支可以嵌套。</b>UI 按两层优化；再深就折叠，点开父节点才展开。' },
+      { id: 'VH-P-102c', x: 222, y: 470, state: 'needs-you', title: 'Privacy boundary review', meta: 'sub-ticket · waiting on you', badge: ['YOU', 'you'],
+        rels: [['branched from', 'VH-P-102（sub_ticket_of）'], ['inbox', '同时出现在 Inbox 注意力队列——Goal 图不是它唯一的家']],
+        rule: '<b>需要人的节点靠状态与 Inbox 表达。</b>不再用「泳道位置」暗示责任。' },
+      { id: 'VH-P-103', x: 70, y: 560, state: 'draft', title: 'Read-only local web UI', meta: 'trunk · blocked by dependency', badge: ['YOU', 'you'],
+        rels: [['depends_on', 'VH-P-102（VibeHub canonical relation，直线箭头）'], ['not a branch', '它不是从 102 拆出来的——依赖与分支是两种边']],
+        rule: '<b>分支 ≠ 依赖。</b>depends_on 来自 VibeHub 仓库事实，画成直线箭头，Personal Hub 从不伪造或推断它。' },
+    ]
+
+    const svg = document.querySelector('svg[role="group"]')
+    const ns = 'http://www.w3.org/2000/svg'
+    const el = (tag, attrs, parent) => {
+      const node = document.createElementNS(ns, tag)
+      for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value)
+      ;(parent ?? svg).appendChild(node)
+      return node
+    }
+
+    for (const spec of NODES) {
+      const group = el('g', { class: 'node', 'data-state': spec.state, tabindex: 0, role: 'button', 'aria-label': `${spec.id} ${spec.title}` })
+      el('circle', { class: 'halo', cx: spec.x, cy: spec.y, r: 13 }, group)
+      if (spec.state === 'running') el('circle', { class: 'pulse', cx: spec.x, cy: spec.y, r: 15, fill: 'none', stroke: '#d98a1f', 'stroke-width': 2 }, group)
+      el('circle', { class: 'core', cx: spec.x, cy: spec.y, r: spec.state === 'goal' ? 11 : 9 }, group)
+      const tx = spec.x + 22
+      const title = el('text', { class: 'n-title', x: tx, y: spec.y - 1 }, group)
+      title.textContent = `${spec.id} · ${spec.title}`
+      const meta = el('text', { class: 'n-meta', x: tx, y: spec.y + 13 }, group)
+      meta.textContent = spec.meta
+      if (spec.badge) {
+        const width = spec.badge[0].length * 5.4 + 12
+        const bx = tx + spec.meta.length * 4.95 + 10
+        el('rect', { class: `badge-box b-${spec.badge[1]}`, x: bx, y: spec.y + 3, width, height: 14, rx: 6 }, group)
+        const label = el('text', { class: `badge-text ${spec.badge[1]}`, x: bx + width / 2, y: spec.y + 13, 'text-anchor': 'middle' }, group)
+        label.textContent = spec.badge[0]
+      }
+      group.addEventListener('click', () => select(spec, group))
+      group.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); select(spec, group) } })
+    }
+
+    const kicker = document.getElementById('i-kicker')
+    const heading = document.getElementById('i-title')
+    const chips = document.getElementById('i-chips')
+    const rels = document.getElementById('i-rels')
+    const rule = document.getElementById('i-rule')
+
+    function select(spec, group) {
+      for (const other of svg.querySelectorAll('.node')) other.classList.remove('selected')
+      group.classList.add('selected')
+      const [stateLabel, stateColor] = STATE_LABEL[spec.state]
+      kicker.textContent = `${spec.id} · personal hub · ${spec.meta}`
+      heading.textContent = spec.title
+      chips.innerHTML = ''
+      const stateChip = document.createElement('span')
+      stateChip.className = 'chip'
+      stateChip.dataset.k = 'state'
+      stateChip.style.background = stateColor
+      stateChip.textContent = stateLabel
+      chips.appendChild(stateChip)
+      if (spec.badge) {
+        const ownerChip = document.createElement('span')
+        ownerChip.className = 'chip'
+        ownerChip.textContent = spec.badge[0] === 'YOU' ? 'OWNER · YOU' : `EXECUTOR · ${spec.badge[0]}`
+        chips.appendChild(ownerChip)
+      }
+      rels.innerHTML = ''
+      for (const [key, value] of spec.rels) {
+        const item = document.createElement('li')
+        const keyEl = document.createElement('span'); keyEl.className = 'k'; keyEl.textContent = key
+        const valueEl = document.createElement('span'); valueEl.className = 'v'; valueEl.textContent = value
+        item.append(keyEl, valueEl)
+        rels.appendChild(item)
+      }
+      rule.innerHTML = spec.rule
+    }
+
+    select(NODES[2], svg.querySelectorAll('.node')[2])
+  </script>
+</body>
+</html>

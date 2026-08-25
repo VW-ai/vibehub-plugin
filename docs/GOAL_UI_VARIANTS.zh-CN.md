@@ -3,6 +3,8 @@
 > 状态：Design exploration，等待选择 A / B / C / D / E
 > 日期：2026-08-24
 > 对比页：[`personal-ticket-goal-directions.html`](./demos/personal-ticket-goal-directions.html)
+>
+> **2026-08-25 语义修正：**本文 §3 第 2、3 条的「蓝色 = Owner、绿色 = Agent」泳道图例已被 Owner 否决并作废——branch 只表示 Ticket 之间的关系（一个 Ticket 可以分支出 sub-tickets），谁在执行改为节点徽章。精确定义与交互稿见 [`GOAL_BRANCH_SEMANTICS.zh-CN.md`](./GOAL_BRANCH_SEMANTICS.zh-CN.md)。A–E 布局比较在修正后的语义下继续有效。
 
 ## 1. 设计目标
 
